@@ -16,6 +16,11 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
 
+    <!-- Karanlık mod seçildiyse sayfa açılır açılmaz uygula (ekran bir an beyaz yanıp sönmesin) -->
+    <script>
+      try { if (localStorage.getItem("iscgTema") === "koyu") document.documentElement.dataset.tema = "koyu"; } catch (hata) { /* önemli değil */ }
+    </script>
+
     <!-- Montserrat yazı tipini Google Fonts'tan yükle (internet gerekir) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,19 +28,72 @@
 
     <!-- STYLE: Sayfanın görünüşü (CSS) -->
     <style>
-      /* Kurumsal renkler: bir kez tanımla, her yerde kullan */
+      /* Renkler: bir kez tanımla, her yerde kullan. Önce açık (beyaz) görünüm. */
       :root {
+        color-scheme: light;
+        /* Kurumsal renkler */
         --lacivert: #023d5f;
         --lacivert-acik: #0b5079;
         --kirmizi: #c91a1f;
+        /* Zemin, kart ve yazı renkleri */
         --zemin: #f2f4f7;
+        --yuzey: #ffffff;
         --yazi: #1f2933;
         --gri: #6b7785;
+        --baslik: #023d5f;
+        --cerceve: #cfd6de;
+        --kesikli: #9fb3c4;
+        --vurgu-zemin: rgba(2, 61, 95, 0.06);
+        --etiket-zemin: #e3ecf3;
+        --odak: rgba(2, 61, 95, 0.15);
+        --golge: 0 0 0 1px rgba(11, 11, 11, 0.06), 0 2px 6px rgba(0, 0, 0, 0.04);
+        /* Düğmeler */
+        --buton: #023d5f;
+        --buton-ustu: #0b5079;
+        /* Uyarı kutuları */
+        --hata-zemin: #fdecec;
+        --hata-yazi: #c91a1f;
+        --basari-zemin: #e3f4e6;
+        --basari-yazi: #1e7b34;
         /* Grafik renkleri (okunurluk ve renk körlüğü testinden geçti) */
         --grafik: #1757ac;
+        --grafik-iz: #cce3fd;
         --izgara: #e6e9ed;
         --eksen: #c3cad2;
+        --balon-zemin: #1f2933;
+        --balon-yazi: #ffffff;
       }
+
+      /* Karanlık mod: Ayarlar'daki düğme açınca aynı adlar bu renkleri alır */
+      :root[data-tema="koyu"] {
+        color-scheme: dark;
+        --zemin: #0f1419;
+        --yuzey: #1a2129;
+        --yazi: #e6e9ed;
+        --gri: #9aa5b1;
+        --baslik: #8cc4f0;
+        --cerceve: #3a4652;
+        --kesikli: #4b5a68;
+        --vurgu-zemin: rgba(255, 255, 255, 0.06);
+        --etiket-zemin: #24323f;
+        --odak: rgba(140, 196, 240, 0.3);
+        --golge: 0 0 0 1px rgba(255, 255, 255, 0.08);
+        --buton: #1f6aa5;
+        --buton-ustu: #2a7ab8;
+        --hata-zemin: #3a1d1f;
+        --hata-yazi: #ff9a9a;
+        --basari-zemin: #173524;
+        --basari-yazi: #7fd99a;
+        --grafik: #338ced;
+        --grafik-iz: #0e3d7e;
+        --izgara: #2a333d;
+        --eksen: #46525e;
+        --balon-zemin: #e6e9ed;
+        --balon-yazi: #0f1419;
+      }
+
+      /* Karanlık modda siyah yazılı logo açık renge döner (kırmızı çizgi kırmızı kalır) */
+      :root[data-tema="koyu"] .logo { filter: invert(1) hue-rotate(180deg); }
 
       /* hidden yazan her şey kesinlikle gizlensin */
       [hidden] { display: none !important; }
@@ -67,7 +125,7 @@
         max-width: 380px;
         padding: 32px 28px;
         border-radius: 10px;
-        background-color: white;
+        background-color: var(--yuzey);
         box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
       }
 
@@ -75,7 +133,7 @@
 
       .giris-kart h1 {
         margin: 0;
-        color: var(--lacivert);
+        color: var(--baslik);
         font-size: 20px;
         font-weight: 800;
         text-align: center;
@@ -94,7 +152,7 @@
       .alan-adi {
         display: block;
         margin-bottom: 6px;
-        color: var(--lacivert);
+        color: var(--baslik);
         font-size: 12px;
         font-weight: 700;
         text-transform: uppercase;
@@ -104,8 +162,10 @@
         width: 100%;
         margin-bottom: 18px;
         padding: 13px 14px;
-        border: 1px solid #cfd6de;
+        border: 1px solid var(--cerceve);
         border-radius: 6px;
+        background-color: var(--yuzey);
+        color: var(--yazi);
         font: inherit;
         font-size: 16px;
       }
@@ -113,16 +173,26 @@
       .giris-kart input:focus,
       .alan:focus {
         outline: none;
-        border-color: var(--lacivert);
-        box-shadow: 0 0 0 3px rgba(2, 61, 95, 0.15);
+        border-color: var(--baslik);
+        box-shadow: 0 0 0 3px var(--odak);
       }
 
       .hata {
         margin: -6px 0 16px;
         padding: 10px 12px;
         border-left: 4px solid var(--kirmizi);
-        background-color: #fdecec;
-        color: var(--kirmizi);
+        background-color: var(--hata-zemin);
+        color: var(--hata-yazi);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .basari {
+        margin: 0 0 16px;
+        padding: 10px 12px;
+        border-left: 4px solid var(--basari-yazi);
+        background-color: var(--basari-zemin);
+        color: var(--basari-yazi);
         font-size: 13px;
         font-weight: 600;
       }
@@ -134,7 +204,7 @@
         padding: 15px;
         border: none;
         border-radius: 6px;
-        background-color: var(--lacivert);
+        background-color: var(--buton);
         color: white;
         font: inherit;
         font-size: 14px;
@@ -144,7 +214,7 @@
         cursor: pointer;
       }
 
-      .ana-buton:hover { background-color: var(--lacivert-acik); }
+      .ana-buton:hover { background-color: var(--buton-ustu); }
       .ana-buton:disabled { opacity: 0.6; cursor: wait; }
 
       .ikinci-buton {
@@ -152,10 +222,10 @@
         width: 100%;
         margin-top: 10px;
         padding: 13px;
-        border: 2px solid var(--lacivert);
+        border: 2px solid var(--baslik);
         border-radius: 6px;
-        background-color: white;
-        color: var(--lacivert);
+        background-color: var(--yuzey);
+        color: var(--baslik);
         font: inherit;
         font-size: 14px;
         font-weight: 700;
@@ -164,12 +234,14 @@
         cursor: pointer;
       }
 
+      .ikinci-buton:hover { background-color: var(--vurgu-zemin); }
+
       .geri-link {
         margin: 0 0 20px;
         padding: 6px 0;
         border: none;
         background: none;
-        color: var(--lacivert);
+        color: var(--baslik);
         font: inherit;
         font-size: 13px;
         font-weight: 700;
@@ -183,33 +255,80 @@
         justify-content: space-between;
         gap: 12px;
         padding: 12px 16px;
-        background-color: white;
+        background-color: var(--yuzey);
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
       }
 
-      .ust-bar .logo { height: 38px; }
+      /* Sol üstteki logo: dokununca ana sayfaya döner */
+      .logo-dugme {
+        display: block;
+        flex: none;
+        margin: -4px;
+        padding: 4px;
+        border: none;
+        border-radius: 6px;
+        background: none;
+        cursor: pointer;
+      }
+
+      .logo-dugme:hover { background-color: var(--vurgu-zemin); }
+      .logo-dugme:focus-visible { outline: 2px solid var(--baslik); outline-offset: 0; }
+
+      .ust-bar .logo { display: block; height: 38px; }
 
       .kullanici {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 8px;
         font-size: 13px;
         font-weight: 600;
         text-align: right;
       }
 
+      #kullaniciBilgisi { margin-right: 4px; }
+
+      /* Dar telefon ekranında adı gizle: yer açılsın (ad, ana sayfada ve Ayarlar'da yazar) */
+      @media (max-width: 480px) {
+        #kullaniciBilgisi { display: none; }
+      }
+
       .cikis {
-        padding: 6px 10px;
-        border: 1px solid #cfd6de;
+        height: 38px;
+        padding: 0 12px;
+        border: 1px solid var(--cerceve);
         border-radius: 6px;
         background: none;
-        color: var(--lacivert);
+        color: var(--baslik);
         font: inherit;
         font-size: 11px;
         font-weight: 700;
         text-transform: uppercase;
         cursor: pointer;
       }
+
+      /* Sağ üstteki çark: Ayarlar */
+      .ayarlar-dugme {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        border: 1px solid var(--cerceve);
+        border-radius: 6px;
+        background: none;
+        color: var(--baslik);
+        cursor: pointer;
+      }
+
+      .ayarlar-dugme svg { display: block; width: 22px; height: 22px; }
+
+      .cikis:hover,
+      .ayarlar-dugme:hover { background-color: var(--vurgu-zemin); }
+
+      /* Ayarlar açıkken çark işaretli görünür */
+      .ayarlar-dugme[aria-current="page"] { border-color: var(--baslik); background-color: var(--vurgu-zemin); }
 
       /* Sitedeki "ABOUT US" bandı gibi: fotoğraf + kırmızı çizgili başlık */
       .bant {
@@ -232,8 +351,8 @@
 
       .icerik { max-width: 560px; margin: 0 auto; padding: 24px 16px 40px; }
 
-      /* ---------- PANEL ---------- */
-      .bolum-baslik { margin: 28px 0 12px; color: var(--lacivert); font-size: 18px; font-weight: 700; }
+      /* ---------- ANA SAYFA (PANEL) ---------- */
+      .bolum-baslik { margin: 28px 0 12px; color: var(--baslik); font-size: 18px; font-weight: 700; }
 
       .kartlar {
         display: grid;
@@ -245,8 +364,8 @@
       .kart {
         padding: 16px;
         border-radius: 10px;
-        background-color: white;
-        box-shadow: 0 0 0 1px rgba(11, 11, 11, 0.06), 0 2px 6px rgba(0, 0, 0, 0.04);
+        background-color: var(--yuzey);
+        box-shadow: var(--golge);
       }
 
       .sayi-etiket { margin: 0; color: var(--gri); font-size: 12px; font-weight: 600; }
@@ -255,6 +374,7 @@
 
       /* Aylık grafik */
       .grafik-karti { margin: 0; }
+      .grafik-karti + .grafik-karti { margin-top: 12px; }
       .grafik-baslik { display: block; font-size: 15px; font-weight: 700; }
       .grafik-alt { display: block; margin-top: 2px; color: var(--gri); font-size: 12px; }
 
@@ -307,7 +427,7 @@
         cursor: pointer;
       }
 
-      .sutun:focus-visible { outline: 2px solid var(--lacivert); outline-offset: -2px; }
+      .sutun:focus-visible { outline: 2px solid var(--baslik); outline-offset: -2px; }
 
       .cubuk {
         position: relative;
@@ -349,8 +469,8 @@
         z-index: 5;
         padding: 6px 10px;
         border-radius: 6px;
-        background-color: var(--yazi);
-        color: white;
+        background-color: var(--balon-zemin);
+        color: var(--balon-yazi);
         font-size: 12px;
         white-space: nowrap;
         pointer-events: none;
@@ -363,7 +483,7 @@
 
       /* Grafiğin tablo hâli */
       .tablo-gorunum { margin-top: 14px; font-size: 13px; }
-      .tablo-gorunum summary { color: var(--lacivert); font-weight: 600; cursor: pointer; }
+      .tablo-gorunum summary { color: var(--baslik); font-weight: 600; cursor: pointer; }
       .tablo-gorunum table { width: 100%; margin-top: 8px; border-collapse: collapse; }
 
       .tablo-gorunum th,
@@ -372,13 +492,56 @@
       .tablo-gorunum th:last-child,
       .tablo-gorunum td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 
+      /* Türlere göre grafik: her tür bir satır (ad, sayı ve yüzde, altında çubuk) */
+      .tur-grafigi { margin-top: 12px; }
+
+      .tur-satiri {
+        display: block;
+        width: calc(100% + 16px);
+        margin: 0 -8px;
+        padding: 9px 8px;
+        border: none;
+        border-radius: 6px;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .tur-satiri:hover { background-color: var(--vurgu-zemin); }
+      .tur-satiri:hover .tur-dolu { filter: brightness(1.15); }
+      .tur-satiri:focus-visible { outline: 2px solid var(--baslik); outline-offset: -2px; }
+
+      .tur-ust { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+      .tur-adi { font-weight: 600; }
+      .tur-deger { color: var(--gri); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+      /* Çubuğun boş kısmı (iz) aynı mavinin açık tonu; dolu kısım bildirimin payı */
+      .tur-iz {
+        display: block;
+        height: 8px;
+        margin-top: 6px;
+        overflow: hidden;
+        border-radius: 0 4px 4px 0;
+        background-color: var(--grafik-iz);
+      }
+
+      .tur-dolu {
+        display: block;
+        height: 100%;
+        border-radius: 0 4px 4px 0;
+        background-color: var(--grafik);
+        forced-color-adjust: none;
+      }
+
       /* ---------- SORULAR ---------- */
       .soru { margin-bottom: 28px; }
 
       .soru-baslik {
         display: block;
         margin: 0 0 12px;
-        color: var(--lacivert);
+        color: var(--baslik);
         font-size: 18px;
         font-weight: 700;
       }
@@ -386,9 +549,9 @@
       .ipucu { margin: 8px 0 0; color: var(--gri); font-size: 12px; }
 
       /* Boş bırakılan soru kırmızı çerçeve ve uyarı alır */
-      .alan-hatasi { margin: 8px 0 0; color: var(--kirmizi); font-size: 13px; font-weight: 600; }
-      .soru.hatali .secenekler { box-shadow: 0 0 0 2px var(--kirmizi); }
-      .soru.hatali .alan { border-color: var(--kirmizi); }
+      .alan-hatasi { margin: 8px 0 0; color: var(--hata-yazi); font-size: 13px; font-weight: 600; }
+      .soru.hatali .secenekler { box-shadow: 0 0 0 2px var(--hata-yazi); }
+      .soru.hatali .alan { border-color: var(--hata-yazi); }
 
       /* Seçenekler: sitedeki lacivert menü gibi tek parça panel */
       .secenekler {
@@ -430,9 +593,9 @@
       .alan {
         width: 100%;
         padding: 14px 16px;
-        border: 1px solid #cfd6de;
+        border: 1px solid var(--cerceve);
         border-radius: 6px;
-        background-color: white;
+        background-color: var(--yuzey);
         color: var(--yazi);
         font: inherit;
         font-size: 16px;
@@ -441,9 +604,30 @@
       textarea.alan { min-height: 72px; line-height: 1.5; resize: vertical; }
       #aciklama { min-height: 160px; }
 
-      /* Tarih ve saat kutusu: telefonlarda da öteki kutular kadar yüksek, yazı solda */
-      input[type="datetime-local"].alan { display: block; min-width: 0; min-height: 49px; }
-      input[type="datetime-local"].alan::-webkit-date-and-time-value { text-align: left; }
+      /* Tarih ve saat kutusu: telefonda öteki kutularla aynı genişlikte, ekrandan taşmasın, yazı solda */
+      input[type="datetime-local"].alan {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        min-height: 49px;
+        text-align: left;
+      }
+
+      input[type="datetime-local"].alan::-webkit-date-and-time-value { min-height: 1.2em; margin: 0; text-align: left; }
+      input[type="datetime-local"].alan::-webkit-datetime-edit { padding: 0; }
+
+      /* iPhone ve iPad (Safari): telefonun kendi kutu biçimini kapat; yoksa kutu ekrandan taşar */
+      @supports (-webkit-touch-callout: none) {
+        input[type="datetime-local"].alan {
+          -webkit-appearance: none;
+          appearance: none;
+          box-sizing: border-box;
+        }
+      }
+
+      /* Seçme kutusu (İletilen Bildirimlerim'deki tür seçimi) */
+      select.alan { cursor: pointer; }
 
       /* Öneri listesi: yazarken açılan lacivert liste */
       .oneri-kutusu { position: relative; }
@@ -492,10 +676,10 @@
         justify-content: center;
         gap: 10px;
         padding: 24px 16px;
-        border: 2px dashed #9fb3c4;
+        border: 2px dashed var(--kesikli);
         border-radius: 10px;
-        background-color: white;
-        color: var(--lacivert);
+        background-color: var(--yuzey);
+        color: var(--baslik);
         font-size: 13px;
         font-weight: 700;
         letter-spacing: 0.5px;
@@ -503,7 +687,7 @@
         cursor: pointer;
       }
 
-      .dosya-buton:hover { border-color: var(--lacivert); }
+      .dosya-buton:hover { border-color: var(--baslik); }
 
       .dosya-buton input {
         position: absolute;
@@ -513,7 +697,7 @@
         pointer-events: none;
       }
 
-      .dosya-buton:has(input:focus-visible) { outline: 2px solid var(--lacivert); outline-offset: 2px; }
+      .dosya-buton:has(input:focus-visible) { outline: 2px solid var(--baslik); outline-offset: 2px; }
 
       .arti { font-size: 22px; line-height: 1; }
 
@@ -596,17 +780,17 @@
         margin-top: 14px;
         padding: 14px 16px;
         border-radius: 10px;
-        background-color: white;
-        box-shadow: 0 0 0 1px rgba(11, 11, 11, 0.06), 0 2px 6px rgba(0, 0, 0, 0.04);
+        background-color: var(--yuzey);
+        box-shadow: var(--golge);
       }
 
-      .gonderim-yazisi { margin: 0 0 10px; color: var(--lacivert); font-size: 13px; font-weight: 700; }
+      .gonderim-yazisi { margin: 0 0 10px; color: var(--baslik); font-size: 13px; font-weight: 700; }
 
       .gonderim progress {
         display: block;
         width: 100%;
         height: 10px;
-        accent-color: var(--lacivert);
+        accent-color: var(--buton);
       }
 
       .gonderim-notu { margin: 8px 0 0; color: var(--gri); font-size: 12px; }
@@ -619,14 +803,14 @@
         height: 56px;
         margin: 0 auto 12px;
         border-radius: 50%;
-        background-color: #e3f4e6;
-        color: #1e7b34;
+        background-color: var(--basari-zemin);
+        color: var(--basari-yazi);
         font-size: 30px;
         font-weight: 700;
         line-height: 56px;
       }
 
-      .basari-karti h2 { margin: 0 0 16px; color: var(--lacivert); font-size: 20px; }
+      .basari-karti h2 { margin: 0 0 16px; color: var(--baslik); font-size: 20px; }
 
       .bildirim-no-etiket {
         margin: 0;
@@ -640,6 +824,149 @@
       .bildirim-no { margin: 4px 0 16px; font-size: 26px; font-weight: 800; letter-spacing: 1px; }
       .basari-karti .ipucu { margin: 0 0 20px; word-break: break-word; }
       .basari-karti .hata { margin: 0 0 20px; text-align: left; word-break: break-word; }
+
+      /* ---------- İLETİLEN BİLDİRİMLERİM ---------- */
+      .liste-ust { margin-bottom: 14px; }
+      .liste-bilgisi { margin: 0 0 12px; color: var(--gri); font-size: 13px; font-weight: 600; }
+      .liste-hatasi { margin: 0 0 14px; }
+      .liste-hatasi .ikinci-buton { margin-top: 10px; }
+
+      .bildirim-listesi { margin: 0; padding: 0; list-style: none; transition: opacity 0.2s; }
+
+      /* Liste yenilenirken eski liste soluk görünür */
+      .bildirim-listesi.yenileniyor { opacity: 0.55; }
+
+      .bildirim-karti + .bildirim-karti { margin-top: 12px; }
+
+      .bk-ust {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 10px;
+        margin-bottom: 10px;
+      }
+
+      .bk-no { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; }
+
+      .bk-tur {
+        padding: 3px 8px;
+        border-radius: 4px;
+        background-color: var(--etiket-zemin);
+        color: var(--baslik);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+      }
+
+      .bk-bilgiler {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 4px 12px;
+        margin: 0;
+        font-size: 13px;
+      }
+
+      .bk-bilgiler dt { color: var(--gri); font-weight: 600; }
+      .bk-bilgiler dd { margin: 0; overflow-wrap: anywhere; }
+
+      .bk-aciklama {
+        margin: 12px 0 0;
+        padding-top: 10px;
+        border-top: 1px solid var(--izgara);
+        font-size: 14px;
+        line-height: 1.5;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+      }
+
+      /* Uzun açıklama önce 3 satır görünür; "Devamını göster" ile açılır */
+      .bk-aciklama.kisa {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+        overflow: hidden;
+      }
+
+      .bk-devam {
+        margin-top: 6px;
+        padding: 4px 0;
+        border: none;
+        background: none;
+        color: var(--baslik);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      /* ---------- AYARLAR ---------- */
+      .hesap-adi { margin: 4px 0 2px; font-size: 18px; font-weight: 700; }
+
+      .ayar-satiri {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        cursor: pointer;
+      }
+
+      .ayar-yazi strong { display: block; font-size: 15px; }
+      .ayar-yazi span { display: block; margin-top: 2px; color: var(--gri); font-size: 12px; }
+
+      /* Aç/kapa düğmesi (karanlık mod) */
+      .anahtar {
+        -webkit-appearance: none;
+        appearance: none;
+        position: relative;
+        flex: none;
+        width: 50px;
+        height: 30px;
+        margin: 0;
+        border-radius: 15px;
+        background-color: var(--cerceve);
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+
+      .anahtar::before {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background-color: white;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        transition: transform 0.2s;
+      }
+
+      .anahtar:checked { background-color: var(--buton); }
+      .anahtar:checked::before { transform: translateX(20px); }
+      .anahtar:focus-visible { outline: 2px solid var(--baslik); outline-offset: 2px; }
+
+      .sifre-formu .alan { margin-bottom: 16px; }
+
+      .goster-kutusu {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: -4px 0 14px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .goster-kutusu input { width: 18px; height: 18px; margin: 0; accent-color: var(--buton); }
+
+      .sifre-kurallari { margin: 0 0 10px; padding-left: 18px; color: var(--gri); font-size: 12px; line-height: 1.6; }
+      .sifre-formu .ipucu { margin: 0 0 16px; }
+      .sifre-formu .hata { margin: 0 0 16px; }
+
+      .surum { margin: 28px 0 0; color: var(--gri); font-size: 12px; text-align: center; }
     </style>
   </head>
 
@@ -668,16 +995,28 @@
     <!-- GİRİŞTEN SONRAKİ UYGULAMA -->
     <div id="uygulama" hidden>
       <header class="ust-bar">
-        <img src="gorseller/logo.webp" alt="Beşiktaş Shipyard" class="logo">
+        <!-- Logo: dokununca ana sayfaya döner -->
+        <button id="logoButonu" type="button" class="logo-dugme" aria-label="Ana sayfa" title="Ana sayfa">
+          <img src="gorseller/logo.webp" alt="Beşiktaş Shipyard" class="logo">
+        </button>
         <div class="kullanici">
           <span id="kullaniciBilgisi"></span>
           <button id="cikisButonu" type="button" class="cikis">Çıkış</button>
+          <!-- Ayarlar: yalnızca çark simgesi -->
+          <button id="ayarlarButonu" type="button" class="ayarlar-dugme" aria-label="Ayarlar" title="Ayarlar">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <g transform="rotate(-10.66 12 12)">
+                <circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-dasharray="3.2 3.555"/>
+              </g>
+              <circle cx="12" cy="12" r="5.6" fill="none" stroke="currentColor" stroke-width="3.4"/>
+            </svg>
+          </button>
         </div>
       </header>
 
       <main>
 
-        <!-- 2. EKRAN: PANEL -->
+        <!-- 2. EKRAN: ANA SAYFA (PANEL) -->
         <section id="panelEkrani">
           <div class="bant">
             <div class="bant-ic">
@@ -688,6 +1027,7 @@
 
           <div class="icerik">
             <button id="yeniBildirimButonu" type="button" class="ana-buton">+ Yeni Bildirim</button>
+            <button id="bildirimlerimButonu" type="button" class="ikinci-buton">İletilen Bildirimlerim</button>
 
             <h2 class="bolum-baslik">Bildirimlerim</h2>
             <div class="kartlar">
@@ -718,6 +1058,16 @@
                 </table>
               </details>
             </figure>
+
+            <!-- Türlere göre: hangi türden kaç bildirim (tüm bildirimler) -->
+            <figure class="kart grafik-karti">
+              <figcaption>
+                <span class="grafik-baslik">Türlere göre bildirimlerim</span>
+                <span class="grafik-alt">Tüm bildirimleriniz · Listesini görmek için türe dokunun</span>
+              </figcaption>
+              <div id="turGrafigi" class="tur-grafigi"></div>
+              <p id="turGrafigiBos" class="grafik-bos" hidden>Henüz bildiriminiz yok.</p>
+            </figure>
           </div>
         </section>
 
@@ -731,7 +1081,7 @@
           </div>
 
           <div class="icerik">
-            <button type="button" class="geri-link" data-geri>← Panele dön</button>
+            <button type="button" class="geri-link" data-geri>← Ana Sayfaya Dön</button>
 
             <!-- SORU: Tarih ve Saat (şu anki zaman hazır gelir; olay daha önce olduysa değiştirilir) -->
             <div class="soru" data-soru="tarih">
@@ -748,6 +1098,7 @@
                 <label class="secenek"><input type="radio" name="tur" value="Güvensiz Durum"> Güvensiz Durum</label>
                 <label class="secenek"><input type="radio" name="tur" value="Güvensiz Davranış"> Güvensiz Davranış</label>
                 <label class="secenek"><input type="radio" name="tur" value="Ramakkala"> Ramakkala</label>
+                <label class="secenek"><input type="radio" name="tur" value="Çevre"> Çevre</label>
                 <label class="secenek"><input type="radio" name="tur" value="Şikayet"> Şikayet</label>
                 <label class="secenek"><input type="radio" name="tur" value="Öneri"> Öneri</label>
                 <label class="secenek"><input type="radio" name="tur" value="Geri Bildirim"> Geri Bildirim</label>
@@ -835,9 +1186,103 @@
               <p id="basariNo" class="bildirim-no"></p>
               <p id="basariDosyalar" class="ipucu"></p>
               <p id="basariUyari" class="hata" hidden></p>
-              <button type="button" class="ana-buton" data-geri>Panele Dön</button>
+              <button type="button" class="ana-buton" data-geri>Ana Sayfaya Dön</button>
               <button id="tekrarBildirimButonu" type="button" class="ikinci-buton">Yeni Bildirim</button>
             </div>
+          </div>
+        </section>
+
+        <!-- 5. EKRAN: İLETİLEN BİLDİRİMLERİM (yalnızca yazılı özet; fotoğraf ve video yüklenmez) -->
+        <section id="listeEkrani" hidden>
+          <div class="bant">
+            <div class="bant-ic">
+              <h1>İletilen Bildirimlerim</h1>
+              <p>Gönderdiğiniz bildirimlerin özeti. En son gönderilen en üstte.</p>
+            </div>
+          </div>
+
+          <div class="icerik">
+            <button type="button" class="geri-link" data-geri>← Ana Sayfaya Dön</button>
+
+            <div class="liste-ust">
+              <label class="alan-adi" for="turFiltresi">Bildirim türü</label>
+              <select id="turFiltresi" class="alan">
+                <option value="">Tüm türler</option>
+                <option value="Güvensiz Durum">Güvensiz Durum</option>
+                <option value="Güvensiz Davranış">Güvensiz Davranış</option>
+                <option value="Ramakkala">Ramakkala</option>
+                <option value="Çevre">Çevre</option>
+                <option value="Şikayet">Şikayet</option>
+                <option value="Öneri">Öneri</option>
+                <option value="Geri Bildirim">Geri Bildirim</option>
+              </select>
+            </div>
+
+            <p id="listeBilgisi" class="liste-bilgisi" role="status"></p>
+
+            <div id="listeHatasi" class="hata liste-hatasi" hidden>
+              <span id="listeHataYazisi"></span>
+              <button id="listeTekrarButonu" type="button" class="ikinci-buton">Tekrar Dene</button>
+            </div>
+
+            <ol id="bildirimListesi" class="bildirim-listesi"></ol>
+          </div>
+        </section>
+
+        <!-- 6. EKRAN: AYARLAR -->
+        <section id="ayarlarEkrani" hidden>
+          <div class="bant">
+            <div class="bant-ic">
+              <h1>Ayarlar</h1>
+              <p>Görünüm ve şifre ayarları.</p>
+            </div>
+          </div>
+
+          <div class="icerik">
+            <button type="button" class="geri-link" data-geri>← Ana Sayfaya Dön</button>
+
+            <div class="kart">
+              <p class="sayi-etiket">Hesap</p>
+              <p id="hesapAdi" class="hesap-adi"></p>
+              <p id="hesapKullaniciAdi" class="sayi-alt"></p>
+            </div>
+
+            <h2 class="bolum-baslik">Görünüm</h2>
+            <label class="kart ayar-satiri" for="karanlikMod">
+              <span class="ayar-yazi">
+                <strong>Karanlık mod</strong>
+                <span>Ekran koyu renk olur; gözü daha az yorar. Bu telefonda hatırlanır.</span>
+              </span>
+              <input id="karanlikMod" class="anahtar" type="checkbox" role="switch">
+            </label>
+
+            <h2 class="bolum-baslik">Şifre Değiştir</h2>
+            <form id="sifreFormu" class="kart sifre-formu" novalidate>
+              <label class="alan-adi" for="eskiSifre">Mevcut şifre</label>
+              <input id="eskiSifre" class="alan" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false">
+
+              <label class="alan-adi" for="yeniSifre">Yeni şifre</label>
+              <input id="yeniSifre" class="alan" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false">
+
+              <label class="alan-adi" for="yeniSifreTekrar">Yeni şifre (tekrar)</label>
+              <input id="yeniSifreTekrar" class="alan" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false">
+
+              <label class="goster-kutusu"><input id="sifreleriGoster" type="checkbox"> Şifreleri göster</label>
+
+              <ul class="sifre-kurallari">
+                <li>En az 8 karakter</li>
+                <li>En az bir harf ve bir rakam</li>
+                <li>Boşluk olmasın</li>
+              </ul>
+              <p class="ipucu">Not: Şifreniz İSÇG yöneticisinin kullanıcı listesinde görünür. Başka yerlerde (e-posta, banka vb.) kullandığınız bir şifreyi seçmeyin.</p>
+
+              <p id="sifreHatasi" class="hata" hidden></p>
+              <p id="sifreBasari" class="basari" hidden></p>
+
+              <button id="sifreButonu" type="submit" class="ana-buton">Şifreyi Değiştir</button>
+            </form>
+
+            <p class="surum">Sahadan Gelen Bildirimler · Sürüm 9</p>
           </div>
         </section>
 
@@ -858,6 +1303,12 @@
 
       // Girişin telefonda hatırlandığı yerin adı
       const OTURUM_ANAHTARI = "iscgOturum";
+
+      // Karanlık mod seçiminin telefonda hatırlandığı yerin adı
+      const TEMA_ANAHTARI = "iscgTema";
+
+      // Bildirim türleri (formdaki sırayla)
+      const FORMDAKI_TURLER = ["Güvensiz Durum", "Güvensiz Davranış", "Ramakkala", "Çevre", "Şikayet", "Öneri", "Geri Bildirim"];
 
 
       // =========================================================
@@ -926,11 +1377,14 @@
         dugme.textContent = bekliyor ? yazi : "Giriş Yap";
       }
 
-      // Giriş ekranını gizler, uygulamayı açar ve paneli gösterir.
+      // Giriş ekranını gizler, uygulamayı açar ve ana sayfayı gösterir.
       // veri: sunucudan gelen kişi bilgisi, bildirim sayıları ve öneri listeleri
       function uygulamayiAc(veri) {
         aktifHesap = veri.kullanici;
-        panelBilgisi = { aylar: veri.aylar || {}, toplam: veri.toplam || 0 };
+        // turler: eski sunucu kodu göndermez; o zaman null kalır
+        panelBilgisi = { aylar: veri.aylar || {}, toplam: veri.toplam || 0, turler: veri.turler || null };
+        listeVerisi = null; // başka biri giriş yaptıysa eski liste görünmesin
+        listeIstegi++;
         listeleriGuncelle(veri.listeler);
         document.getElementById("girisHatasi").hidden = true;
         document.getElementById("girisEkrani").hidden = true;
@@ -945,6 +1399,7 @@
       function oturumuKapat(mesaj) {
         jetonuSil();
         aktifHesap = null;
+        listeVerisi = null;
         document.getElementById("uygulama").hidden = true;
         document.getElementById("girisEkrani").hidden = false;
         if (mesaj) hataGoster(mesaj);
@@ -986,10 +1441,16 @@
 
 
       // =========================================================
-      // 3. EKRANLAR: panel, yeni bildirim, gönderildi
+      // 3. EKRANLAR: ana sayfa, yeni bildirim, gönderildi, liste, ayarlar
       // =========================================================
 
-      const ekranlar = { panel: "panelEkrani", form: "formEkrani", basari: "basariEkrani" };
+      const ekranlar = {
+        panel: "panelEkrani",
+        form: "formEkrani",
+        basari: "basariEkrani",
+        liste: "listeEkrani",
+        ayarlar: "ayarlarEkrani"
+      };
 
       // İstenen ekranı gösterir, diğerlerini gizler.
       function ekranGoster(ad) {
@@ -997,23 +1458,44 @@
           document.getElementById(ekranlar[anahtar]).hidden = anahtar !== ad;
         }
         window.scrollTo(0, 0);
+        // Ayarlar açıkken sağ üstteki çark işaretli görünsün
+        const cark = document.getElementById("ayarlarButonu");
+        if (ad === "ayarlar") cark.setAttribute("aria-current", "page");
+        else cark.removeAttribute("aria-current");
+
         if (ad === "panel") paneliCiz();
         if (ad === "form") zamaniHazirla();
+        if (ad === "liste") bildirimleriYukle();
+        if (ad === "ayarlar") ayarlariHazirla();
       }
 
       // Yeni ekrana geçer ve tarayıcı geçmişine ekler:
-      // telefonun "geri" tuşu uygulamadan çıkmak yerine panele döner.
+      // telefonun "geri" tuşu uygulamadan çıkmak yerine ana sayfaya döner.
+      // Ana sayfa dışındaki bir ekrandan başka bir ekrana geçilirse geçmişe eklenmez, yerine yazılır;
+      // böylece "geri" her zaman ana sayfaya götürür.
       function ekranaGit(ad) {
+        const simdiki = history.state && history.state.ekran;
         ekranGoster(ad);
-        try { history.pushState({ ekran: ad }, ""); } catch (hata) { /* önemli değil */ }
+        try {
+          if (!simdiki || simdiki === "panel") history.pushState({ ekran: ad }, "");
+          else history.replaceState({ ekran: ad }, "");
+        } catch (hata) { /* önemli değil */ }
       }
 
-      function paneleDon() {
+      // Ana sayfaya döner (logo ve "Ana Sayfaya Dön" düğmeleri).
+      function anaSayfayaDon() {
         if (history.state && history.state.ekran && history.state.ekran !== "panel") {
-          history.back(); // aşağıdaki "popstate" paneli gösterir
+          history.back(); // aşağıdaki "popstate" ana sayfayı gösterir
         } else {
           ekranGoster("panel");
         }
+      }
+
+      // Bildirim gönderilirken başka ekrana geçilmesin: ilerleme kutusunu gösterir.
+      function gecisSerbest() {
+        if (!gonderiliyor) return true;
+        document.getElementById("gonderimDurumu").scrollIntoView({ behavior: "smooth", block: "center" });
+        return false;
       }
 
       window.addEventListener("popstate", function (olay) {
@@ -1026,32 +1508,48 @@
         ekranaGit("form");
       });
 
+      document.getElementById("bildirimlerimButonu").addEventListener("click", function () {
+        bildirimleriAc("");
+      });
+
       document.getElementById("tekrarBildirimButonu").addEventListener("click", function () {
         ekranGoster("form");
         try { history.replaceState({ ekran: "form" }, ""); } catch (hata) { /* önemli değil */ }
       });
 
+      // Sol üstteki logo: ana sayfaya döner
+      document.getElementById("logoButonu").addEventListener("click", function () {
+        if (gecisSerbest()) anaSayfayaDon();
+      });
+
+      // Sağ üstteki çark: Ayarlar
+      document.getElementById("ayarlarButonu").addEventListener("click", function () {
+        if (gecisSerbest()) ekranaGit("ayarlar");
+      });
+
       document.querySelectorAll("[data-geri]").forEach(function (dugme) {
-        dugme.addEventListener("click", paneleDon);
+        dugme.addEventListener("click", function () {
+          if (gecisSerbest()) anaSayfayaDon();
+        });
       });
 
 
       // =========================================================
-      // 4. PANEL: aylık ve toplam bildirim sayıları
+      // 4. ANA SAYFA: aylık ve toplam bildirim sayıları, türlere göre grafik
       // =========================================================
 
       const AY_ADLARI = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
                          "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 
-      // Sunucudan gelen sayılar: { aylar: { "2026-12": 3, ... }, toplam: 35 }
-      let panelBilgisi = { aylar: {}, toplam: 0 };
+      // Sunucudan gelen sayılar: { aylar: { "2026-12": 3, ... }, toplam: 35, turler: { "Çevre": 4, ... } }
+      let panelBilgisi = { aylar: {}, toplam: 0, turler: {} };
 
       // Tarihten "2026-12" gibi bir ay anahtarı üretir.
       function ayAnahtari(tarih) {
         return tarih.getFullYear() + "-" + String(tarih.getMonth() + 1).padStart(2, "0");
       }
 
-      // Paneldeki kartları, grafiği ve tabloyu günceller.
+      // Ana sayfadaki kartları, grafikleri ve tabloyu günceller.
       function paneliCiz() {
         if (!aktifHesap) return;
         const simdi = new Date();
@@ -1074,13 +1572,15 @@
 
         grafikCiz(aylar);
         tabloyuDoldur(aylar);
+        turGrafigiCiz();
       }
 
-      // Bildirim gönderilince paneldeki sayıları hemen bir artırır (olayın olduğu ayda).
-      function paneleBirEkle(tarih) {
+      // Bildirim gönderilince sayıları hemen bir artırır (olayın olduğu ayda ve türünde).
+      function paneleBirEkle(tarih, tur) {
         const anahtar = ayAnahtari(tarih);
         panelBilgisi.aylar[anahtar] = (panelBilgisi.aylar[anahtar] || 0) + 1;
         panelBilgisi.toplam++;
+        if (panelBilgisi.turler) panelBilgisi.turler[tur] = (panelBilgisi.turler[tur] || 0) + 1;
       }
 
       // Grafiğin sol tarafı için yuvarlak sayılar bulur (0, 2, 4, 6, 8 gibi).
@@ -1195,6 +1695,59 @@
         });
       }
 
+      // Türün formdaki sırası (listede olmayan tür sona gider)
+      function turSirasi(tur) {
+        const sira = FORMDAKI_TURLER.indexOf(tur);
+        return sira < 0 ? 99 : sira;
+      }
+
+      // Türlere göre grafik: her tür bir satır; çok olan üstte.
+      // Çubuğun tamamı tüm bildirimleriniz, dolu kısmı o türün payı.
+      function turGrafigiCiz() {
+        const kutu = document.getElementById("turGrafigi");
+        const bos = document.getElementById("turGrafigiBos");
+        kutu.innerHTML = "";
+
+        const turler = panelBilgisi.turler || {};
+        const satirlar = Object.keys(turler)
+          .map(ad => ({ ad: ad, sayi: Number(turler[ad]) || 0 }))
+          .filter(tur => tur.sayi > 0)
+          .sort((a, b) => b.sayi - a.sayi || turSirasi(a.ad) - turSirasi(b.ad));
+        const toplam = satirlar.reduce((t, tur) => t + tur.sayi, 0);
+
+        kutu.hidden = toplam === 0;
+        bos.hidden = toplam > 0;
+        bos.textContent = !panelBilgisi.turler && panelBilgisi.toplam > 0
+          ? "Türlere göre sayılar sunucudan gelmedi. Sunucu kodu güncellenince burada görünecek."
+          : "Henüz bildiriminiz yok.";
+        if (toplam === 0) return;
+
+        satirlar.forEach(function (tur) {
+          const yuzde = Math.round(tur.sayi / toplam * 100);
+          const satir = document.createElement("button");
+          satir.type = "button";
+          satir.className = "tur-satiri";
+          satir.setAttribute("aria-label", tur.ad + ": " + tur.sayi + " bildirim, yüzde " + yuzde + ". Listesini aç");
+
+          const ust = document.createElement("span");
+          ust.className = "tur-ust";
+          ust.appendChild(yaziKutusu("span", "tur-adi", tur.ad));
+          ust.appendChild(yaziKutusu("span", "tur-deger", tur.sayi.toLocaleString("tr") + " · %" + yuzde));
+          satir.appendChild(ust);
+
+          const iz = document.createElement("span");
+          iz.className = "tur-iz";
+          const dolu = document.createElement("span");
+          dolu.className = "tur-dolu";
+          dolu.style.width = Math.max(tur.sayi / toplam * 100, 1.5) + "%"; // çok küçük pay da görünsün
+          iz.appendChild(dolu);
+          satir.appendChild(iz);
+
+          satir.addEventListener("click", () => bildirimleriAc(tur.ad));
+          kutu.appendChild(satir);
+        });
+      }
+
 
       // =========================================================
       // 5. TARİH VE SAAT: olayın olduğu zaman
@@ -1236,6 +1789,15 @@
         if (zaman.getFullYear() < 2000) return "Lütfen geçerli bir tarih seçin.";
         if (zaman.getTime() > Date.now() + 60 * 1000) return "Gelecekteki bir tarih ve saat seçilemez.";
         return "";
+      }
+
+      // Zamanı listede gösterilecek biçime çevirir: "06.12.2026 14:05" (boşsa boş yazı)
+      function tarihYaz(milisaniye) {
+        if (!milisaniye) return "";
+        const tarih = new Date(milisaniye);
+        const iki = sayi => String(sayi).padStart(2, "0");
+        return iki(tarih.getDate()) + "." + iki(tarih.getMonth() + 1) + "." + tarih.getFullYear() +
+               " " + iki(tarih.getHours()) + ":" + iki(tarih.getMinutes());
       }
 
 
@@ -1698,6 +2260,7 @@
         const dugme = this;
         const dosyalar = secilenDosyalar.map(s => s.dosya);
         const olayZamani = kutudakiZaman();
+        const tur = seciliDeger("tur");
         gonderiliyor = true;
         dugme.disabled = true;
         dugme.textContent = "Gönderiliyor…";
@@ -1712,7 +2275,7 @@
             jeton: jetonuOku(),
             bildirim: {
               olayZamani: olayZamani.getTime(),
-              tur: seciliDeger("tur"),
+              tur: tur,
               lokasyon: seciliDeger("lokasyon"),
               lokasyonIsmi: document.getElementById("lokasyonIsmi").value.trim(),
               tamYeri: document.getElementById("tamYeri").value.trim(),
@@ -1752,8 +2315,8 @@
           // Sunucunun yükleme adresi açamadığı dosyalar da yüklenemedi sayılır
           for (let i = yuklemeler.length; i < dosyalar.length; i++) yuklenemeyenler.push(dosyalar[i].name);
 
-          // 3. Panel sayıları artar, "Gönderildi" ekranı açılır
-          paneleBirEkle(olayZamani);
+          // 3. Ana sayfadaki sayılar artar, "Gönderildi" ekranı açılır
+          paneleBirEkle(olayZamani, tur);
           basariGoster(cevap.no, saklananlar, yuklenemeyenler);
           formuTemizle();
         } catch (hata) {
@@ -1769,10 +2332,234 @@
 
 
       // =========================================================
-      // 9. BAŞLAT
+      // 9. İLETİLEN BİLDİRİMLERİM: kişinin kendi bildirimlerinin yazılı özeti
       // =========================================================
 
-      // Sayfa açılınca: bu cihazda daha önce giriş yapıldıysa şifre sormadan paneli aç.
+      // Sunucudan gelen son liste: { toplam: 108, bildirimler: [ en yeni 100 bildirim ] }
+      let listeVerisi = null;
+      // Her yeni isteğe bir sıra numarası: geç gelen eski cevap yenisinin üstüne yazılmasın
+      let listeIstegi = 0;
+
+      // Listeyi açar; tur verilirse yalnızca o türü gösterir ("" = tüm türler).
+      function bildirimleriAc(tur) {
+        const secim = document.getElementById("turFiltresi");
+        if (tur && !Array.from(secim.options).some(o => o.value === tur)) secim.add(new Option(tur, tur));
+        secim.value = tur || "";
+        ekranaGit("liste");
+      }
+
+      // Listeyi sunucudan ister. Eski liste varsa o sırada soluk görünür.
+      async function bildirimleriYukle() {
+        const sira = ++listeIstegi;
+        const liste = document.getElementById("bildirimListesi");
+        document.getElementById("listeHatasi").hidden = true;
+        if (listeVerisi) {
+          listeyiCiz();
+          liste.classList.add("yenileniyor");
+        } else {
+          liste.innerHTML = "";
+          listeBilgisiYaz("Bildirimleriniz yükleniyor…");
+        }
+
+        let cevap;
+        try {
+          cevap = await sunucuyaSor({ islem: "bildirimlerim", jeton: jetonuOku() });
+        } catch (hata) {
+          cevap = { tamam: false, hata: hata.message };
+        }
+        if (sira !== listeIstegi || !aktifHesap) return; // bu arada yeni bir istek yapıldı ya da çıkış yapıldı
+
+        liste.classList.remove("yenileniyor");
+        if (cevap.tamam) {
+          listeVerisi = { toplam: cevap.toplam || 0, bildirimler: cevap.bildirimler || [] };
+          listeyiCiz();
+        } else if (cevap.oturumBitti) {
+          oturumuKapat(cevap.hata);
+        } else {
+          document.getElementById("listeHataYazisi").textContent = cevap.hata;
+          document.getElementById("listeHatasi").hidden = false;
+          if (!listeVerisi) listeBilgisiYaz("");
+        }
+      }
+
+      function listeBilgisiYaz(yazi) {
+        const kutu = document.getElementById("listeBilgisi");
+        kutu.textContent = yazi;
+        kutu.hidden = !yazi;
+      }
+
+      // Gelen listeyi (seçili türe göre) kartlar hâlinde çizer.
+      function listeyiCiz() {
+        const liste = document.getElementById("bildirimListesi");
+        liste.innerHTML = "";
+        if (!listeVerisi) return;
+
+        const tur = document.getElementById("turFiltresi").value;
+        const hepsi = listeVerisi.bildirimler;
+        const gorunenler = tur ? hepsi.filter(b => b.tur === tur) : hepsi;
+        gorunenler.forEach(b => liste.appendChild(bildirimKarti(b)));
+
+        let yazi;
+        if (hepsi.length === 0) yazi = "Henüz bildiriminiz yok.";
+        else if (tur && gorunenler.length === 0) yazi = "“" + tur + "” türünde bildiriminiz yok.";
+        else if (tur) yazi = tur + ": " + gorunenler.length.toLocaleString("tr") + " bildirim";
+        else yazi = "Toplam " + listeVerisi.toplam.toLocaleString("tr") + " bildirim";
+        if (listeVerisi.toplam > hepsi.length) yazi += " · En son " + hepsi.length + " bildirim gösteriliyor";
+        listeBilgisiYaz(yazi);
+      }
+
+      // Bir bildirimin kartı: numara, tür, zamanlar, yer, dosyalar ve açıklama.
+      function bildirimKarti(b) {
+        const kart = document.createElement("li");
+        kart.className = "kart bildirim-karti";
+
+        const ust = document.createElement("div");
+        ust.className = "bk-ust";
+        ust.appendChild(yaziKutusu("span", "bk-no", b.no));
+        ust.appendChild(yaziKutusu("span", "bk-tur", b.tur || "—"));
+        kart.appendChild(ust);
+
+        const bilgiler = document.createElement("dl");
+        bilgiler.className = "bk-bilgiler";
+        const satir = function (etiket, deger) {
+          if (!deger) return; // boş bilgi yazılmaz
+          bilgiler.appendChild(yaziKutusu("dt", "", etiket));
+          bilgiler.appendChild(yaziKutusu("dd", "", deger));
+        };
+        satir("Olay zamanı", tarihYaz(b.tarih));
+        satir("Gönderim", tarihYaz(b.gonderim));
+        satir("Lokasyon", [b.lokasyon, b.lokasyonIsmi].filter(Boolean).join(" · "));
+        satir("Tam yeri", b.tamYeri);
+        satir("Dosyalar", b.dosyaSayisi ? b.dosyaSayisi + " dosya · " + b.dosyaDurumu : "Yok");
+        kart.appendChild(bilgiler);
+
+        if (b.aciklama) {
+          const aciklama = yaziKutusu("p", "bk-aciklama", b.aciklama);
+          kart.appendChild(aciklama);
+          // Uzun açıklama önce kısa görünür
+          if (b.aciklama.length > 160 || b.aciklama.split("\n").length > 3) {
+            aciklama.classList.add("kisa");
+            const dugme = yaziKutusu("button", "bk-devam", "Devamını göster");
+            dugme.type = "button";
+            dugme.setAttribute("aria-expanded", "false");
+            dugme.addEventListener("click", function () {
+              const acik = !aciklama.classList.toggle("kisa");
+              dugme.textContent = acik ? "Daha az göster" : "Devamını göster";
+              dugme.setAttribute("aria-expanded", String(acik));
+            });
+            kart.appendChild(dugme);
+          }
+        }
+        return kart;
+      }
+
+      document.getElementById("turFiltresi").addEventListener("change", listeyiCiz);
+      document.getElementById("listeTekrarButonu").addEventListener("click", bildirimleriYukle);
+
+
+      // =========================================================
+      // 10. AYARLAR: karanlık mod ve şifre değiştirme
+      // =========================================================
+
+      function koyuTemaMi() {
+        return document.documentElement.dataset.tema === "koyu";
+      }
+
+      // Ayarlar ekranı açılınca: hesap bilgisi, karanlık mod düğmesi, eski mesajlar temizlenir.
+      function ayarlariHazirla() {
+        if (!aktifHesap) return;
+        document.getElementById("hesapAdi").textContent = aktifHesap.adSoyad;
+        document.getElementById("hesapKullaniciAdi").textContent = "Kullanıcı adı: " + aktifHesap.kullaniciAdi;
+        document.getElementById("karanlikMod").checked = koyuTemaMi();
+        sifreMesajlariniGizle();
+      }
+
+      // Karanlık modu açar ya da kapatır ve bu telefonda hatırlar.
+      document.getElementById("karanlikMod").addEventListener("change", function () {
+        if (this.checked) document.documentElement.dataset.tema = "koyu";
+        else delete document.documentElement.dataset.tema;
+        try { localStorage.setItem(TEMA_ANAHTARI, this.checked ? "koyu" : "acik"); } catch (hata) { /* önemli değil */ }
+      });
+
+      // Şifre kuralları (sunucudaki kurallarla aynı). Sorun yoksa boş yazı ("") verir.
+      function yeniSifreSorunu(sifre) {
+        if (sifre.length < 8) return "Şifre en az 8 karakter olmalı.";
+        if (sifre.length > 64) return "Şifre en fazla 64 karakter olabilir.";
+        if (/\s/.test(sifre)) return "Şifrede boşluk olmamalı.";
+        if (!/[0-9]/.test(sifre) || !/[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(sifre)) return "Şifrede en az bir harf ve bir rakam olmalı.";
+        return "";
+      }
+
+      function sifreMesajlariniGizle() {
+        document.getElementById("sifreHatasi").hidden = true;
+        document.getElementById("sifreBasari").hidden = true;
+      }
+
+      function sifreMesaji(id, yazi) {
+        sifreMesajlariniGizle();
+        const kutu = document.getElementById(id);
+        kutu.textContent = yazi;
+        kutu.hidden = false;
+      }
+
+      // "Şifreleri göster": yazılanlar nokta yerine harf olarak görünür
+      document.getElementById("sifreleriGoster").addEventListener("change", function () {
+        const tur = this.checked ? "text" : "password";
+        ["eskiSifre", "yeniSifre", "yeniSifreTekrar"].forEach(id => { document.getElementById(id).type = tur; });
+      });
+
+      // "Şifreyi Değiştir" düğmesi
+      document.getElementById("sifreFormu").addEventListener("submit", async function (olay) {
+        olay.preventDefault(); // Sayfa yenilenmesin
+        const eski = document.getElementById("eskiSifre");
+        const yeni = document.getElementById("yeniSifre");
+        const tekrar = document.getElementById("yeniSifreTekrar");
+        sifreMesajlariniGizle();
+
+        // Önce telefonda kontrol: sunucuya boşuna gitmesin
+        let sorun = "";
+        if (!eski.value) sorun = "Mevcut şifrenizi yazın.";
+        else if (yeniSifreSorunu(yeni.value)) sorun = yeniSifreSorunu(yeni.value);
+        else if (yeni.value !== tekrar.value) sorun = "Yeni şifre ile tekrarı aynı değil. İkisini de aynı yazın.";
+        else if (yeni.value === eski.value) sorun = "Yeni şifre, mevcut şifrenizle aynı olamaz.";
+        if (sorun) {
+          sifreMesaji("sifreHatasi", sorun);
+          return;
+        }
+
+        const dugme = document.getElementById("sifreButonu");
+        dugme.disabled = true;
+        dugme.textContent = "Değiştiriliyor…";
+        try {
+          const cevap = await sunucuyaSor({ islem: "sifremiDegistir", jeton: jetonuOku(), eskiSifre: eski.value, yeniSifre: yeni.value });
+          if (cevap.tamam) {
+            jetonuKaydet(cevap.jeton); // bu telefonda oturum açık kalır
+            [eski, yeni, tekrar].forEach(kutu => { kutu.value = ""; kutu.type = "password"; });
+            document.getElementById("sifreleriGoster").checked = false;
+            sifreMesaji("sifreBasari", "Şifreniz değiştirildi ✓ Bundan sonra yeni şifrenizle giriş yapın. Başka bir telefonda açık oturumunuz varsa orada yeniden giriş yapmanız gerekir.");
+          } else if (cevap.oturumBitti) {
+            oturumuKapat(cevap.hata);
+          } else {
+            sifreMesaji("sifreHatasi", cevap.hata);
+            if (cevap.hata === "Mevcut şifreniz hatalı.") {
+              eski.value = "";
+              eski.focus();
+            }
+          }
+        } catch (hata) {
+          sifreMesaji("sifreHatasi", hata.message);
+        } finally {
+          dugme.disabled = false;
+          dugme.textContent = "Şifreyi Değiştir";
+        }
+      });
+
+
+      // =========================================================
+      // 11. BAŞLAT
+      // =========================================================
+
+      // Sayfa açılınca: bu cihazda daha önce giriş yapıldıysa şifre sormadan ana sayfayı aç.
       (async function baslat() {
         const jeton = jetonuOku();
         if (!jeton) return; // giriş ekranı açık kalır
