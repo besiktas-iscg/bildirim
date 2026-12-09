@@ -259,7 +259,7 @@
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
       }
 
-      /* Sol üstteki logo: dokununca ana sayfaya döner */
+      /* Sol üstteki logo: dokununca ana menüye döner */
       .logo-dugme {
         display: block;
         flex: none;
@@ -287,7 +287,7 @@
 
       #kullaniciBilgisi { margin-right: 4px; }
 
-      /* Dar telefon ekranında adı gizle: yer açılsın (ad, ana sayfada ve Ayarlar'da yazar) */
+      /* Dar telefon ekranında adı gizle: yer açılsın (ad, ana menüde ve Ayarlar'da yazar) */
       @media (max-width: 480px) {
         #kullaniciBilgisi { display: none; }
       }
@@ -1087,6 +1087,123 @@
 
       .yapmayanlar li:last-child { border-bottom: none; }
       .yapmayanlar .kisi-unvan { color: var(--gri); font-size: 12px; text-align: right; }
+
+      /* ---------- ANA MENÜ: iki büyük düğme (yalnızca yazı) ---------- */
+      .menu-dugmeleri { display: grid; grid-auto-rows: 1fr; gap: 14px; } /* iki düğme aynı boyda */
+
+      .menu-dugme {
+        display: block;
+        width: 100%;
+        padding: 28px 18px;
+        border: none;
+        border-left: 6px solid var(--kirmizi);
+        border-radius: 10px;
+        background-color: var(--lacivert);
+        color: white;
+        font: inherit;
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        line-height: 1.3;
+        text-align: center;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+
+      .menu-dugme:hover { background-color: var(--lacivert-acik); }
+      .menu-dugme:focus-visible { outline: 3px solid var(--baslik); outline-offset: 2px; }
+
+      /* Yetkisi olmayan kişide gözlem düğmesi soluk görünür; dokununca altta nedeni yazar */
+      .menu-dugme.kapali { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; }
+      .menu-dugme.kapali:hover { background-color: var(--lacivert); }
+      .menu-uyari { margin: 16px 0 0; }
+
+      /* ---------- DAVRANIŞ ODAKLI GÖZLEM ---------- */
+      #gozlemOzeti { transition: opacity 0.2s; }
+      #gozlemOzeti.yenileniyor { opacity: 0.55; }
+
+      .kural-ilerleme { margin: -4px 0 18px; color: var(--gri); font-size: 13px; font-weight: 600; }
+
+      .kural-baslik { display: flex; align-items: flex-start; gap: 10px; font-size: 16px; }
+
+      .kural-no {
+        flex: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background-color: var(--kirmizi);
+        color: white;
+        font-size: 13px;
+        font-weight: 800;
+        line-height: 28px;
+        text-align: center;
+      }
+
+      /* Üç seçenek yan yana: Uygun / Uygun Değil / N/A */
+      .kural-secenekleri {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        overflow: hidden;
+        border-radius: 10px;
+        background-color: var(--lacivert);
+      }
+
+      .kural-secenek {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px 4px;
+        color: #eeeeee;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: center;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+
+      .kural-secenek + .kural-secenek { border-left: 1px solid rgba(255, 255, 255, 0.12); }
+      .kural-secenek:hover { background-color: var(--lacivert-acik); }
+      .kural-secenek input { position: absolute; opacity: 0; pointer-events: none; }
+      .kural-secenek:has(input:focus-visible) { outline: 2px solid white; outline-offset: -4px; }
+
+      /* Seçilen cevap renk alır ve başına ✓ gelir (renk tek başına anlam taşımasın) */
+      .kural-secenek:has(input:checked) { color: white; }
+      .kural-secenek:has(input:checked)::before { content: "✓\00a0"; }
+      .kural-secenek.uygun:has(input:checked) { background-color: #1e7b34; }
+      .kural-secenek.uygun-degil:has(input:checked) { background-color: #c91a1f; }
+      .kural-secenek.na:has(input:checked) { background-color: #5b6b7a; }
+      .soru.hatali .kural-secenekleri { box-shadow: 0 0 0 2px var(--hata-yazi); }
+
+      /* Yeni açılan soru yumuşakça belirir */
+      .soru.yeni { animation: belir 0.35s ease-out; }
+      @keyframes belir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) { .soru.yeni { animation: none; } }
+
+      /* Gözlemlerim kartı */
+      #gozlemAciklama { min-height: 140px; }
+      #gozlemBasariOzet { white-space: pre-line; }
+      .bk-etiketler { display: flex; flex-wrap: wrap; gap: 6px; }
+      .bk-tur.uyari { background-color: var(--hata-zemin); color: var(--hata-yazi); }
+      .bk-tur.iyi { background-color: var(--basari-zemin); color: var(--basari-yazi); }
+      .bk-bilgiler dd.satirli { white-space: pre-line; }
+      .kural-dokumu { margin-top: 10px; font-size: 13px; }
+      .kural-dokumu summary { color: var(--baslik); font-weight: 700; cursor: pointer; }
+      .kural-dokumu ol { margin: 8px 0 0; padding: 0; list-style: none; }
+
+      .kural-dokumu li {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--izgara);
+      }
+
+      .kural-dokumu li:last-child { border-bottom: none; }
+      .kural-cevap { flex: none; font-weight: 700; white-space: nowrap; }
+      .kural-cevap.uygun { color: var(--basari-yazi); }
+      .kural-cevap.uygun-degil { color: var(--hata-yazi); }
+      .kural-cevap.na { color: var(--gri); }
     </style>
   </head>
 
@@ -1115,8 +1232,8 @@
     <!-- GİRİŞTEN SONRAKİ UYGULAMA -->
     <div id="uygulama" hidden>
       <header class="ust-bar">
-        <!-- Logo: dokununca ana sayfaya döner -->
-        <button id="logoButonu" type="button" class="logo-dugme" aria-label="Ana sayfa" title="Ana sayfa">
+        <!-- Logo: dokununca ana menüye döner -->
+        <button id="logoButonu" type="button" class="logo-dugme" aria-label="Ana menü" title="Ana menü">
           <img src="gorseller/logo.webp" alt="Beşiktaş Shipyard" class="logo">
         </button>
         <div class="kullanici">
@@ -1136,8 +1253,28 @@
 
       <main>
 
-        <!-- 2. EKRAN: ANA SAYFA (PANEL) -->
-        <section id="panelEkrani">
+        <!-- 2. EKRAN: ANA MENÜ (girişten sonra ilk ekran: iki bölüm) -->
+        <section id="menuEkrani">
+          <div class="bant">
+            <div class="bant-ic">
+              <h1>İSÇG Departmanı</h1>
+              <p id="menuKarsilama">Hoş geldiniz.</p>
+            </div>
+          </div>
+
+          <div class="icerik">
+            <div class="menu-dugmeleri">
+              <button id="bildirimlerMenuButonu" type="button" class="menu-dugme">Sahadan Gelen Bildirimler</button>
+
+              <!-- Yalnızca "Kullanıcılar" sayfasında gözlem yetkisi EVET olanlarda açık; diğerlerinde soluk -->
+              <button id="gozlemMenuButonu" type="button" class="menu-dugme">Davranış Odaklı Gözlem</button>
+            </div>
+            <p id="menuUyari" class="hata menu-uyari" role="status" hidden></p>
+          </div>
+        </section>
+
+        <!-- 3. EKRAN: SAHADAN GELEN BİLDİRİMLER (bildirimlerin ana sayfası) -->
+        <section id="panelEkrani" hidden>
           <div class="bant">
             <div class="bant-ic">
               <h1>Sahadan Gelen Bildirimler</h1>
@@ -1146,6 +1283,7 @@
           </div>
 
           <div class="icerik">
+            <button type="button" class="geri-link" data-geri="menu">← Ana Menüye Dön</button>
             <button id="yeniBildirimButonu" type="button" class="ana-buton">+ Yeni Bildirim</button>
             <button id="bildirimlerimButonu" type="button" class="ikinci-buton">İletilen Bildirimlerim</button>
             <!-- Yalnızca Yönetici ve İSG Ekip Lideri görür -->
@@ -1193,7 +1331,7 @@
           </div>
         </section>
 
-        <!-- 3. EKRAN: YENİ BİLDİRİM -->
+        <!-- 4. EKRAN: YENİ BİLDİRİM -->
         <section id="formEkrani" hidden>
           <div class="bant">
             <div class="bant-ic">
@@ -1203,7 +1341,7 @@
           </div>
 
           <div class="icerik">
-            <button type="button" class="geri-link" data-geri>← Ana Sayfaya Dön</button>
+            <button type="button" class="geri-link" data-geri="panel">← Bildirimlere Dön</button>
 
             <!-- SORU: Tarih ve Saat (şu anki zaman hazır gelir; olay daha önce olduysa değiştirilir) -->
             <div class="soru" data-soru="tarih">
@@ -1291,7 +1429,7 @@
           </div>
         </section>
 
-        <!-- 4. EKRAN: GÖNDERİLDİ -->
+        <!-- 5. EKRAN: GÖNDERİLDİ -->
         <section id="basariEkrani" hidden>
           <div class="bant">
             <div class="bant-ic">
@@ -1308,13 +1446,13 @@
               <p id="basariNo" class="bildirim-no"></p>
               <p id="basariDosyalar" class="ipucu"></p>
               <p id="basariUyari" class="hata" hidden></p>
-              <button type="button" class="ana-buton" data-geri>Ana Sayfaya Dön</button>
+              <button type="button" class="ana-buton" data-geri="panel">Bildirimlere Dön</button>
               <button id="tekrarBildirimButonu" type="button" class="ikinci-buton">Yeni Bildirim</button>
             </div>
           </div>
         </section>
 
-        <!-- 5. EKRAN: İLETİLEN BİLDİRİMLERİM (yalnızca yazılı özet; fotoğraf ve video yüklenmez) -->
+        <!-- 6. EKRAN: İLETİLEN BİLDİRİMLERİM (yalnızca yazılı özet; fotoğraf ve video yüklenmez) -->
         <section id="listeEkrani" hidden>
           <div class="bant">
             <div class="bant-ic">
@@ -1324,7 +1462,7 @@
           </div>
 
           <div class="icerik">
-            <button type="button" class="geri-link" data-geri>← Ana Sayfaya Dön</button>
+            <button type="button" class="geri-link" data-geri="panel">← Bildirimlere Dön</button>
 
             <div class="liste-ust">
               <label class="alan-adi" for="turFiltresi">Bildirim türü</label>
@@ -1351,7 +1489,7 @@
           </div>
         </section>
 
-        <!-- 5b. EKRAN: YÖNETİM PANELİ (yalnızca Yönetici ve İSG Ekip Lideri; sunucu da başkasına vermez) -->
+        <!-- 7. EKRAN: YÖNETİM PANELİ (yalnızca Yönetici ve İSG Ekip Lideri; sunucu da başkasına vermez) -->
         <section id="yonetimEkrani" hidden>
           <div class="bant">
             <div class="bant-ic">
@@ -1361,7 +1499,7 @@
           </div>
 
           <div class="icerik">
-            <button type="button" class="geri-link" data-geri>← Ana Sayfaya Dön</button>
+            <button type="button" class="geri-link" data-geri="panel">← Bildirimlere Dön</button>
 
             <div id="donemSecimi" class="donem-secimi" role="radiogroup" aria-label="Dönem">
               <button type="button" role="radio" data-donem="buAy" aria-checked="true">Bu ay</button>
@@ -1429,7 +1567,7 @@
           </div>
         </section>
 
-        <!-- 5c. EKRAN: YÖNETİM PANELİNDEN AÇILAN BİLDİRİM LİSTESİ -->
+        <!-- 8. EKRAN: YÖNETİM PANELİNDEN AÇILAN BİLDİRİM LİSTESİ -->
         <section id="yonetimListeEkrani" hidden>
           <div class="bant">
             <div class="bant-ic">
@@ -1452,7 +1590,210 @@
           </div>
         </section>
 
-        <!-- 6. EKRAN: AYARLAR -->
+        <!-- 9. EKRAN: DAVRANIŞ ODAKLI GÖZLEM (gözlemlerin ana sayfası: kişisel özet) -->
+        <section id="gozlemEkrani" hidden>
+          <div class="bant">
+            <div class="bant-ic">
+              <h1>Davranış Odaklı Gözlem</h1>
+              <p>Sahada 10 altın kuralın gözlemi.</p>
+            </div>
+          </div>
+
+          <div class="icerik">
+            <button type="button" class="geri-link" data-geri="menu">← Ana Menüye Dön</button>
+            <button id="yeniGozlemButonu" type="button" class="ana-buton">+ Yeni Gözlem</button>
+            <button id="gozlemlerimButonu" type="button" class="ikinci-buton">Gözlemlerim</button>
+
+            <h2 class="bolum-baslik">Gözlem Özetim</h2>
+            <p id="gozlemBilgisi" class="liste-bilgisi" role="status" hidden></p>
+
+            <div id="gozlemHatasi" class="hata liste-hatasi" hidden>
+              <span id="gozlemHataYazisi"></span>
+              <button id="gozlemTekrarButonu" type="button" class="ikinci-buton">Tekrar Dene</button>
+            </div>
+
+            <div id="gozlemOzeti" hidden>
+              <div class="kartlar">
+                <div class="kart">
+                  <p class="sayi-etiket">Bu ay</p>
+                  <p id="gozlemBuAy" class="sayi">0</p>
+                  <p id="gozlemGecenAy" class="sayi-alt"></p>
+                </div>
+                <div class="kart">
+                  <p class="sayi-etiket">Toplam</p>
+                  <p id="gozlemToplam" class="sayi">0</p>
+                  <p class="sayi-alt">Tüm gözlemleriniz</p>
+                </div>
+              </div>
+
+              <figure class="kart grafik-karti">
+                <figcaption>
+                  <span class="grafik-baslik">Aylık gözlemlerim</span>
+                  <span class="grafik-alt">Son 6 ay · Sayıyı görmek için çubuğa dokunun</span>
+                </figcaption>
+                <div id="gozlemGrafik" class="grafik"></div>
+                <p id="gozlemGrafikBos" class="grafik-bos" hidden>Henüz gözleminiz yok. İlk gözleminizi “Yeni Gözlem” düğmesiyle yapabilirsiniz.</p>
+                <details class="tablo-gorunum">
+                  <summary>Tablo olarak göster</summary>
+                  <table>
+                    <thead><tr><th>Ay</th><th>Gözlem</th></tr></thead>
+                    <tbody id="gozlemGrafikTablosu"></tbody>
+                  </table>
+                </details>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. EKRAN: YENİ GÖZLEM (kurallar işaretlendikçe sıradaki açılır) -->
+        <section id="gozlemFormEkrani" hidden>
+          <div class="bant">
+            <div class="bant-ic">
+              <h1>Yeni Gözlem</h1>
+              <p>Sahada gözlemlediğiniz çalışmayı 10 altın kurala göre değerlendirin.</p>
+            </div>
+          </div>
+
+          <div class="icerik">
+            <button type="button" class="geri-link" data-geri="gozlem">← Gözlemlere Dön</button>
+
+            <!-- SORU: Tarih ve Saat (şu anki zaman hazır gelir) -->
+            <div class="soru" data-soru="gozlemTarih">
+              <label class="soru-baslik" for="gozlemZamani">Tarih ve Saat</label>
+              <input id="gozlemZamani" class="alan" type="datetime-local" min="2000-01-01T00:00" step="60">
+              <p class="ipucu">Gözlemin yapıldığı zaman. Şu anki tarih ve saat hazır yazılıdır; gözlem daha önce yapıldıysa değiştirin.</p>
+              <p class="alan-hatasi" hidden></p>
+            </div>
+
+            <!-- SORU: Lokasyon -->
+            <div class="soru" data-soru="gozlemLokasyon">
+              <h2 class="soru-baslik">Lokasyon</h2>
+              <div class="secenekler">
+                <label class="secenek"><input type="radio" name="gozlemLokasyon" value="Gemiler ve Projeler"> Gemiler ve Projeler</label>
+                <label class="secenek"><input type="radio" name="gozlemLokasyon" value="Saha"> Saha</label>
+                <label class="secenek"><input type="radio" name="gozlemLokasyon" value="Havuzlar"> Havuzlar</label>
+              </div>
+              <p class="alan-hatasi" hidden></p>
+            </div>
+
+            <!-- SORU: Lokasyon İsmi (öneri listeli, listede olmayan da yazılabilir) -->
+            <div class="soru" data-soru="gozlemLokasyonIsmi">
+              <label class="soru-baslik" for="gozlemLokasyonIsmi">Lokasyon İsmi</label>
+              <div class="oneri-kutusu">
+                <input id="gozlemLokasyonIsmi" class="alan" type="text" autocomplete="off"
+                       role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gozlemLokasyonIsmiOnerileri"
+                       placeholder="Yazmaya başlayın">
+                <ul id="gozlemLokasyonIsmiOnerileri" class="oneriler" role="listbox" hidden></ul>
+              </div>
+              <p class="ipucu">Listede olmayan bir yer, gemi ya da proje adı da yazabilirsiniz.</p>
+              <p class="alan-hatasi" hidden></p>
+            </div>
+
+            <!-- SORU: Lokasyonun Tam Yeri -->
+            <div class="soru" data-soru="gozlemTamYeri">
+              <label class="soru-baslik" for="gozlemTamYeri">Lokasyonun Tam Yeri</label>
+              <textarea id="gozlemTamYeri" class="alan" rows="2" placeholder="Örn. iskele tarafı, ana güverte, 2. kat merdiven başı"></textarea>
+              <p class="alan-hatasi" hidden></p>
+            </div>
+
+            <!-- 10 ALTIN KURAL: sorular sayfa açılınca buraya eklenir; işaretlendikçe sıradaki görünür -->
+            <h2 class="bolum-baslik">10 Altın Kural</h2>
+            <p id="kuralIlerleme" class="kural-ilerleme" role="status">0 / 10 kural işaretlendi</p>
+            <div id="kuralSorulari"></div>
+
+            <!-- 10 kural bitince: açıklama ve ödül sorusu -->
+            <div id="gozlemSonBolum" hidden>
+              <div class="soru" data-soru="gozlemAciklama">
+                <label class="soru-baslik" for="gozlemAciklama">Açıklama</label>
+                <textarea id="gozlemAciklama" class="alan" rows="5" maxlength="49000" placeholder="Gözleminizi anlatın: ne gördünüz, kimle konuştunuz, ne yapıldı?"></textarea>
+                <p class="alan-hatasi" hidden></p>
+              </div>
+
+              <div class="soru" data-soru="gozlemOdul">
+                <h2 class="soru-baslik">Gözlem yapılan personel ödül hakediyor mu?</h2>
+                <div class="secenekler">
+                  <label class="secenek"><input type="radio" name="gozlemOdul" value="Evet"> Evet</label>
+                  <label class="secenek"><input type="radio" name="gozlemOdul" value="Hayır"> Hayır</label>
+                </div>
+                <p class="alan-hatasi" hidden></p>
+              </div>
+
+              <!-- Ödül "Evet" ise: kişinin adı soyadı ve firması -->
+              <div id="odulAlanlari" hidden>
+                <div class="soru" data-soru="odulAdSoyad">
+                  <label class="soru-baslik" for="odulAdSoyad">Ödül Hakeden Kişinin Adı Soyadı</label>
+                  <input id="odulAdSoyad" class="alan" type="text" autocomplete="off" maxlength="200">
+                  <p class="alan-hatasi" hidden></p>
+                </div>
+
+                <div class="soru" data-soru="odulFirma">
+                  <label class="soru-baslik" for="odulFirma">Çalıştığı Firma</label>
+                  <input id="odulFirma" class="alan" type="text" autocomplete="off" maxlength="200" placeholder="Örn. taşeron firmanın adı">
+                  <p class="alan-hatasi" hidden></p>
+                </div>
+              </div>
+
+              <button id="gozlemGonderButonu" type="button" class="ana-buton gonder" hidden>Gönder</button>
+            </div>
+
+            <!-- Gönderirken görünen kutu -->
+            <div id="gozlemGonderimDurumu" class="gonderim" hidden>
+              <p id="gozlemGonderimYazisi" class="gonderim-yazisi">Gözlem gönderiliyor…</p>
+              <progress aria-labelledby="gozlemGonderimYazisi"></progress>
+              <p class="gonderim-notu">Gönderim bitene kadar bu sayfayı kapatmayın.</p>
+            </div>
+
+            <p id="gozlemFormHatasi" class="hata form-hatasi" hidden>Eksik ya da hatalı bilgi var. Kırmızı ile işaretli soruları düzeltin.</p>
+            <p id="gozlemGonderimHatasi" class="hata form-hatasi" hidden></p>
+          </div>
+        </section>
+
+        <!-- 11. EKRAN: GÖZLEM GÖNDERİLDİ -->
+        <section id="gozlemBasariEkrani" hidden>
+          <div class="bant">
+            <div class="bant-ic">
+              <h1>Gözlem Gönderildi</h1>
+              <p>Katkınız için teşekkürler.</p>
+            </div>
+          </div>
+
+          <div class="icerik">
+            <div class="kart basari-karti">
+              <div class="onay-isareti" aria-hidden="true">✓</div>
+              <h2>Gözleminiz alındı</h2>
+              <p class="bildirim-no-etiket">Gözlem numarası</p>
+              <p id="gozlemBasariNo" class="bildirim-no"></p>
+              <p id="gozlemBasariOzet" class="ipucu"></p>
+              <button type="button" class="ana-buton" data-geri="gozlem">Gözlemlere Dön</button>
+              <button id="tekrarGozlemButonu" type="button" class="ikinci-buton">Yeni Gözlem</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 12. EKRAN: GÖZLEMLERİM (yalnızca kişinin kendi gözlemleri) -->
+        <section id="gozlemListeEkrani" hidden>
+          <div class="bant">
+            <div class="bant-ic">
+              <h1>Gözlemlerim</h1>
+              <p>Gönderdiğiniz gözlemlerin özeti. En son gönderilen en üstte.</p>
+            </div>
+          </div>
+
+          <div class="icerik">
+            <button type="button" class="geri-link" data-geri="gozlem">← Gözlemlere Dön</button>
+
+            <p id="gozlemListeBilgisi" class="liste-bilgisi" role="status"></p>
+
+            <div id="gozlemListeHatasi" class="hata liste-hatasi" hidden>
+              <span id="gozlemListeHataYazisi"></span>
+              <button id="gozlemListeTekrarButonu" type="button" class="ikinci-buton">Tekrar Dene</button>
+            </div>
+
+            <ol id="gozlemListesi" class="bildirim-listesi"></ol>
+          </div>
+        </section>
+
+        <!-- 13. EKRAN: AYARLAR -->
         <section id="ayarlarEkrani" hidden>
           <div class="bant">
             <div class="bant-ic">
@@ -1462,7 +1803,7 @@
           </div>
 
           <div class="icerik">
-            <button type="button" class="geri-link" data-geri>← Ana Sayfaya Dön</button>
+            <button type="button" class="geri-link" data-geri="menu">← Ana Menüye Dön</button>
 
             <div class="kart">
               <p class="sayi-etiket">Hesap</p>
@@ -1506,7 +1847,7 @@
               <button id="sifreButonu" type="submit" class="ana-buton">Şifreyi Değiştir</button>
             </form>
 
-            <p class="surum">Sahadan Gelen Bildirimler · Sürüm 10</p>
+            <p class="surum">İSÇG Departmanı · Sürüm 11</p>
           </div>
         </section>
 
@@ -1533,6 +1874,27 @@
 
       // Bildirim türleri (formdaki sırayla)
       const FORMDAKI_TURLER = ["Güvensiz Durum", "Güvensiz Davranış", "Ramakkala", "Çevre", "Şikayet", "Öneri", "Geri Bildirim"];
+
+      // Davranış Odaklı Gözlem: 10 altın kural (formda bu sırayla sorulur; sunucudaki listeyle aynı)
+      const DOG_KURALLARI = [
+        "Kişisel Koruyucu Donanımlar",
+        "İş İzni Almadan İşe Başlama",
+        "Vinçte Asılı Yükün Altına Girme, Altından Geçme",
+        "İş Ekipmanları",
+        "Çalışma Alanını Güvenli ve Temiz Tut",
+        "Enerji İzolasyonu (EKED) Yapmadan İşe Başlama",
+        "Belirlenen Alanlar Dışında Sigara İçme",
+        "Tehlike, Ramakkala ve İş Kazalarını Bildir",
+        "Kapalı Alan Tehlikelerinin Farkında Ol",
+        "Çevre Kazaları için Tedbir Al ve Döküntüleri Temizle"
+      ];
+
+      // Her kuralın üç cevabı ve görünümdeki sınıf adı
+      const DOG_CEVAPLARI = [
+        { deger: "Uygun", sinif: "uygun" },
+        { deger: "Uygun Değil", sinif: "uygun-degil" },
+        { deger: "N/A", sinif: "na" }
+      ];
 
 
       // =========================================================
@@ -1601,7 +1963,7 @@
         dugme.textContent = bekliyor ? yazi : "Giriş Yap";
       }
 
-      // Giriş ekranını gizler, uygulamayı açar ve ana sayfayı gösterir.
+      // Giriş ekranını gizler, uygulamayı açar ve ana menüyü gösterir.
       // veri: sunucudan gelen kişi bilgisi, bildirim sayıları ve öneri listeleri
       function uygulamayiAc(veri) {
         aktifHesap = veri.kullanici;
@@ -1610,6 +1972,7 @@
         listeVerisi = null; // başka biri giriş yaptıysa eski liste görünmesin
         listeIstegi++;
         yonetimiSifirla();
+        gozlemleriSifirla();
         listeleriGuncelle(veri.listeler);
         document.getElementById("girisHatasi").hidden = true;
         document.getElementById("girisEkrani").hidden = true;
@@ -1618,8 +1981,8 @@
         document.getElementById("karsilama").textContent = "Hoş geldiniz, " + aktifHesap.adSoyad + ".";
         // Yönetim Paneli düğmesi yalnızca Yönetici ve İSG Ekip Liderine görünür
         document.getElementById("yonetimButonu").hidden = aktifHesap.yonetim !== true;
-        ekranGoster("panel");
-        try { history.replaceState({ ekran: "panel" }, ""); } catch (hata) { /* önemli değil */ }
+        ekranGoster("menu");
+        try { history.replaceState({ ekran: "menu", derinlik: 0 }, ""); } catch (hata) { /* önemli değil */ }
       }
 
       // Oturum bitince giriş ekranına döner. Formda yazılanlar silinmez.
@@ -1628,6 +1991,7 @@
         aktifHesap = null;
         listeVerisi = null;
         yonetimiSifirla();
+        gozlemleriSifirla();
         document.getElementById("uygulama").hidden = true;
         document.getElementById("girisEkrani").hidden = false;
         if (mesaj) hataGoster(mesaj);
@@ -1669,18 +2033,36 @@
 
 
       // =========================================================
-      // 3. EKRANLAR: ana sayfa, yeni bildirim, gönderildi, liste, yönetim paneli, ayarlar
+      // 3. EKRANLAR: ana menü, bildirimler (ana sayfa, yeni bildirim, gönderildi, liste, yönetim paneli),
+      //    gözlemler (ana sayfa, yeni gözlem, gönderildi, liste) ve ayarlar
       // =========================================================
 
       const ekranlar = {
+        menu: "menuEkrani",
         panel: "panelEkrani",
         form: "formEkrani",
         basari: "basariEkrani",
         liste: "listeEkrani",
         yonetim: "yonetimEkrani",
         yonetimListe: "yonetimListeEkrani",
+        gozlem: "gozlemEkrani",
+        gozlemForm: "gozlemFormEkrani",
+        gozlemBasari: "gozlemBasariEkrani",
+        gozlemListe: "gozlemListeEkrani",
         ayarlar: "ayarlarEkrani"
       };
+
+      // Ekranların basamağı: 0 ana menü, 1 bölümlerin ana sayfası (ve Ayarlar), 2 bölümün içindeki ekranlar,
+      // 3 Yönetim Paneli'nden açılan liste. Telefonun "geri" tuşu her seferinde bir basamak yukarı çıkar.
+      const EKRAN_BASAMAKLARI = {
+        menu: 0, panel: 1, gozlem: 1, ayarlar: 1,
+        form: 2, basari: 2, liste: 2, yonetim: 2, gozlemForm: 2, gozlemBasari: 2, gozlemListe: 2,
+        yonetimListe: 3
+      };
+
+      function ekranBasamagi(ad) {
+        return Object.prototype.hasOwnProperty.call(EKRAN_BASAMAKLARI, ad) ? EKRAN_BASAMAKLARI[ad] : 1;
+      }
 
       // İstenen ekranı gösterir, diğerlerini gizler.
       function ekranGoster(ad) {
@@ -1693,9 +2075,16 @@
         if (ad === "ayarlar") cark.setAttribute("aria-current", "page");
         else cark.removeAttribute("aria-current");
 
+        if (ad === "menu") menuyuCiz();
         if (ad === "panel") paneliCiz();
         if (ad === "form") zamaniHazirla();
         if (ad === "liste") bildirimleriYukle();
+        if (ad === "gozlem") {
+          gozlemOzetiniCiz(); // eldeki sayılar hemen görünür
+          if (!gozlemVerisi) gozlemOzetiniYukle();
+        }
+        if (ad === "gozlemForm") kutuyuSimdiyeAyarla("gozlemZamani", gozlemZamaniDegisti);
+        if (ad === "gozlemListe") gozlemleriYukle();
         if (ad === "yonetim") {
           yonetimiCiz(); // eldeki sayılar hemen görünür (listeden geri dönünce sunucuya gidilmez)
           if (yonetimKaydirma) window.scrollTo(0, yonetimKaydirma); // listeden dönünce kalınan yer
@@ -1709,7 +2098,7 @@
       // (Yönetim Paneli'ne listeden dönünce kalınan yer, diğer ekranlarda en üst).
       try { history.scrollRestoration = "manual"; } catch (hata) { /* eski tarayıcı: önemli değil */ }
 
-      // Ana sayfanın kaç adım gerisinde olduğumuz (geçmişteki her ekran bu sayıyı taşır)
+      // Ana menünün kaç adım gerisinde olduğumuz (geçmişteki her ekran bu sayıyı taşır)
       function gecmisDerinligi() {
         return (history.state && history.state.derinlik) || 0;
       }
@@ -1719,17 +2108,16 @@
         try { history.replaceState({ ekran: ad, derinlik: gecmisDerinligi() }, ""); } catch (hata) { /* önemli değil */ }
       }
 
-      // Yeni ekrana geçer ve tarayıcı geçmişine ekler:
-      // telefonun "geri" tuşu uygulamadan çıkmak yerine ana sayfaya döner.
-      // Ana sayfa dışındaki bir ekrandan başka bir ekrana geçilirse geçmişe eklenmez, yerine yazılır;
-      // böylece "geri" her zaman ana sayfaya götürür. Tek ayrık: Yönetim Paneli'nden açılan liste
-      // geçmişe eklenir; "geri" önce Yönetim Paneli'ne döner.
+      // Yeni ekrana geçer ve tarayıcı geçmişine yazar: daha alt bir basamağa inince geçmişe eklenir,
+      // aynı ya da üst basamaktaki bir ekrana geçince yerine yazılır. Böylece telefonun "geri" tuşu
+      // uygulamadan çıkmak yerine bir üst ekrana döner (formdan bölümün ana sayfasına, oradan ana menüye).
+      // Ayarlar her zaman geçmişe eklenir: "geri" Ayarlar'ı açmadan önceki ekrana döner.
       function ekranaGit(ad) {
         const simdiki = history.state && history.state.ekran;
         const derinlik = gecmisDerinligi();
         ekranGoster(ad);
         try {
-          if (!simdiki || simdiki === "panel" || (simdiki === "yonetim" && ad === "yonetimListe")) {
+          if (!simdiki || (ad === "ayarlar" && simdiki !== "ayarlar") || ekranBasamagi(ad) > ekranBasamagi(simdiki)) {
             history.pushState({ ekran: ad, derinlik: derinlik + 1 }, "");
           } else {
             history.replaceState({ ekran: ad, derinlik: derinlik }, "");
@@ -1737,27 +2125,44 @@
         } catch (hata) { /* önemli değil */ }
       }
 
-      // Ana sayfaya döner (logo ve "Ana Sayfaya Dön" düğmeleri).
-      function anaSayfayaDon() {
+      // Geçmişte geri giderken varılacak ekran ("popstate" bunu gösterir)
+      let donulecekEkran = null;
+
+      // Ana menüye ya da bir bölümün ana sayfasına döner (logo ve "... Dön" düğmeleri).
+      // Geçmişte o basamağa kadar geri gidilir; böylece telefonun "geri" tuşu da doğru yere götürür.
+      function bolumeDon(ad) {
+        const hedef = ekranBasamagi(ad);
         const derinlik = gecmisDerinligi();
-        if (history.state && history.state.ekran && history.state.ekran !== "panel" && derinlik > 0) {
-          history.go(-derinlik); // aşağıdaki "popstate" ana sayfayı gösterir
+        const simdiki = history.state && history.state.ekran;
+        if (simdiki && simdiki !== ad && derinlik > hedef) {
+          donulecekEkran = ad;
+          history.go(hedef - derinlik); // aşağıdaki "popstate" ekranı gösterir
         } else {
-          ekranGoster("panel");
+          ekranGoster(ad);
+          gecmiseYaz(ad);
         }
       }
 
-      // Bildirim gönderilirken başka ekrana geçilmesin: ilerleme kutusunu gösterir.
+      // Bildirim ya da gözlem gönderilirken başka ekrana geçilmesin: gönderim kutusunu gösterir.
       function gecisSerbest() {
         if (!gonderiliyor) return true;
-        document.getElementById("gonderimDurumu").scrollIntoView({ behavior: "smooth", block: "center" });
+        const kutu = document.getElementById("gozlemGonderimDurumu").hidden ? "gonderimDurumu" : "gozlemGonderimDurumu";
+        document.getElementById(kutu).scrollIntoView({ behavior: "smooth", block: "center" });
         return false;
       }
 
+      // "Gönderildi" ekranına geri ya da ileri gidilirse bölümün ana sayfası açılır
+      const GONDERILDI_YERINE = { basari: "panel", gozlemBasari: "gozlem" };
+
       window.addEventListener("popstate", function (olay) {
         if (!aktifHesap) return;
-        const ad = olay.state && olay.state.ekran ? olay.state.ekran : "panel";
-        ekranGoster(ad === "basari" ? "panel" : ad);
+        let ad = olay.state && olay.state.ekran ? olay.state.ekran : "menu";
+        if (donulecekEkran) {
+          ad = donulecekEkran;
+          donulecekEkran = null;
+          gecmiseYaz(ad);
+        }
+        ekranGoster(GONDERILDI_YERINE[ad] || ad);
       });
 
       document.getElementById("yeniBildirimButonu").addEventListener("click", function () {
@@ -1783,9 +2188,9 @@
         if (yenile) yonetimiYukle();
       });
 
-      // Sol üstteki logo: ana sayfaya döner
+      // Sol üstteki logo: ana menüye döner
       document.getElementById("logoButonu").addEventListener("click", function () {
-        if (gecisSerbest()) anaSayfayaDon();
+        if (gecisSerbest()) bolumeDon("menu");
       });
 
       // Sağ üstteki çark: Ayarlar
@@ -1793,11 +2198,44 @@
         if (gecisSerbest()) ekranaGit("ayarlar");
       });
 
+      // "← Bildirimlere Dön", "← Gözlemlere Dön", "← Ana Menüye Dön": data-geri hangi ekranı söylüyorsa oraya
       document.querySelectorAll("[data-geri]").forEach(function (dugme) {
         dugme.addEventListener("click", function () {
-          if (gecisSerbest()) anaSayfayaDon();
+          if (gecisSerbest()) bolumeDon(dugme.dataset.geri || "menu");
         });
       });
+
+      // Ana menünün iki düğmesi
+      document.getElementById("bildirimlerMenuButonu").addEventListener("click", function () {
+        ekranaGit("panel");
+      });
+
+      document.getElementById("gozlemMenuButonu").addEventListener("click", function () {
+        if (!aktifHesap || aktifHesap.gozlem !== true) {
+          const uyari = document.getElementById("menuUyari");
+          uyari.textContent = "Davranış Odaklı Gözlem için yetkiniz yok. Yetki için İSÇG yöneticisine başvurun.";
+          uyari.hidden = false;
+          return;
+        }
+        // Her açılışta güncel sayılar istenir (ilk açılışta istek ekranGoster'den gider)
+        const yenile = !!gozlemVerisi;
+        ekranaGit("gozlem");
+        if (yenile) gozlemOzetiniYukle();
+      });
+
+      // Ana menü: karşılama yazısı ve gözlem düğmesinin açık ya da soluk olması
+      function menuyuCiz() {
+        if (!aktifHesap) return;
+        document.getElementById("menuKarsilama").textContent = "Hoş geldiniz, " + aktifHesap.adSoyad + ".";
+        const acik = aktifHesap.gozlem === true;
+        const dugme = document.getElementById("gozlemMenuButonu");
+        dugme.classList.toggle("kapali", !acik);
+        dugme.setAttribute("aria-disabled", String(!acik));
+        const uyari = document.getElementById("menuUyari");
+        uyari.textContent = menuUyarisi;
+        uyari.hidden = !menuUyarisi;
+        menuUyarisi = "";
+      }
 
 
       // =========================================================
@@ -1818,19 +2256,7 @@
       // Ana sayfadaki kartları, grafikleri ve tabloyu günceller.
       function paneliCiz() {
         if (!aktifHesap) return;
-        const simdi = new Date();
-
-        // Son 6 ay, en eskiden bu aya doğru
-        const aylar = [];
-        for (let geri = 5; geri >= 0; geri--) {
-          const tarih = new Date(simdi.getFullYear(), simdi.getMonth() - geri, 1);
-          aylar.push({
-            kisa: AY_ADLARI[tarih.getMonth()].slice(0, 3),
-            uzun: AY_ADLARI[tarih.getMonth()] + " " + tarih.getFullYear(),
-            sayi: panelBilgisi.aylar[ayAnahtari(tarih)] || 0,
-            buAy: geri === 0
-          });
-        }
+        const aylar = sonAltiAy(panelBilgisi.aylar);
 
         document.getElementById("buAySayisi").textContent = aylar[5].sayi.toLocaleString("tr");
         document.getElementById("gecenAyBilgisi").textContent = "Geçen ay " + aylar[4].sayi.toLocaleString("tr");
@@ -1857,9 +2283,11 @@
         return { adim: adim, ust: ust };
       }
 
-      // Son 6 ayın sütun grafiğini çizer (ana sayfada ve Yönetim Paneli'nde aynı grafik).
-      function grafikCiz(aylar, kutuId, bosId) {
+      // Son 6 ayın sütun grafiğini çizer (ana sayfada, Yönetim Paneli'nde ve gözlemlerde aynı grafik).
+      // birim: sayının yanına yazılan kelime ("bildirim" ya da "gözlem")
+      function grafikCiz(aylar, kutuId, bosId, birim) {
         kutuId = kutuId || "grafik";
+        birim = birim || "bildirim";
         const kutu = document.getElementById(kutuId);
         kutu.innerHTML = "";
 
@@ -1888,7 +2316,7 @@
           const sutun = document.createElement("button");
           sutun.type = "button";
           sutun.className = "sutun";
-          sutun.setAttribute("aria-label", ay.uzun + ": " + ay.sayi + " bildirim");
+          sutun.setAttribute("aria-label", ay.uzun + ": " + ay.sayi + " " + birim);
 
           const cubuk = document.createElement("span");
           cubuk.className = "cubuk";
@@ -1897,7 +2325,7 @@
           if (ay.buAy) cubuk.appendChild(yaziKutusu("span", "deger", ay.sayi.toLocaleString("tr")));
           sutun.appendChild(cubuk);
 
-          const goster = () => balonGoster(sutun, cubuk, ay);
+          const goster = () => balonGoster(sutun, cubuk, ay, birim);
           sutun.addEventListener("pointerenter", function (olay) { if (olay.pointerType === "mouse") goster(); });
           sutun.addEventListener("pointerleave", function (olay) { if (olay.pointerType === "mouse") balonGizle(); });
           sutun.addEventListener("focus", goster);
@@ -1922,7 +2350,7 @@
         kutu.appendChild(balon);
       }
 
-      function balonGoster(sutun, cubuk, ay) {
+      function balonGoster(sutun, cubuk, ay, birim) {
         balonGizle();
         const grafik = sutun.closest(".grafik");
         const balon = grafik.querySelector(".balon");
@@ -1931,7 +2359,7 @@
         const c = cubuk.getBoundingClientRect();
 
         balon.innerHTML = "";
-        balon.appendChild(yaziKutusu("strong", "", ay.sayi.toLocaleString("tr") + " bildirim"));
+        balon.appendChild(yaziKutusu("strong", "", ay.sayi.toLocaleString("tr") + " " + (birim || "bildirim")));
         balon.appendChild(yaziKutusu("span", "", ay.uzun));
         balon.style.left = (s.left + s.width / 2 - kutu.left) + "px";
         balon.style.top = (c.top - kutu.top - 8) + "px";
@@ -2032,27 +2460,33 @@
                "T" + iki(tarih.getHours()) + ":" + iki(tarih.getMinutes());
       }
 
-      // Kutudaki zamanı okur. Kutu boşsa null verir.
-      function kutudakiZaman() {
-        const p = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(document.getElementById("olayZamani").value);
+      // Kutudaki zamanı okur (id verilmezse bildirim formunun kutusu). Kutu boşsa null verir.
+      function kutudakiZaman(id) {
+        const p = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(document.getElementById(id || "olayZamani").value);
         return p ? new Date(+p[1], p[2] - 1, +p[3], +p[4], +p[5]) : null;
       }
 
       // Form açılınca çalışır: en geç "şu an" seçilebilsin; kişi değiştirmediyse şu anki zaman yazılsın.
       function zamaniHazirla() {
-        const kutu = document.getElementById("olayZamani");
+        kutuyuSimdiyeAyarla("olayZamani", zamanDegisti);
+      }
+
+      // Zaman kutusuna şu anki zamanı yazar (kişi kendisi değiştirdiyse dokunmaz); ileri bir zaman seçilemez.
+      function kutuyuSimdiyeAyarla(id, degisti) {
+        const kutu = document.getElementById(id);
         const simdi = kutuIcinZaman(new Date());
         kutu.max = simdi;
-        if (!zamanDegisti) kutu.value = simdi;
+        if (!degisti) kutu.value = simdi;
       }
 
       ["input", "change"].forEach(function (olay) {
         document.getElementById("olayZamani").addEventListener(olay, function () { zamanDegisti = true; });
+        document.getElementById("gozlemZamani").addEventListener(olay, function () { gozlemZamaniDegisti = true; });
       });
 
       // Seçilen zamanda bir sorun varsa uyarı yazısını verir, yoksa boş yazı ("").
-      function zamanHatasi() {
-        const zaman = kutudakiZaman();
+      function zamanHatasi(id) {
+        const zaman = kutudakiZaman(id);
         if (!zaman) return "Lütfen tarih ve saati seçin.";
         if (zaman.getFullYear() < 2000) return "Lütfen geçerli bir tarih seçin.";
         if (zaman.getTime() > Date.now() + 60 * 1000) return "Gelecekteki bir tarih ve saat seçilemez.";
@@ -2096,9 +2530,9 @@
         return hepsi.filter((ad, sira) => ad && hepsi.indexOf(ad) === sira);
       }
 
-      // Seçili lokasyona göre önerilecek listeyi verir.
-      function lokasyonListesi() {
-        const lokasyon = seciliDeger("lokasyon");
+      // Seçili lokasyona göre önerilecek listeyi verir (ad: lokasyon sorusunun adı, verilmezse bildirim formu).
+      function lokasyonListesi(ad) {
+        const lokasyon = seciliDeger(ad || "lokasyon");
         return lokasyon ? (LISTELER[lokasyon] || []) : tumHazirAdlar();
       }
 
@@ -2204,16 +2638,32 @@
 
       // Lokasyon değişince "Lokasyon İsmi" kutusunun ipucunu güncelle.
       function lokasyonDegisti() {
-        const kutu = document.getElementById("lokasyonIsmi");
-        kutu.placeholder = LOKASYON_IPUCLARI[seciliDeger("lokasyon")] || "Yazmaya başlayın";
+        lokasyonIpucunuGuncelle("lokasyon", "lokasyonIsmi");
+      }
+
+      // soruAdi: lokasyon sorusunun adı; kutuId: "Lokasyon İsmi" kutusu (bildirim ve gözlem formu için ayrı)
+      function lokasyonIpucunuGuncelle(soruAdi, kutuId) {
+        const kutu = document.getElementById(kutuId);
+        kutu.placeholder = LOKASYON_IPUCLARI[seciliDeger(soruAdi)] || "Yazmaya başlayın";
         // Başka lokasyona ait hazır bir ad seçili kaldıysa temizle
-        if (tumHazirAdlar().includes(kutu.value) && !lokasyonListesi().includes(kutu.value)) {
+        if (tumHazirAdlar().includes(kutu.value) && !lokasyonListesi(soruAdi).includes(kutu.value)) {
           kutu.value = "";
         }
       }
 
       document.querySelectorAll('input[name="lokasyon"]').forEach(function (dugme) {
         dugme.addEventListener("change", lokasyonDegisti);
+      });
+
+      // Gözlem formundaki lokasyon soruları (öneri listesi ve ipucu)
+      oneriBagla(
+        document.getElementById("gozlemLokasyonIsmi"),
+        document.getElementById("gozlemLokasyonIsmiOnerileri"),
+        function () { return lokasyonListesi("gozlemLokasyon"); }
+      );
+
+      document.querySelectorAll('input[name="gozlemLokasyon"]').forEach(function (dugme) {
+        dugme.addEventListener("change", function () { lokasyonIpucunuGuncelle("gozlemLokasyon", "gozlemLokasyonIsmi"); });
       });
 
       // Uzun yazıldıkça kutu kendiliğinden büyüsün (açıklamada sınır yok)
@@ -2337,7 +2787,7 @@
 
       // Hiç kırmızı soru kalmadıysa alttaki genel uyarıyı da kapat.
       function ozetUyarisiniGuncelle() {
-        document.getElementById("formHatasi").hidden = !document.querySelector(".soru.hatali");
+        document.getElementById("formHatasi").hidden = !document.querySelector("#formEkrani .soru.hatali");
       }
 
       // Tüm zorunlu soruları kontrol eder; eksik varsa ilk eksiğe kaydırır.
@@ -2702,25 +3152,27 @@
         satir("Tam yeri", b.tamYeri);
         satir("Dosyalar", b.dosyaSayisi ? b.dosyaSayisi + " dosya · " + b.dosyaDurumu : "Yok");
         kart.appendChild(bilgiler);
-
-        if (b.aciklama) {
-          const aciklama = yaziKutusu("p", "bk-aciklama", b.aciklama);
-          kart.appendChild(aciklama);
-          // Uzun açıklama önce kısa görünür
-          if (b.aciklama.length > 160 || b.aciklama.split("\n").length > 3) {
-            aciklama.classList.add("kisa");
-            const dugme = yaziKutusu("button", "bk-devam", "Devamını göster");
-            dugme.type = "button";
-            dugme.setAttribute("aria-expanded", "false");
-            dugme.addEventListener("click", function () {
-              const acik = !aciklama.classList.toggle("kisa");
-              dugme.textContent = acik ? "Daha az göster" : "Devamını göster";
-              dugme.setAttribute("aria-expanded", String(acik));
-            });
-            kart.appendChild(dugme);
-          }
-        }
+        aciklamaEkle(kart, b.aciklama);
         return kart;
+      }
+
+      // Kartın altına açıklamayı ekler; uzun açıklama önce kısa görünür ("Devamını göster").
+      function aciklamaEkle(kart, yazi) {
+        if (!yazi) return;
+        const aciklama = yaziKutusu("p", "bk-aciklama", yazi);
+        kart.appendChild(aciklama);
+        if (yazi.length > 160 || yazi.split("\n").length > 3) {
+          aciklama.classList.add("kisa");
+          const dugme = yaziKutusu("button", "bk-devam", "Devamını göster");
+          dugme.type = "button";
+          dugme.setAttribute("aria-expanded", "false");
+          dugme.addEventListener("click", function () {
+            const acik = !aciklama.classList.toggle("kisa");
+            dugme.textContent = acik ? "Daha az göster" : "Devamını göster";
+            dugme.setAttribute("aria-expanded", String(acik));
+          });
+          kart.appendChild(dugme);
+        }
       }
 
       document.getElementById("turFiltresi").addEventListener("change", listeyiCiz);
@@ -3083,7 +3535,462 @@
 
 
       // =========================================================
-      // 11. AYARLAR: karanlık mod ve şifre değiştirme
+      // 11. DAVRANIŞ ODAKLI GÖZLEM: kişisel özet, yeni gözlem formu ve "Gözlemlerim"
+      //     (yalnızca "Kullanıcılar" sayfasında gözlem yetkisi EVET olanlar)
+      // =========================================================
+
+      // Sunucudan gelen özet: { aylar: { "2026-12": 3, ... }, toplam: 12 }
+      let gozlemVerisi = null;
+      let gozlemIstegi = 0;
+      // "Gözlemlerim" listesi: { toplam: 108, gozlemler: [ en yeni 100 gözlem ] }
+      let gozlemListeVerisi = null;
+      let gozlemListeIstegi = 0;
+      let gozlemZamaniDegisti = false; // kişi gözlem zamanını kendisi değiştirdi mi?
+      // Bu formun gönderim kimliği: cevap gelmeden bağlantı koparsa ve kişi yeniden gönderirse
+      // sunucu aynı gözlemi ikinci kez yazmaz, ilk numarayı verir.
+      let gozlemKimligi = null;
+      // Ana menü bir sonraki açılışında gösterilecek uyarı
+      let menuUyarisi = "";
+
+      // Başka biri giriş yapınca ya da çıkış yapılınca eski kişinin gözlem bilgileri görünmesin
+      function gozlemleriSifirla() {
+        gozlemVerisi = null;
+        gozlemListeVerisi = null;
+        gozlemIstegi++;
+        gozlemListeIstegi++;
+        document.getElementById("gozlemListesi").innerHTML = "";
+        document.getElementById("gozlemOzeti").hidden = true;
+      }
+
+      // Son 6 ay, en eskiden bu aya doğru: [{ kisa: "Tem", uzun: "Temmuz 2026", sayi: 3, buAy: false }, ...]
+      function sonAltiAy(sayilar) {
+        const simdi = new Date();
+        const aylar = [];
+        for (let geri = 5; geri >= 0; geri--) {
+          const tarih = new Date(simdi.getFullYear(), simdi.getMonth() - geri, 1);
+          aylar.push({
+            kisa: AY_ADLARI[tarih.getMonth()].slice(0, 3),
+            uzun: AY_ADLARI[tarih.getMonth()] + " " + tarih.getFullYear(),
+            sayi: sayilar[ayAnahtari(tarih)] || 0,
+            buAy: geri === 0
+          });
+        }
+        return aylar;
+      }
+
+      // Sunucu "oturum bitti" ya da "yetkiniz yok" dediyse gereğini yapar ve true verir.
+      // Yetki "Kullanıcılar" sayfasında HAYIR yapıldıysa kişi ana menüye döner; gözlem düğmesi soluklaşır.
+      function gozlemCevabiSorunlu(cevap, formdan) {
+        if (cevap.oturumBitti) {
+          oturumuKapat(cevap.hata + (formdan ? " Formdaki bilgileriniz duruyor." : ""));
+          return true;
+        }
+        if (cevap.yetkiYok) {
+          aktifHesap.gozlem = false;
+          gozlemleriSifirla();
+          menuUyarisi = cevap.hata;
+          bolumeDon("menu");
+          return true;
+        }
+        return false;
+      }
+
+      // ---------- Gözlemler ana sayfası: kişisel özet ----------
+
+      function gozlemOzetiniCiz() {
+        const ozet = document.getElementById("gozlemOzeti");
+        ozet.hidden = !gozlemVerisi;
+        if (!gozlemVerisi) return;
+        const aylar = sonAltiAy(gozlemVerisi.aylar);
+        document.getElementById("gozlemBuAy").textContent = aylar[5].sayi.toLocaleString("tr");
+        document.getElementById("gozlemGecenAy").textContent = "Geçen ay " + aylar[4].sayi.toLocaleString("tr");
+        document.getElementById("gozlemToplam").textContent = gozlemVerisi.toplam.toLocaleString("tr");
+        grafikCiz(aylar, "gozlemGrafik", "gozlemGrafikBos", "gözlem");
+        tabloyuDoldur(aylar, "gozlemGrafikTablosu");
+      }
+
+      // Sayıları sunucudan ister. Eski sayılar varsa o sırada soluk görünür.
+      async function gozlemOzetiniYukle() {
+        const sira = ++gozlemIstegi;
+        const ozet = document.getElementById("gozlemOzeti");
+        document.getElementById("gozlemHatasi").hidden = true;
+        if (gozlemVerisi) ozet.classList.add("yenileniyor");
+        else bilgiYaz("gozlemBilgisi", "Sayılar yükleniyor…");
+
+        const cevap = await guvenliSor({ islem: "gozlemPaneli", jeton: jetonuOku() });
+        if (sira !== gozlemIstegi || !aktifHesap) return; // bu arada yeni bir istek yapıldı ya da çıkış yapıldı
+
+        ozet.classList.remove("yenileniyor");
+        bilgiYaz("gozlemBilgisi", "");
+        if (cevap.tamam) {
+          gozlemVerisi = { aylar: cevap.aylar || {}, toplam: cevap.toplam || 0 };
+          gozlemOzetiniCiz();
+        } else if (!gozlemCevabiSorunlu(cevap)) {
+          document.getElementById("gozlemHataYazisi").textContent = cevap.hata;
+          document.getElementById("gozlemHatasi").hidden = false;
+        }
+      }
+
+      // Gözlem gönderilince sayıları hemen bir artırır (gözlemin yapıldığı ayda).
+      function gozlemeBirEkle(tarih) {
+        if (!gozlemVerisi) return; // sayılar hiç gelmediyse ana sayfa açılınca sunucudan istenir
+        const anahtar = ayAnahtari(tarih);
+        gozlemVerisi.aylar[anahtar] = (gozlemVerisi.aylar[anahtar] || 0) + 1;
+        gozlemVerisi.toplam++;
+      }
+
+      document.getElementById("yeniGozlemButonu").addEventListener("click", function () {
+        ekranaGit("gozlemForm");
+      });
+
+      document.getElementById("gozlemlerimButonu").addEventListener("click", function () {
+        ekranaGit("gozlemListe");
+      });
+
+      document.getElementById("gozlemTekrarButonu").addEventListener("click", gozlemOzetiniYukle);
+
+      // ---------- Yeni gözlem formu ----------
+
+      // 10 kural sorusu sayfa açılınca oluşturulur: ilki görünür, öncekiler işaretlendikçe sıradaki açılır.
+      DOG_KURALLARI.forEach(function (kural, i) {
+        const sira = i + 1;
+        const soru = document.createElement("div");
+        soru.className = "soru";
+        soru.dataset.soru = "kural" + sira;
+        soru.hidden = i > 0;
+
+        const baslik = document.createElement("h3");
+        baslik.className = "soru-baslik kural-baslik";
+        baslik.id = "kuralBasligi" + sira;
+        baslik.appendChild(yaziKutusu("span", "kural-no", String(sira)));
+        baslik.appendChild(yaziKutusu("span", "", kural));
+        soru.appendChild(baslik);
+
+        const secenekler = document.createElement("div");
+        secenekler.className = "kural-secenekleri";
+        secenekler.setAttribute("role", "radiogroup");
+        secenekler.setAttribute("aria-labelledby", baslik.id);
+        DOG_CEVAPLARI.forEach(function (cevap) {
+          const etiket = document.createElement("label");
+          etiket.className = "kural-secenek " + cevap.sinif;
+          const dugme = document.createElement("input");
+          dugme.type = "radio";
+          dugme.name = "kural" + sira;
+          dugme.value = cevap.deger;
+          etiket.appendChild(dugme);
+          etiket.appendChild(document.createTextNode(cevap.deger));
+          secenekler.appendChild(etiket);
+        });
+        soru.appendChild(secenekler);
+
+        const hataYazisi = yaziKutusu("p", "alan-hatasi", "");
+        hataYazisi.hidden = true;
+        soru.appendChild(hataYazisi);
+        document.getElementById("kuralSorulari").appendChild(soru);
+      });
+
+      // 10 kuralın cevapları, sırayla ("" = işaretlenmedi)
+      function kuralCevaplari() {
+        return DOG_KURALLARI.map((kural, i) => seciliDeger("kural" + (i + 1)));
+      }
+
+      // Hangi soruların görüneceğini ayarlar. kaydir: yeni açılan soruya ekranı kaydırır.
+      function gozlemSorulariniAc(kaydir) {
+        const cevaplar = kuralCevaplari();
+        const isaretli = cevaplar.filter(Boolean).length;
+        let sonraki = cevaplar.findIndex(c => !c); // işaretlenmemiş ilk kural
+        if (sonraki < 0) sonraki = DOG_KURALLARI.length;
+        let yeniAcilan = null;
+
+        document.querySelectorAll("#kuralSorulari .soru").forEach(function (soru, i) {
+          const gorunsun = i <= sonraki;
+          if (gorunsun && soru.hidden) yeniAcilan = soru;
+          soru.hidden = !gorunsun;
+        });
+
+        const sonBolum = document.getElementById("gozlemSonBolum");
+        const bitti = sonraki === DOG_KURALLARI.length;
+        if (bitti && sonBolum.hidden) yeniAcilan = sonBolum;
+        sonBolum.hidden = !bitti;
+
+        const odul = seciliDeger("gozlemOdul");
+        document.getElementById("odulAlanlari").hidden = odul !== "Evet";
+        document.getElementById("gozlemGonderButonu").hidden = !odul;
+
+        document.getElementById("kuralIlerleme").textContent = isaretli + " / " + DOG_KURALLARI.length + " kural işaretlendi";
+
+        if (yeniAcilan && kaydir) {
+          const ilkSoru = yeniAcilan.classList.contains("soru") ? yeniAcilan : yeniAcilan.querySelector(".soru");
+          ilkSoru.classList.remove("yeni");
+          void ilkSoru.offsetWidth; // görünme hareketi her seferinde baştan oynasın
+          ilkSoru.classList.add("yeni");
+          ilkSoru.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
+
+      document.getElementById("kuralSorulari").addEventListener("change", function () { gozlemSorulariniAc(true); });
+      document.querySelectorAll('input[name="gozlemOdul"]').forEach(function (dugme) {
+        dugme.addEventListener("change", function () { gozlemSorulariniAc(false); });
+      });
+
+      // Doldurulması zorunlu sorular, formdaki sırayla.
+      // Her biri, soruda bir eksik varsa kırmızı uyarı yazısını, yoksa boş yazı ("") verir.
+      const DOG_SORULARI = {
+        gozlemTarih: () => zamanHatasi("gozlemZamani"),
+        gozlemLokasyon: () => seciliDeger("gozlemLokasyon") ? "" : "Lütfen lokasyonu seçin.",
+        gozlemLokasyonIsmi: () => kutuDolu("gozlemLokasyonIsmi") ? "" : "Lütfen lokasyon ismini yazın.",
+        gozlemTamYeri: () => kutuDolu("gozlemTamYeri") ? "" : "Lütfen lokasyonun tam yerini yazın."
+      };
+      DOG_KURALLARI.forEach(function (kural, i) {
+        DOG_SORULARI["kural" + (i + 1)] = () => seciliDeger("kural" + (i + 1)) ? "" : "Lütfen bu kuralı işaretleyin.";
+      });
+      DOG_SORULARI.gozlemAciklama = () => kutuDolu("gozlemAciklama") ? "" : "Açıklama yazmadan gözlem gönderilemez.";
+      DOG_SORULARI.gozlemOdul = () => seciliDeger("gozlemOdul") ? "" : "Lütfen ödül hakedip hakketmediğini seçin.";
+      DOG_SORULARI.odulAdSoyad = () => seciliDeger("gozlemOdul") !== "Evet" || kutuDolu("odulAdSoyad")
+        ? "" : "Lütfen ödül hakeden kişinin adını ve soyadını yazın.";
+      DOG_SORULARI.odulFirma = () => seciliDeger("gozlemOdul") !== "Evet" || kutuDolu("odulFirma")
+        ? "" : "Lütfen ödül hakeden kişinin firmasını yazın.";
+
+      // Hiç kırmızı soru kalmadıysa alttaki genel uyarıyı da kapat.
+      function gozlemOzetUyarisi() {
+        document.getElementById("gozlemFormHatasi").hidden = !document.querySelector("#gozlemFormEkrani .soru.hatali");
+      }
+
+      // Tüm zorunlu soruları kontrol eder; eksik varsa ilk eksiğe kaydırır.
+      function gozlemFormunuKontrolEt() {
+        let ilkEksik = null;
+        for (const ad in DOG_SORULARI) {
+          const mesaj = DOG_SORULARI[ad]();
+          soruHatasi(ad, mesaj);
+          if (mesaj && ilkEksik === null) ilkEksik = ad;
+        }
+        gozlemOzetUyarisi();
+        if (ilkEksik !== null) {
+          document.querySelector('[data-soru="' + ilkEksik + '"]').scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        return ilkEksik === null;
+      }
+
+      // Kırmızı uyarılı bir soru değişince uyarısı yenilenir; düzelince uyarı kalkar.
+      for (const ad in DOG_SORULARI) {
+        const soru = document.querySelector('[data-soru="' + ad + '"]');
+        const kontrol = function () {
+          if (!soru.classList.contains("hatali")) return;
+          soruHatasi(ad, DOG_SORULARI[ad]());
+          gozlemOzetUyarisi();
+        };
+        soru.addEventListener("input", kontrol);
+        soru.addEventListener("change", kontrol);
+      }
+
+      // Rastgele bir gönderim kimliği (harf, rakam ve tire)
+      function gonderimKimligiUret() {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+        return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+      }
+
+      function gozlemHatasiGoster(mesaj) {
+        const kutu = document.getElementById("gozlemGonderimHatasi");
+        kutu.textContent = mesaj;
+        kutu.hidden = false;
+      }
+
+      // Formu ilk hâline döndürür.
+      function gozlemFormunuTemizle() {
+        document.querySelectorAll('#gozlemFormEkrani input[type="radio"]').forEach(d => d.checked = false);
+        ["gozlemLokasyonIsmi", "gozlemTamYeri", "gozlemAciklama", "odulAdSoyad", "odulFirma"].forEach(function (id) {
+          const kutu = document.getElementById(id);
+          kutu.value = "";
+          kutu.style.height = "";
+        });
+        gozlemZamaniDegisti = false; // sonraki formda yine şu anki zaman yazılsın
+        gozlemKimligi = null;
+        for (const ad in DOG_SORULARI) soruHatasi(ad, "");
+        gozlemOzetUyarisi();
+        document.getElementById("gozlemGonderimHatasi").hidden = true;
+        lokasyonIpucunuGuncelle("gozlemLokasyon", "gozlemLokasyonIsmi");
+        gozlemSorulariniAc(false);
+      }
+
+      // "Gönderildi" ekranı: numara ve kısa özet
+      function gozlemBasariGoster(no, kurallar, odul, odulAdSoyad) {
+        document.getElementById("gozlemBasariNo").textContent = no;
+        const say = deger => kurallar.filter(c => c === deger).length;
+        let ozet = "Uygun: " + say("Uygun") + " · Uygun Değil: " + say("Uygun Değil") + " · N/A: " + say("N/A");
+        if (odul) ozet += "\nÖdül hakeden: " + odulAdSoyad;
+        document.getElementById("gozlemBasariOzet").textContent = ozet;
+        ekranGoster("gozlemBasari");
+        gecmiseYaz("gozlemBasari");
+      }
+
+      document.getElementById("gozlemGonderButonu").addEventListener("click", async function () {
+        if (gonderiliyor || !gozlemFormunuKontrolEt()) return;
+
+        const dugme = this;
+        const zaman = kutudakiZaman("gozlemZamani");
+        const kurallar = kuralCevaplari();
+        const odul = seciliDeger("gozlemOdul") === "Evet";
+        const sadeYazi = id => document.getElementById(id).value.trim().replace(/\s+/g, " ");
+        const odulAdSoyad = odul ? sadeYazi("odulAdSoyad") : "";
+        if (!gozlemKimligi) gozlemKimligi = gonderimKimligiUret();
+        gonderiliyor = true;
+        dugme.disabled = true;
+        dugme.textContent = "Gönderiliyor…";
+        document.getElementById("gozlemGonderimHatasi").hidden = true;
+        document.getElementById("gozlemGonderimDurumu").hidden = false;
+        ekranKilidiAl();
+
+        try {
+          const cevap = await sunucuyaSor({
+            islem: "gozlemGonder",
+            jeton: jetonuOku(),
+            gonderimKimligi: gozlemKimligi,
+            gozlem: {
+              olayZamani: zaman.getTime(),
+              lokasyon: seciliDeger("gozlemLokasyon"),
+              lokasyonIsmi: document.getElementById("gozlemLokasyonIsmi").value.trim(),
+              tamYeri: document.getElementById("gozlemTamYeri").value.trim(),
+              kurallar: kurallar,
+              aciklama: document.getElementById("gozlemAciklama").value.trim(),
+              odul: odul,
+              odulAdSoyad: odulAdSoyad,
+              odulFirma: odul ? sadeYazi("odulFirma") : ""
+            }
+          });
+
+          if (!cevap.tamam) {
+            if (!gozlemCevabiSorunlu(cevap, true)) gozlemHatasiGoster(cevap.hata);
+            return;
+          }
+
+          gozlemeBirEkle(zaman);
+          gozlemListeVerisi = null; // "Gözlemlerim" bir sonraki açılışta yeni gözlemle gelsin
+          gozlemBasariGoster(cevap.no, kurallar, odul, odulAdSoyad);
+          gozlemFormunuTemizle();
+        } catch (hata) {
+          gozlemHatasiGoster(hata.message + " Bilgileriniz duruyor; “Gönder” ile yeniden deneyebilirsiniz.");
+        } finally {
+          gonderiliyor = false;
+          dugme.disabled = false;
+          dugme.textContent = "Gönder";
+          document.getElementById("gozlemGonderimDurumu").hidden = true;
+          ekranKilidiBirak();
+        }
+      });
+
+      document.getElementById("tekrarGozlemButonu").addEventListener("click", function () {
+        ekranGoster("gozlemForm");
+        gecmiseYaz("gozlemForm");
+      });
+
+      // ---------- Gözlemlerim ----------
+
+      async function gozlemleriYukle() {
+        const sira = ++gozlemListeIstegi;
+        const liste = document.getElementById("gozlemListesi");
+        document.getElementById("gozlemListeHatasi").hidden = true;
+        if (gozlemListeVerisi) {
+          gozlemListesiniCiz();
+          liste.classList.add("yenileniyor");
+        } else {
+          liste.innerHTML = "";
+          bilgiYaz("gozlemListeBilgisi", "Gözlemleriniz yükleniyor…");
+        }
+
+        const cevap = await guvenliSor({ islem: "gozlemlerim", jeton: jetonuOku() });
+        if (sira !== gozlemListeIstegi || !aktifHesap) return;
+
+        liste.classList.remove("yenileniyor");
+        if (cevap.tamam) {
+          gozlemListeVerisi = { toplam: cevap.toplam || 0, gozlemler: cevap.gozlemler || [] };
+          gozlemListesiniCiz();
+        } else if (!gozlemCevabiSorunlu(cevap)) {
+          document.getElementById("gozlemListeHataYazisi").textContent = cevap.hata;
+          document.getElementById("gozlemListeHatasi").hidden = false;
+          if (!gozlemListeVerisi) bilgiYaz("gozlemListeBilgisi", "");
+        }
+      }
+
+      function gozlemListesiniCiz() {
+        const liste = document.getElementById("gozlemListesi");
+        liste.innerHTML = "";
+        if (!gozlemListeVerisi) return;
+        const hepsi = gozlemListeVerisi.gozlemler;
+        hepsi.forEach(g => liste.appendChild(gozlemKarti(g)));
+
+        let yazi = hepsi.length === 0
+          ? "Henüz gözleminiz yok."
+          : "Toplam " + gozlemListeVerisi.toplam.toLocaleString("tr") + " gözlem";
+        if (gozlemListeVerisi.toplam > hepsi.length) yazi += " · En son " + hepsi.length + " gözlem gösteriliyor";
+        bilgiYaz("gozlemListeBilgisi", yazi);
+      }
+
+      // Cevabın görünümdeki sınıfı ("Uygun Değil" → "uygun-degil")
+      function cevapSinifi(cevap) {
+        const bulunan = DOG_CEVAPLARI.find(c => c.deger === cevap);
+        return bulunan ? bulunan.sinif : "";
+      }
+
+      // Bir gözlemin kartı: numara, uygun olmayan kural sayısı, zamanlar, yer, ödül, 10 kuralın cevabı ve açıklama.
+      function gozlemKarti(g) {
+        const kart = document.createElement("li");
+        kart.className = "kart bildirim-karti";
+        const kurallar = Array.isArray(g.kurallar) ? g.kurallar : [];
+        const uygunDegil = kurallar.filter(c => c === "Uygun Değil").length;
+
+        const ust = document.createElement("div");
+        ust.className = "bk-ust";
+        ust.appendChild(yaziKutusu("span", "bk-no", g.no));
+        const etiketler = document.createElement("span");
+        etiketler.className = "bk-etiketler";
+        etiketler.appendChild(uygunDegil
+          ? yaziKutusu("span", "bk-tur uyari", uygunDegil + " Uygun Değil")
+          : yaziKutusu("span", "bk-tur iyi", "Uygunsuzluk yok"));
+        if (g.odul === "Evet") etiketler.appendChild(yaziKutusu("span", "bk-tur", "Ödül"));
+        ust.appendChild(etiketler);
+        kart.appendChild(ust);
+
+        const bilgiler = document.createElement("dl");
+        bilgiler.className = "bk-bilgiler";
+        const satir = function (etiket, deger) {
+          if (!deger) return; // boş bilgi yazılmaz
+          bilgiler.appendChild(yaziKutusu("dt", "", etiket));
+          bilgiler.appendChild(yaziKutusu("dd", "", deger));
+        };
+        satir("Gözlem zamanı", tarihYaz(g.tarih));
+        satir("Gönderim", tarihYaz(g.gonderim));
+        satir("Lokasyon", [g.lokasyon, g.lokasyonIsmi].filter(Boolean).join(" · "));
+        satir("Tam yeri", g.tamYeri);
+        satir("Ödül", g.odul === "Evet"
+          ? ["Evet", g.odulAdSoyad, g.odulFirma].filter(Boolean).join(" · ")
+          : g.odul);
+        kart.appendChild(bilgiler);
+
+        // 10 kuralın cevapları (dokununca açılır)
+        if (kurallar.length) {
+          const dokum = document.createElement("details");
+          dokum.className = "kural-dokumu";
+          dokum.appendChild(yaziKutusu("summary", "", "10 kuralın cevapları"));
+          const sirali = document.createElement("ol");
+          DOG_KURALLARI.forEach(function (kural, i) {
+            const madde = document.createElement("li");
+            madde.appendChild(yaziKutusu("span", "", (i + 1) + ". " + kural));
+            madde.appendChild(yaziKutusu("span", "kural-cevap " + cevapSinifi(kurallar[i]), kurallar[i] || "—"));
+            sirali.appendChild(madde);
+          });
+          dokum.appendChild(sirali);
+          kart.appendChild(dokum);
+        }
+
+        aciklamaEkle(kart, g.aciklama);
+        return kart;
+      }
+
+      document.getElementById("gozlemListeTekrarButonu").addEventListener("click", gozlemleriYukle);
+
+
+      // =========================================================
+      // 12. AYARLAR: karanlık mod ve şifre değiştirme
       // =========================================================
 
       function koyuTemaMi() {
@@ -3184,10 +4091,10 @@
 
 
       // =========================================================
-      // 12. BAŞLAT
+      // 13. BAŞLAT
       // =========================================================
 
-      // Sayfa açılınca: bu cihazda daha önce giriş yapıldıysa şifre sormadan ana sayfayı aç.
+      // Sayfa açılınca: bu cihazda daha önce giriş yapıldıysa şifre sormadan ana menüyü aç.
       (async function baslat() {
         const jeton = jetonuOku();
         if (!jeton) return; // giriş ekranı açık kalır
