@@ -236,6 +236,25 @@
 
       .ikinci-buton:hover { background-color: var(--vurgu-zemin); }
 
+      /* ---------- FORMDAN ÇIKARKEN SORU (pencere) ---------- */
+      .onay {
+        width: calc(100% - 40px);
+        max-width: 380px;
+        padding: 0;
+        border: none;
+        border-top: 6px solid var(--kirmizi);
+        border-radius: 10px;
+        background-color: var(--yuzey);
+        color: var(--yazi);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        font: inherit;
+      }
+      .onay::backdrop { background-color: rgba(2, 20, 33, 0.6); }
+      .onay-ic { padding: 22px 20px 20px; } /* pencerenin içi; dışına (karartılmış yere) dokununca formda kalınır */
+      .onay h2 { margin: 0 0 8px; color: var(--baslik); font-size: 18px; font-weight: 800; line-height: 1.3; }
+      .onay p { margin: 0 0 20px; font-size: 14px; line-height: 1.5; }
+      .onay .ikinci-buton.tehlikeli { border-color: var(--hata-yazi); color: var(--hata-yazi); }
+
       .geri-link {
         margin: 0 0 20px;
         padding: 6px 0;
@@ -1847,12 +1866,22 @@
               <button id="sifreButonu" type="submit" class="ana-buton">Şifreyi Değiştir</button>
             </form>
 
-            <p class="surum">İSÇG Departmanı · Sürüm 11</p>
+            <p class="surum">İSÇG Departmanı · Sürüm 12</p>
           </div>
         </section>
 
       </main>
     </div>
+
+    <!-- Doldurulmuş bir formdan gönderilmeden çıkılmak istenince açılan soru -->
+    <dialog id="cikisOnayi" class="onay" aria-labelledby="cikisOnayiBaslik" aria-describedby="cikisOnayiYazi">
+      <div class="onay-ic">
+        <h2 id="cikisOnayiBaslik">Formdan çıkmak istiyor musunuz?</h2>
+        <p id="cikisOnayiYazi"></p>
+        <button id="formdaKalButonu" type="button" class="ana-buton">Formda Kal</button>
+        <button id="formdanCikButonu" type="button" class="ikinci-buton tehlikeli">Çık ve Sil</button>
+      </div>
+    </dialog>
 
     <!-- JAVASCRIPT: Sayfanın davranışı (düğmelere basınca ne olacağı) -->
     <script>
@@ -1983,10 +2012,38 @@
         document.getElementById("yonetimButonu").hidden = aktifHesap.yonetim !== true;
         ekranGoster("menu");
         try { history.replaceState({ ekran: "menu", derinlik: 0 }, ""); } catch (hata) { /* önemli değil */ }
+        gorunenDerinlik = 0;
+        taslagaDon();
       }
 
-      // Oturum bitince giriş ekranına döner. Formda yazılanlar silinmez.
+      // Oturum, doldurulmuş bir form açıkken biterse (örneğin Gönder'e basınca) bilgiler silinmez:
+      // aynı kişi yeniden girince doğrudan o forma döner. Başka biri girerse formlar temizlenir.
+      let bekleyenTaslak = null;
+
+      function taslagaDon() {
+        const taslak = bekleyenTaslak;
+        bekleyenTaslak = null;
+        const ayniKisi = !!taslak && taslak.kullaniciAdi === aktifHesap.kullaniciAdi;
+        if (ayniKisi && taslak.ekran === "form") {
+          ekranaGit("panel");
+          ekranaGit("form");
+          return;
+        }
+        if (ayniKisi && taslak.ekran === "gozlemForm" && aktifHesap.gozlem === true) {
+          ekranaGit("gozlem");
+          ekranaGit("gozlemForm");
+          return;
+        }
+        formuTemizle();
+        gozlemFormunuTemizle();
+      }
+
+      // Oturum bitince giriş ekranına döner. Formda yazılanlar silinmez (aynı kişi girince forma döner).
       function oturumuKapat(mesaj) {
+        if (aktifHesap) {
+          const form = FORMLAR[gorunenEkran];
+          bekleyenTaslak = form && form.doluMu() ? { ekran: gorunenEkran, kullaniciAdi: aktifHesap.kullaniciAdi } : null;
+        }
         jetonuSil();
         aktifHesap = null;
         listeVerisi = null;
@@ -2027,8 +2084,11 @@
 
       // "Çıkış" düğmesi: bu cihazdaki oturumu siler, giriş ekranına döner.
       document.getElementById("cikisButonu").addEventListener("click", function () {
-        jetonuSil();
-        location.reload();
+        if (!gecisSerbest()) return;
+        formdanCik(function () {
+          jetonuSil();
+          location.reload();
+        });
       });
 
 
@@ -2052,6 +2112,10 @@
         ayarlar: "ayarlarEkrani"
       };
 
+      // Şu an görünen ekranın adı ve geçmişteki basamağı (formdan çıkarken uyarı için)
+      let gorunenEkran = null;
+      let gorunenDerinlik = 0;
+
       // Ekranların basamağı: 0 ana menü, 1 bölümlerin ana sayfası (ve Ayarlar), 2 bölümün içindeki ekranlar,
       // 3 Yönetim Paneli'nden açılan liste. Telefonun "geri" tuşu her seferinde bir basamak yukarı çıkar.
       const EKRAN_BASAMAKLARI = {
@@ -2066,6 +2130,7 @@
 
       // İstenen ekranı gösterir, diğerlerini gizler.
       function ekranGoster(ad) {
+        gorunenEkran = ad;
         for (const anahtar in ekranlar) {
           document.getElementById(ekranlar[anahtar]).hidden = anahtar !== ad;
         }
@@ -2106,6 +2171,7 @@
       // Geçmişteki yerimizi koruyarak ekranın adını yazar.
       function gecmiseYaz(ad) {
         try { history.replaceState({ ekran: ad, derinlik: gecmisDerinligi() }, ""); } catch (hata) { /* önemli değil */ }
+        gorunenDerinlik = gecmisDerinligi();
       }
 
       // Yeni ekrana geçer ve tarayıcı geçmişine yazar: daha alt bir basamağa inince geçmişe eklenir,
@@ -2123,6 +2189,7 @@
             history.replaceState({ ekran: ad, derinlik: derinlik }, "");
           }
         } catch (hata) { /* önemli değil */ }
+        gorunenDerinlik = gecmisDerinligi();
       }
 
       // Geçmişte geri giderken varılacak ekran ("popstate" bunu gösterir)
@@ -2154,18 +2221,121 @@
       // "Gönderildi" ekranına geri ya da ileri gidilirse bölümün ana sayfası açılır
       const GONDERILDI_YERINE = { basari: "panel", gozlemBasari: "gozlem" };
 
-      window.addEventListener("popstate", function (olay) {
-        if (!aktifHesap) return;
-        let ad = olay.state && olay.state.ekran ? olay.state.ekran : "menu";
+      // Geçmişte o an bulunulan yerin ekranını gösterir
+      function gecmistekiEkraniGoster() {
+        let ad = history.state && history.state.ekran ? history.state.ekran : "menu";
         if (donulecekEkran) {
           ad = donulecekEkran;
           donulecekEkran = null;
           gecmiseYaz(ad);
         }
         ekranGoster(GONDERILDI_YERINE[ad] || ad);
+        gorunenDerinlik = gecmisDerinligi();
+      }
+
+      // "Formda Kal" denince geçmişte forma geri dönülürken gelen "popstate" yok sayılır
+      let gecmisGeriAliniyor = false;
+
+      // Telefonun geri (ya da ileri) tuşu: doldurulmuş formdan çıkmadan önce sorulur
+      window.addEventListener("popstate", function () {
+        if (!aktifHesap) return;
+        if (gecmisGeriAliniyor) {
+          gecmisGeriAliniyor = false;
+          return;
+        }
+        if (cikisSorusu) { // soru açıkken yine geri tuşu: soru kapanır, formda kalınır
+          cikisSorusu(false);
+          return;
+        }
+        if (gonderiliyor && FORMLAR[gorunenEkran]) { // gönderim sürerken formdan çıkılmaz
+          formaGeriDon();
+          gecisSerbest();
+          return;
+        }
+        formdanCik(gecmistekiEkraniGoster);
+      });
+
+      // ---------- Formdan çıkarken uyarı ----------
+      // Bildirim ya da gözlem formuna bilgi girilip gönderilmeden çıkılmak istenirse önce sorulur.
+      // Formdan her çıkışta form temizlenir: forma her girişte boş bir form açılır.
+      const FORMLAR = {
+        form: { ad: "Bildiriminiz", doluMu: () => formDoluMu("formEkrani", zamanDegisti) || secilenDosyalar.length > 0, temizle: () => formuTemizle() },
+        gozlemForm: { ad: "Gözleminiz", doluMu: () => formDoluMu("gozlemFormEkrani", gozlemZamaniDegisti), temizle: () => gozlemFormunuTemizle() }
+      };
+
+      // Formda kişinin girdiği bir bilgi var mı: işaretlenmiş bir seçenek, yazılmış bir yazı ya da değiştirilmiş zaman
+      function formDoluMu(ekranId, zamanDegistiMi) {
+        if (zamanDegistiMi) return true;
+        const ekran = document.getElementById(ekranId);
+        if (ekran.querySelector('input[type="radio"]:checked')) return true;
+        return Array.from(ekran.querySelectorAll('input[type="text"], input:not([type]), textarea')).some(k => k.value.trim() !== "");
+      }
+
+      // Görünen ekran bir formsa: doluysa sorar; çıkılacaksa formu temizler ve devam() ile istenen yere gider.
+      function formdanCik(devam) {
+        const form = FORMLAR[gorunenEkran];
+        if (!form) { devam(); return; }
+        if (!form.doluMu()) { form.temizle(); devam(); return; }
+        cikisiSor(form.ad, function (cik) {
+          if (cik) {
+            form.temizle();
+            devam();
+          } else {
+            formaGeriDon();
+          }
+        });
+      }
+
+      // Telefonun geri tuşuyla geçmişte ilerlenmişse forma geri dönülür (ekran zaten formda duruyor)
+      function formaGeriDon() {
+        const adim = gorunenDerinlik - gecmisDerinligi();
+        if (adim !== 0) {
+          gecmisGeriAliniyor = true;
+          history.go(adim);
+        }
+      }
+
+      // Soru açıkken kararı bildiren işlev (true: çık, false: formda kal); soru kapalıyken null
+      let cikisSorusu = null;
+
+      function cikisiSor(ad, karar) {
+        const pencere = document.getElementById("cikisOnayi");
+        const yazi = ad + " henüz gönderilmedi. Çıkarsanız formdaki bilgiler silinecek.";
+        document.getElementById("cikisOnayiYazi").textContent = yazi;
+        if (typeof pencere.showModal !== "function") { // çok eski tarayıcı: tarayıcının kendi sorusu
+          karar(window.confirm("Formdan çıkmak istiyor musunuz?\n\n" + yazi));
+          return;
+        }
+        cikisSorusu = function (cik) {
+          cikisSorusu = null;
+          if (pencere.open) pencere.close();
+          karar(cik);
+        };
+        pencere.showModal();
+        document.getElementById("formdaKalButonu").focus(); // güvenli seçenek önde
+      }
+
+      document.getElementById("formdaKalButonu").addEventListener("click", function () {
+        if (cikisSorusu) cikisSorusu(false);
+      });
+      document.getElementById("formdanCikButonu").addEventListener("click", function () {
+        if (cikisSorusu) cikisSorusu(true);
+      });
+      // Esc tuşu, telefonun geri hareketi ya da karartılmış yere dokunmak: formda kalınır
+      document.getElementById("cikisOnayi").addEventListener("cancel", function (olay) {
+        olay.preventDefault();
+        if (cikisSorusu) cikisSorusu(false);
+      });
+      // Pencere başka bir yoldan kapandıysa (açık değilse): formda kalınır
+      document.getElementById("cikisOnayi").addEventListener("close", function () {
+        if (cikisSorusu && !this.open) cikisSorusu(false);
+      });
+      document.getElementById("cikisOnayi").addEventListener("click", function (olay) {
+        if (olay.target === this && cikisSorusu) cikisSorusu(false);
       });
 
       document.getElementById("yeniBildirimButonu").addEventListener("click", function () {
+        formuTemizle(); // her seferinde boş bir form
         ekranaGit("form");
       });
 
@@ -2190,18 +2360,18 @@
 
       // Sol üstteki logo: ana menüye döner
       document.getElementById("logoButonu").addEventListener("click", function () {
-        if (gecisSerbest()) bolumeDon("menu");
+        if (gecisSerbest()) formdanCik(function () { bolumeDon("menu"); });
       });
 
       // Sağ üstteki çark: Ayarlar
       document.getElementById("ayarlarButonu").addEventListener("click", function () {
-        if (gecisSerbest()) ekranaGit("ayarlar");
+        if (gecisSerbest()) formdanCik(function () { ekranaGit("ayarlar"); });
       });
 
       // "← Bildirimlere Dön", "← Gözlemlere Dön", "← Ana Menüye Dön": data-geri hangi ekranı söylüyorsa oraya
       document.querySelectorAll("[data-geri]").forEach(function (dugme) {
         dugme.addEventListener("click", function () {
-          if (gecisSerbest()) bolumeDon(dugme.dataset.geri || "menu");
+          if (gecisSerbest()) formdanCik(function () { bolumeDon(dugme.dataset.geri || "menu"); });
         });
       });
 
@@ -2947,10 +3117,11 @@
         lokasyonDegisti();
       }
 
-      // Gönderim sürerken sayfa kapatılmak istenirse uyar.
+      // Gönderim sürerken ya da doldurulmuş bir form açıkken sayfa kapatılmak istenirse tarayıcı uyarır.
       let gonderiliyor = false;
       window.addEventListener("beforeunload", function (olay) {
-        if (gonderiliyor) {
+        const form = aktifHesap ? FORMLAR[gorunenEkran] : null;
+        if (gonderiliyor || (form && form.doluMu())) {
           olay.preventDefault();
           olay.returnValue = "";
         }
@@ -3588,6 +3759,7 @@
         if (cevap.yetkiYok) {
           aktifHesap.gozlem = false;
           gozlemleriSifirla();
+          gozlemFormunuTemizle(); // gönderilemeyecek form sorulmadan temizlenir
           menuUyarisi = cevap.hata;
           bolumeDon("menu");
           return true;
@@ -3640,6 +3812,7 @@
       }
 
       document.getElementById("yeniGozlemButonu").addEventListener("click", function () {
+        gozlemFormunuTemizle(); // her seferinde boş bir form
         ekranaGit("gozlemForm");
       });
 
