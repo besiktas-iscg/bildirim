@@ -1866,7 +1866,7 @@
               <button id="sifreButonu" type="submit" class="ana-buton">Şifreyi Değiştir</button>
             </form>
 
-            <p class="surum">İSÇG Departmanı · Sürüm 12</p>
+            <p class="surum">İSÇG Departmanı · Sürüm 13</p>
           </div>
         </section>
 
@@ -3471,8 +3471,8 @@
         grafikCiz(aylar, "yonetimGrafik", "yonetimGrafikBos");
         tabloyuDoldur(aylar, "yonetimGrafikTablosu");
 
-        unvanGruplariniCiz(toplam, kisiler, sayisi);
-        lokasyonGruplariniCiz(toplam, d.lokasyonlar || {});
+        unvanGruplariniCiz(kisiler, sayisi);
+        lokasyonGruplariniCiz(d.lokasyonlar || {});
         yapmayanlariCiz(beklenenler.filter(k => sayisi(k) === 0));
       }
 
@@ -3494,8 +3494,9 @@
         return iz;
       }
 
-      // Açılır grup: başlıkta ad, sayı ve tüm bildirimler içindeki payı; içi (.grup-ic) sonra doldurulur.
-      function grupKutusu(anahtar, ad, sayi, toplam, altYazi, acik) {
+      // Açılır grup: başlıkta ad ve sağda değer yazısı; altında çubuk (oran 0 ile 1 arası; null: çubuk yok).
+      // İçi (.grup-ic) sonra doldurulur.
+      function grupKutusu(anahtar, ad, deger, oran, altYazi, acik) {
         const grup = document.createElement("details");
         grup.className = "kart grup";
         grup.dataset.grup = anahtar;
@@ -3506,10 +3507,9 @@
         const ust = document.createElement("span");
         ust.className = "tur-ust";
         ust.appendChild(yaziKutusu("span", "tur-adi", ad));
-        const yuzde = toplam > 0 ? Math.round(sayi / toplam * 100) : 0;
-        ust.appendChild(yaziKutusu("span", "tur-deger", sayi.toLocaleString("tr") + " · %" + yuzde));
+        ust.appendChild(yaziKutusu("span", "tur-deger", deger));
         ozet.appendChild(ust);
-        ozet.appendChild(cubukYap(toplam > 0 ? sayi / toplam : 0));
+        if (oran !== null) ozet.appendChild(cubukYap(oran));
         ozet.appendChild(yaziKutusu("span", "grup-alt", altYazi));
         grup.appendChild(ozet);
 
@@ -3551,7 +3551,8 @@
       }
 
       // Unvana göre: her unvan bir grup; içinde o unvandaki herkesin bildirim sayısı.
-      function unvanGruplariniCiz(toplam, kisiler, sayisi) {
+      // Yüzde, o unvandaki kişilerin kaçının en az bir bildirim yaptığıdır: bir kişinin birden çok bildirimi yüzdeyi artırmaz.
+      function unvanGruplariniCiz(kisiler, sayisi) {
         const kutu = document.getElementById("unvanGruplari");
         const acik = acikGruplar(kutu);
         kutu.innerHTML = "";
@@ -3564,10 +3565,19 @@
           if (sira >= HER_ZAMAN_GORUNEN_UNVAN && grupToplami === 0) return;
 
           const yapan = uyeler.filter(u => u.sayi > 0).length;
-          let altYazi = "Bildirim yapan: " + yapan + " / " + uyeler.length + " kişi";
-          if (unvan === "Diğer") altYazi = "Kullanıcı listesinde artık olmayan kişiler";
-          else if (!uyeler.length) altYazi = "Bu unvanda kimse yok";
-          const grup = grupKutusu("unvan:" + unvan, unvan, grupToplami, toplam, altYazi, acik["unvan:" + unvan]);
+          const katilim = uyeler.length ? yapan / uyeler.length : 0;
+          let deger = "%" + Math.round(katilim * 100);
+          let oran = katilim;
+          let altYazi = "Bildirim yapan: " + yapan + " / " + uyeler.length + " kişi · " + grupToplami.toLocaleString("tr") + " bildirim";
+          if (unvan === "Diğer") { // listede olmayan kişilerin oranı olmaz: yalnızca sayı
+            deger = grupToplami.toLocaleString("tr");
+            oran = null;
+            altYazi = "Kullanıcı listesinde artık olmayan kişiler";
+          } else if (!uyeler.length) {
+            deger = "–";
+            altYazi = "Bu unvanda kimse yok";
+          }
+          const grup = grupKutusu("unvan:" + unvan, unvan, deger, oran, altYazi, acik["unvan:" + unvan]);
           const ic = grup.querySelector(".grup-ic");
           if (grupToplami > 0) {
             ic.appendChild(hepsiDugmesi("Bu unvandaki tüm bildirimler", grupToplami,
@@ -3587,20 +3597,23 @@
       }
 
       // Lokasyona göre: üç lokasyon (ve varsa başka yazılmış olanlar); içinde Lokasyon İsimleri.
-      function lokasyonGruplariniCiz(toplam, lokasyonlar) {
+      // Yüzde yazılmaz, yalnızca sayı; çubuk en çok bildirimi olan lokasyona göredir.
+      function lokasyonGruplariniCiz(lokasyonlar) {
         const kutu = document.getElementById("lokasyonGruplari");
         const acik = acikGruplar(kutu);
         kutu.innerHTML = "";
         const digerleri = Object.keys(lokasyonlar)
           .filter(ad => LOKASYON_SIRASI.indexOf(ad) < 0)
           .sort((a, b) => a.localeCompare(b, "tr"));
-        LOKASYON_SIRASI.concat(digerleri).forEach(function (lokasyon) {
+        const hepsi = LOKASYON_SIRASI.concat(digerleri);
+        const enCokYer = Math.max(1, ...hepsi.map(l => Number((lokasyonlar[l] || {}).toplam) || 0));
+        hepsi.forEach(function (lokasyon) {
           const yer = lokasyonlar[lokasyon] || { toplam: 0, isimler: {} };
           const isimler = Object.keys(yer.isimler || {})
             .map(anahtar => ({ anahtar: anahtar, ad: String(yer.isimler[anahtar].ad), sayi: Number(yer.isimler[anahtar].sayi) || 0 }))
             .sort((a, b) => b.sayi - a.sayi || a.ad.localeCompare(b.ad, "tr"));
           const yerToplami = Number(yer.toplam) || 0;
-          const grup = grupKutusu("lokasyon:" + lokasyon, lokasyon, yerToplami, toplam,
+          const grup = grupKutusu("lokasyon:" + lokasyon, lokasyon, yerToplami.toLocaleString("tr"), yerToplami / enCokYer,
             isimler.length ? isimler.length + " farklı yer" : "Bu dönemde bildirim yok", acik["lokasyon:" + lokasyon]);
           const ic = grup.querySelector(".grup-ic");
           if (yerToplami > 0) {
