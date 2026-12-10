@@ -92,8 +92,10 @@
         --balon-yazi: #0f1419;
       }
 
-      /* Karanlık modda siyah yazılı logo açık renge döner (kırmızı çizgi kırmızı kalır) */
-      :root[data-tema="koyu"] .logo { filter: invert(1) hue-rotate(180deg); }
+      /* Logo (kurumsal kimlik kılavuzu): açık zeminde siyah yazılı logo,
+         koyu zeminde beyaz yazılı, bacası beyaz çerçeveli logo görünür */
+      :root:not([data-tema="koyu"]) .logo-koyu,
+      :root[data-tema="koyu"] .logo-acik { display: none; }
 
       /* hidden yazan her şey kesinlikle gizlensin */
       [hidden] { display: none !important; }
@@ -1232,7 +1234,8 @@
     <!-- 1. EKRAN: GİRİŞ -->
     <section id="girisEkrani" class="giris">
       <form id="girisFormu" class="giris-kart">
-        <img src="gorseller/logo.webp" alt="Beşiktaş Shipyard" class="logo">
+        <img src="gorseller/logo.png" alt="Beşiktaş Tersane" class="logo logo-acik">
+        <img src="gorseller/logo-koyu.png" alt="Beşiktaş Tersane" class="logo logo-koyu">
         <h1>Sahadan Gelen Bildirimler</h1>
         <p class="alt-baslik">İSÇG Departmanı</p>
 
@@ -1253,7 +1256,8 @@
       <header class="ust-bar">
         <!-- Logo: dokununca ana menüye döner -->
         <button id="logoButonu" type="button" class="logo-dugme" aria-label="Ana menü" title="Ana menü">
-          <img src="gorseller/logo.webp" alt="Beşiktaş Shipyard" class="logo">
+          <img src="gorseller/logo.png" alt="Beşiktaş Tersane" class="logo logo-acik">
+          <img src="gorseller/logo-koyu.png" alt="Beşiktaş Tersane" class="logo logo-koyu">
         </button>
         <div class="kullanici">
           <span id="kullaniciBilgisi"></span>
@@ -1866,7 +1870,7 @@
               <button id="sifreButonu" type="submit" class="ana-buton">Şifreyi Değiştir</button>
             </form>
 
-            <p class="surum">İSÇG Departmanı · Sürüm 13</p>
+            <p class="surum">İSÇG Departmanı · Sürüm 14</p>
           </div>
         </section>
 
