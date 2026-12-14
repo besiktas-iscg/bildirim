@@ -62,6 +62,10 @@
         --eksen: #c3cad2;
         --balon-zemin: #1f2933;
         --balon-yazi: #ffffff;
+        /* Telefonda bekleyen kayıtlar (turuncu) */
+        --bekle-zemin: #fff4e0;
+        --bekle-yazi: #7a4a00;
+        --bekle-cizgi: #d99a2b;
       }
 
       /* Karanlık mod: Ayarlar'daki düğme açınca aynı adlar bu renkleri alır */
@@ -90,6 +94,9 @@
         --eksen: #46525e;
         --balon-zemin: #e6e9ed;
         --balon-yazi: #0f1419;
+        --bekle-zemin: #3a2c12;
+        --bekle-yazi: #f5c26b;
+        --bekle-cizgi: #b07d1f;
       }
 
       /* Logo (kurumsal kimlik kılavuzu): açık zeminde siyah yazılı logo,
@@ -1225,6 +1232,151 @@
       .kural-cevap.uygun { color: var(--basari-yazi); }
       .kural-cevap.uygun-degil { color: var(--hata-yazi); }
       .kural-cevap.na { color: var(--gri); }
+
+      /* ---------- TELEFONDA BEKLEYEN KAYITLAR ---------- */
+      .simge { display: block; flex: none; width: 22px; height: 22px; }
+
+      /* Üst çubuğun altındaki turuncu şerit: dokununca "Bekleyen Kayıtlar" açılır */
+      .bekleyen-serit {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 10px 16px;
+        border: none;
+        border-bottom: 1px solid var(--bekle-cizgi);
+        border-left: 6px solid var(--bekle-cizgi);
+        background-color: var(--bekle-zemin);
+        color: var(--bekle-yazi);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .bekleyen-serit:focus-visible { outline: 2px solid var(--bekle-yazi); outline-offset: -4px; }
+      .bekleyen-serit .bs-yazi { flex: 1; min-width: 0; }
+      .bekleyen-serit strong { display: block; font-size: 13px; font-weight: 800; }
+      .bekleyen-serit .bs-alt { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; }
+      .bekleyen-serit .bs-ok { flex: none; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; }
+      .bekleyen-serit progress { display: block; width: 100%; height: 6px; margin-top: 6px; accent-color: var(--bekle-cizgi); }
+
+      /* Saat simgesi bekliyor, yukarı ok gönderiliyor, onay işareti hepsi gitti demek */
+      .bekleyen-serit .simge-yukari,
+      .bekle-kutu .simge-yukari,
+      .bekle-kutu .simge-tamam,
+      .bekleyen-serit.gidiyor .simge-saat,
+      .bekle-kutu.gidiyor .simge-saat,
+      .bekle-kutu.bos .simge-saat { display: none; }
+      .bekleyen-serit.gidiyor .simge-yukari,
+      .bekle-kutu.gidiyor .simge-yukari,
+      .bekle-kutu.bos .simge-tamam { display: block; }
+
+      /* Bekleyen Kayıtlar ekranının üstündeki durum kutusu */
+      .bekle-kutu {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 16px;
+        padding: 14px 16px;
+        border-left: 6px solid var(--bekle-cizgi);
+        border-radius: 10px;
+        background-color: var(--bekle-zemin);
+        color: var(--bekle-yazi);
+      }
+      .bekle-kutu.gidiyor { border-left-color: var(--buton); background-color: var(--etiket-zemin); color: var(--baslik); }
+      .bekle-kutu.bos { border-left-color: var(--basari-yazi); background-color: var(--basari-zemin); color: var(--basari-yazi); }
+      .bekle-kutu strong { display: block; font-size: 14px; font-weight: 800; }
+      .bekle-kutu p { margin: 4px 0 0; font-size: 13px; font-weight: 600; line-height: 1.45; }
+      #simdiGonderButonu { margin-bottom: 8px; }
+
+      /* Bekleyen kaydın durumu: Bekliyor, Gönderiliyor, Gönderilemedi */
+      .durum-cipi {
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+      }
+      .durum-cipi.bekliyor { border: 1px solid var(--bekle-cizgi); background-color: var(--bekle-zemin); color: var(--bekle-yazi); }
+      .durum-cipi.gidiyor { background-color: var(--etiket-zemin); color: var(--baslik); }
+      .durum-cipi.olmadi { background-color: var(--hata-zemin); color: var(--hata-yazi); }
+      .bildirim-karti progress { display: block; width: 100%; height: 8px; margin-top: 10px; accent-color: var(--buton); }
+      .bildirim-karti .hata { margin: 10px 0 0; }
+      .bk-alt-satir { display: flex; justify-content: flex-end; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--izgara); }
+      .sil-dugme {
+        padding: 6px 2px;
+        border: none;
+        background: none;
+        color: var(--hata-yazi);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      /* Bu telefondan son gönderilenler */
+      .gonderilenler { margin: 0; padding: 4px 16px; list-style: none; }
+      .gonderilenler li {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 4px 10px;
+        padding: 10px 0;
+        border-top: 1px solid var(--izgara);
+        font-size: 13px;
+      }
+      .gonderilenler li:first-child { border-top: none; }
+      .gonderilenler b { font-weight: 800; white-space: nowrap; }
+      .gonderilenler span { color: var(--gri); }
+
+      /* "Telefona kaydedildi" ekranı */
+      .bekle-isareti {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 12px;
+        border-radius: 50%;
+        background-color: var(--bekle-zemin);
+        color: var(--bekle-yazi);
+      }
+      .bekle-isareti .simge { width: 30px; height: 30px; }
+      .bekle-metin { margin: 0 0 12px; font-size: 14px; line-height: 1.55; text-align: left; }
+      .basari-karti .bekle-ipucu { text-align: left; }
+
+      /* Bekleyen kayıt gönderilince altta çıkan kısa bilgi */
+      .bilgi-balonu {
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: 20px;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 14px 16px;
+        border-radius: 10px;
+        background-color: var(--balon-zemin);
+        color: var(--balon-yazi);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .bilgi-balonu .tik {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background-color: #1e7b34;
+        color: #ffffff;
+        font-weight: 800;
+      }
+      .bilgi-balonu b { font-weight: 800; white-space: nowrap; }
     </style>
   </head>
 
@@ -1273,6 +1425,24 @@
           </button>
         </div>
       </header>
+
+      <!-- Telefonda bekleyen (henüz gönderilmemiş) kayıt varsa her ekranda üstte görünen şerit -->
+      <button id="bekleyenSerit" type="button" class="bekleyen-serit" hidden>
+        <svg class="simge simge-saat" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/>
+          <path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <svg class="simge simge-yukari" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 3.5v11M7.5 8 12 3.5 16.5 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <span class="bs-yazi">
+          <strong id="bekleyenSeritBaslik"></strong>
+          <span id="bekleyenSeritAlt" class="bs-alt"></span>
+          <progress id="bekleyenSeritCubugu" max="100" hidden></progress>
+        </span>
+        <span class="bs-ok" aria-hidden="true">Gör ›</span>
+      </button>
 
       <main>
 
@@ -1442,9 +1612,9 @@
 
             <!-- Gönderirken görünen ilerleme kutusu -->
             <div id="gonderimDurumu" class="gonderim" hidden>
-              <p id="gonderimYazisi" class="gonderim-yazisi">Bildirim kaydediliyor…</p>
+              <p id="gonderimYazisi" class="gonderim-yazisi">Bildirim gönderiliyor…</p>
               <progress id="gonderimCubugu" max="100" aria-labelledby="gonderimYazisi"></progress>
-              <p class="gonderim-notu">Gönderim bitene kadar bu sayfayı kapatmayın.</p>
+              <p id="gonderimNotu" class="gonderim-notu"></p>
             </div>
 
             <p id="formHatasi" class="hata form-hatasi" hidden>Eksik ya da hatalı bilgi var. Kırmızı ile işaretli soruları düzeltin.</p>
@@ -1468,7 +1638,6 @@
               <p class="bildirim-no-etiket">Bildirim numarası</p>
               <p id="basariNo" class="bildirim-no"></p>
               <p id="basariDosyalar" class="ipucu"></p>
-              <p id="basariUyari" class="hata" hidden></p>
               <button type="button" class="ana-buton" data-geri="panel">Bildirimlere Dön</button>
               <button id="tekrarBildirimButonu" type="button" class="ikinci-buton">Yeni Bildirim</button>
             </div>
@@ -1763,7 +1932,7 @@
             <div id="gozlemGonderimDurumu" class="gonderim" hidden>
               <p id="gozlemGonderimYazisi" class="gonderim-yazisi">Gözlem gönderiliyor…</p>
               <progress aria-labelledby="gozlemGonderimYazisi"></progress>
-              <p class="gonderim-notu">Gönderim bitene kadar bu sayfayı kapatmayın.</p>
+              <p id="gozlemGonderimNotu" class="gonderim-notu"></p>
             </div>
 
             <p id="gozlemFormHatasi" class="hata form-hatasi" hidden>Eksik ya da hatalı bilgi var. Kırmızı ile işaretli soruları düzeltin.</p>
@@ -1870,12 +2039,99 @@
               <button id="sifreButonu" type="submit" class="ana-buton">Şifreyi Değiştir</button>
             </form>
 
-            <p class="surum">İSÇG Departmanı · Sürüm 14</p>
+            <p class="surum">İSÇG Departmanı · Sürüm 15</p>
+          </div>
+        </section>
+
+        <!-- 14. EKRAN: TELEFONA KAYDEDİLDİ (internet yokken Gönder'e basılınca) -->
+        <section id="kaydedildiEkrani" hidden>
+          <div class="bant">
+            <div class="bant-ic">
+              <h1 id="kaydedildiBaslik">Bildirim Kaydedildi</h1>
+              <p>Gönderilmeyi bekliyor.</p>
+            </div>
+          </div>
+
+          <div class="icerik">
+            <div class="kart basari-karti">
+              <div class="bekle-isareti" aria-hidden="true">
+                <svg class="simge" viewBox="0 0 24 24" focusable="false">
+                  <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/>
+                  <path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h2 id="kaydedildiAltBaslik">Bildiriminiz telefona kaydedildi</h2>
+              <p id="kaydedildiNeden" class="bekle-metin"></p>
+              <p id="kaydedildiSonra" class="bekle-metin"></p>
+              <p class="ipucu bekle-ipucu">Gönderilene kadar uygulamayı telefondan silmeyin.</p>
+              <button id="kaydedildiDonButonu" type="button" class="ana-buton" data-geri="panel">Bildirimlere Dön</button>
+              <button id="kaydedildiBekleyenButonu" type="button" class="ikinci-buton">Bekleyen Kayıtlar</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 15. EKRAN: BEKLEYEN KAYITLAR (telefonda saklanan, henüz gönderilmemiş bildirim ve gözlemler) -->
+        <section id="bekleyenEkrani" hidden>
+          <div class="bant">
+            <div class="bant-ic">
+              <h1>Bekleyen Kayıtlar</h1>
+              <p>Henüz gönderilmemiş bildirim ve gözlemleriniz.</p>
+            </div>
+          </div>
+
+          <div class="icerik">
+            <button type="button" class="geri-link" data-geri="menu">← Ana Menüye Dön</button>
+
+            <div id="bekleyenDurumu" class="bekle-kutu" role="status">
+              <svg class="simge simge-saat" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/>
+                <path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <svg class="simge simge-yukari" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 3.5v11M7.5 8 12 3.5 16.5 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+              <svg class="simge simge-tamam" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div>
+                <strong id="bekleyenDurumBasligi"></strong>
+                <p id="bekleyenDurumYazisi"></p>
+              </div>
+            </div>
+
+            <button id="simdiGonderButonu" type="button" class="ana-buton">Şimdi Gönder</button>
+
+            <div id="bekleyenlerBolumu">
+              <h2 id="bekleyenlerBasligi" class="bolum-baslik">Bekleyenler</h2>
+              <ul id="bekleyenListesi" class="bildirim-listesi"></ul>
+            </div>
+
+            <div id="gonderilenlerBolumu" hidden>
+              <h2 class="bolum-baslik">Bu telefondan son gönderilenler</h2>
+              <ul id="gonderilenListesi" class="kart gonderilenler"></ul>
+            </div>
           </div>
         </section>
 
       </main>
     </div>
+
+    <!-- Bekleyen bir kayıt bu telefondan gönderilince altta kısa süre görünen bilgi -->
+    <div id="bilgiBalonu" class="bilgi-balonu" role="status" hidden>
+      <span class="tik" aria-hidden="true">✓</span>
+      <span id="bilgiBalonuYazisi"></span>
+    </div>
+
+    <!-- Bekleyen bir kaydı silmeden önce sorulan soru -->
+    <dialog id="silOnayi" class="onay" aria-labelledby="silOnayiBaslik" aria-describedby="silOnayiYazi">
+      <div class="onay-ic">
+        <h2 id="silOnayiBaslik">Kaydı silmek istiyor musunuz?</h2>
+        <p id="silOnayiYazi"></p>
+        <button id="silVazgecButonu" type="button" class="ana-buton">Vazgeç</button>
+        <button id="silButonu" type="button" class="ikinci-buton tehlikeli">Sil</button>
+      </div>
+    </dialog>
 
     <!-- Doldurulmuş bir formdan gönderilmeden çıkılmak istenince açılan soru -->
     <dialog id="cikisOnayi" class="onay" aria-labelledby="cikisOnayiBaslik" aria-describedby="cikisOnayiYazi">
@@ -1904,6 +2160,22 @@
 
       // Karanlık mod seçiminin telefonda hatırlandığı yerin adı
       const TEMA_ANAHTARI = "iscgTema";
+
+      // İnternet yokken uygulamanın açılabilmesi için son ana sayfa bilgileri burada saklanır
+      const PANEL_ANAHTARI = "iscgPanel";
+
+      // "Bekleyen Kayıtlar" ekranındaki "Bu telefondan son gönderilenler" listesi
+      const GONDERILENLER_ANAHTARI = "iscgGonderilenler";
+
+      // Gönderilmeyi bekleyen bildirim ve gözlemlerin (fotoğraf ve videolarıyla) telefonda saklandığı yer
+      const KAYIT_DEPOSU = "iscgBekleyenKayitlar";
+
+      // Bekleyen kayıtlar internet varken kaç saniyede bir yeniden denensin
+      const YENIDEN_DENEME_SN = 60;
+
+      // Sunucunun da uyguladığı sınırlar (sunucu kodundaki EN_FAZLA_DOSYA ve EN_BUYUK_DOSYA_MB ile aynı)
+      const DOSYA_SINIRI_ADET = 20;
+      const DOSYA_SINIRI_MB = 1024;
 
       // Bildirim türleri (formdaki sırayla)
       const FORMDAKI_TURLER = ["Güvensiz Durum", "Güvensiz Davranış", "Ramakkala", "Çevre", "Şikayet", "Öneri", "Geri Bildirim"];
@@ -1935,6 +2207,7 @@
       // =========================================================
 
       // Sunucuya bir istek gönderir ve cevabını verir.
+      // Bağlantı yoksa ya da cevap bozuk geldiyse hata verir (hata.ag: bağlantı yok, hata.gecici: sonra yeniden denenebilir).
       async function sunucuyaSor(veri) {
         if (!SUNUCU_ADRESI) {
           throw new Error("Sunucu adresi yazılmamış. Kodun başındaki SUNUCU_ADRESI satırına Google'ın verdiği adresi yapıştırın.");
@@ -1948,12 +2221,16 @@
             body: JSON.stringify(veri)
           });
         } catch (hata) {
-          throw new Error("Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.");
+          const sorun = new Error("Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.");
+          sorun.ag = true;
+          throw sorun;
         }
         try {
           return await yanit.json();
         } catch (hata) {
-          throw new Error("Sunucudan beklenmeyen bir cevap geldi. Sunucu adresini kontrol edin.");
+          const sorun = new Error("Sunucudan beklenmeyen bir cevap geldi. Sunucu adresini kontrol edin.");
+          sorun.gecici = true; // Google bazen yoğunlukta sayfa döndürür: sonra yeniden denenir
+          throw sorun;
         }
       }
 
@@ -1998,8 +2275,13 @@
 
       // Giriş ekranını gizler, uygulamayı açar ve ana menüyü gösterir.
       // veri: sunucudan gelen kişi bilgisi, bildirim sayıları ve öneri listeleri
-      function uygulamayiAc(veri) {
+      // sakliMi: internet olmadığı için telefonda saklanan son bilgilerle açılıyorsa true
+      function uygulamayiAc(veri, sakliMi) {
         aktifHesap = veri.kullanici;
+        sakliAcildi = sakliMi === true;
+        if (!sakliAcildi) paneliSakla(veri);
+        bekleyenKayitlar = [];
+        sonAgSorunu = false;
         // turler: eski sunucu kodu göndermez; o zaman null kalır
         panelBilgisi = { aylar: veri.aylar || {}, toplam: veri.toplam || 0, turler: veri.turler || null };
         listeVerisi = null; // başka biri giriş yaptıysa eski liste görünmesin
@@ -2018,6 +2300,61 @@
         try { history.replaceState({ ekran: "menu", derinlik: 0 }, ""); } catch (hata) { /* önemli değil */ }
         gorunenDerinlik = 0;
         taslagaDon();
+        // Telefonda bu kişinin gönderilmemiş kaydı varsa şerit görünür ve gönderim başlar
+        bekleyenleriCiz();
+        bekleyenleriYukle().then(function () {
+          bekleyenleriCiz();
+          kuyruguCalistir();
+        });
+      }
+
+      // ---------- İnternet yokken açılış: son ana sayfa bilgileri telefonda saklanır ----------
+      let sakliAcildi = false; // uygulama telefondaki bilgilerle açıldı; internet gelince yenilenir
+
+      function paneliSakla(veri) {
+        try {
+          localStorage.setItem(PANEL_ANAHTARI, JSON.stringify({
+            kullanici: veri.kullanici, aylar: veri.aylar || {}, toplam: veri.toplam || 0,
+            turler: veri.turler || null, listeler: veri.listeler || null
+          }));
+        } catch (hata) { /* hafıza kapalıysa önemli değil */ }
+      }
+
+      function sakliPanel() {
+        try {
+          const veri = JSON.parse(localStorage.getItem(PANEL_ANAHTARI) || "null");
+          return veri && veri.kullanici && veri.kullanici.kullaniciAdi ? veri : null;
+        } catch (hata) {
+          return null;
+        }
+      }
+
+      function paneliUnut() {
+        try { localStorage.removeItem(PANEL_ANAHTARI); } catch (hata) { /* önemli değil */ }
+      }
+
+      // Telefondaki bilgilerle açıldıktan sonra sunucunun güncel bilgileri gelince: ekran yerinde kalır, sayılar yenilenir.
+      function paneliYenile(veri) {
+        if (!aktifHesap || !veri.kullanici || veri.kullanici.kullaniciAdi !== aktifHesap.kullaniciAdi) return;
+        sakliAcildi = false;
+        paneliSakla(veri);
+        aktifHesap = veri.kullanici;
+        panelBilgisi = { aylar: veri.aylar || {}, toplam: veri.toplam || 0, turler: veri.turler || null };
+        listeleriGuncelle(veri.listeler);
+        document.getElementById("kullaniciBilgisi").textContent = aktifHesap.adSoyad;
+        document.getElementById("yonetimButonu").hidden = aktifHesap.yonetim !== true;
+        if (gorunenEkran === "panel") paneliCiz();
+        if (gorunenEkran === "menu") menuyuCiz();
+      }
+
+      // İnternet gelince: telefondaki bilgilerle açıldıysa sunucudan güncel bilgileri iste
+      async function paneliTazele() {
+        if (!aktifHesap || !sakliAcildi) return;
+        const kisi = aktifHesap.kullaniciAdi;
+        const cevap = await guvenliSor({ islem: "panel", jeton: jetonuOku() });
+        if (!aktifHesap || aktifHesap.kullaniciAdi !== kisi) return;
+        if (cevap.tamam) paneliYenile(cevap);
+        else if (cevap.oturumBitti) oturumuKapat(cevap.hata + " " + BEKLEYENLER_DURUYOR);
       }
 
       // Oturum, doldurulmuş bir form açıkken biterse (örneğin Gönder'e basınca) bilgiler silinmez:
@@ -2049,8 +2386,10 @@
           bekleyenTaslak = form && form.doluMu() ? { ekran: gorunenEkran, kullaniciAdi: aktifHesap.kullaniciAdi } : null;
         }
         jetonuSil();
+        paneliUnut();
         aktifHesap = null;
         listeVerisi = null;
+        bekleyenKayitlar = [];
         yonetimiSifirla();
         gozlemleriSifirla();
         document.getElementById("uygulama").hidden = true;
@@ -2091,6 +2430,7 @@
         if (!gecisSerbest()) return;
         formdanCik(function () {
           jetonuSil();
+          paneliUnut();
           location.reload();
         });
       });
@@ -2113,7 +2453,9 @@
         gozlemForm: "gozlemFormEkrani",
         gozlemBasari: "gozlemBasariEkrani",
         gozlemListe: "gozlemListeEkrani",
-        ayarlar: "ayarlarEkrani"
+        ayarlar: "ayarlarEkrani",
+        kaydedildi: "kaydedildiEkrani",
+        bekleyen: "bekleyenEkrani"
       };
 
       // Şu an görünen ekranın adı ve geçmişteki basamağı (formdan çıkarken uyarı için)
@@ -2122,11 +2464,13 @@
 
       // Ekranların basamağı: 0 ana menü, 1 bölümlerin ana sayfası (ve Ayarlar), 2 bölümün içindeki ekranlar,
       // 3 Yönetim Paneli'nden açılan liste. Telefonun "geri" tuşu her seferinde bir basamak yukarı çıkar.
+      // Ayarlar ve Bekleyen Kayıtlar her ekrandan açılabilir; "geri" açıldığı ekrana döner.
       const EKRAN_BASAMAKLARI = {
-        menu: 0, panel: 1, gozlem: 1, ayarlar: 1,
-        form: 2, basari: 2, liste: 2, yonetim: 2, gozlemForm: 2, gozlemBasari: 2, gozlemListe: 2,
+        menu: 0, panel: 1, gozlem: 1, ayarlar: 1, bekleyen: 1,
+        form: 2, basari: 2, liste: 2, yonetim: 2, gozlemForm: 2, gozlemBasari: 2, gozlemListe: 2, kaydedildi: 2,
         yonetimListe: 3
       };
+      const HER_YERDEN_ACILAN = ["ayarlar", "bekleyen"];
 
       function ekranBasamagi(ad) {
         return Object.prototype.hasOwnProperty.call(EKRAN_BASAMAKLARI, ad) ? EKRAN_BASAMAKLARI[ad] : 1;
@@ -2161,6 +2505,8 @@
         }
         if (ad !== "yonetimListe") yonetimKaydirma = 0;
         if (ad === "ayarlar") ayarlariHazirla();
+        if (ad === "bekleyen") bekleyenEkraniniCiz(true);
+        bekleyenleriCiz(); // şerit, Bekleyen Kayıtlar ekranının kendisinde gösterilmez
       }
 
       // Geri dönünce sayfanın nereye kaydırılacağına tarayıcı değil uygulama karar verir
@@ -2181,13 +2527,13 @@
       // Yeni ekrana geçer ve tarayıcı geçmişine yazar: daha alt bir basamağa inince geçmişe eklenir,
       // aynı ya da üst basamaktaki bir ekrana geçince yerine yazılır. Böylece telefonun "geri" tuşu
       // uygulamadan çıkmak yerine bir üst ekrana döner (formdan bölümün ana sayfasına, oradan ana menüye).
-      // Ayarlar her zaman geçmişe eklenir: "geri" Ayarlar'ı açmadan önceki ekrana döner.
+      // Ayarlar ve Bekleyen Kayıtlar her zaman geçmişe eklenir: "geri" onları açmadan önceki ekrana döner.
       function ekranaGit(ad) {
         const simdiki = history.state && history.state.ekran;
         const derinlik = gecmisDerinligi();
         ekranGoster(ad);
         try {
-          if (!simdiki || (ad === "ayarlar" && simdiki !== "ayarlar") || ekranBasamagi(ad) > ekranBasamagi(simdiki)) {
+          if (!simdiki || (HER_YERDEN_ACILAN.indexOf(ad) >= 0 && simdiki !== ad) || ekranBasamagi(ad) > ekranBasamagi(simdiki)) {
             history.pushState({ ekran: ad, derinlik: derinlik + 1 }, "");
           } else {
             history.replaceState({ ekran: ad, derinlik: derinlik }, "");
@@ -2222,8 +2568,9 @@
         return false;
       }
 
-      // "Gönderildi" ekranına geri ya da ileri gidilirse bölümün ana sayfası açılır
-      const GONDERILDI_YERINE = { basari: "panel", gozlemBasari: "gozlem" };
+      // "Gönderildi" ve "Telefona kaydedildi" ekranına geri ya da ileri gidilirse bölümün ana sayfası açılır
+      // (kaydedildi: bildirimse "panel", gözlemse "gozlem"; ekran açılırken yazılır)
+      const GONDERILDI_YERINE = { basari: "panel", gozlemBasari: "gozlem", kaydedildi: "panel" };
 
       // Geçmişte o an bulunulan yerin ekranını gösterir
       function gecmistekiEkraniGoster() {
@@ -2370,6 +2717,14 @@
       // Sağ üstteki çark: Ayarlar
       document.getElementById("ayarlarButonu").addEventListener("click", function () {
         if (gecisSerbest()) formdanCik(function () { ekranaGit("ayarlar"); });
+      });
+
+      // Üstteki turuncu şerit ve "Telefona kaydedildi" ekranındaki düğme: Bekleyen Kayıtlar
+      document.getElementById("bekleyenSerit").addEventListener("click", function () {
+        if (gecisSerbest()) formdanCik(function () { ekranaGit("bekleyen"); });
+      });
+      document.getElementById("kaydedildiBekleyenButonu").addEventListener("click", function () {
+        ekranaGit("bekleyen");
       });
 
       // "← Bildirimlere Dön", "← Gözlemlere Dön", "← Ana Menüye Dön": data-geri hangi ekranı söylüyorsa oraya
@@ -3016,23 +3371,56 @@
         return new Promise(tamam => setTimeout(tamam, ms));
       }
 
-      // sunucuyaSor gibidir; ama bağlantı koparsa hata vermek yerine { tamam: false } döner.
+      // sunucuyaSor gibidir; ama bağlantı koparsa hata vermek yerine { tamam: false } döner
+      // (ag: bağlantı yok, gecici: sonra yeniden denenebilir).
       async function guvenliSor(veri) {
         try {
           return await sunucuyaSor(veri);
         } catch (hata) {
-          return { tamam: false, hata: hata.message };
+          return { tamam: false, hata: hata.message, ag: hata.ag === true, gecici: hata.gecici === true };
         }
       }
 
-      // Bir dosyayı 5 MB'lık parçalar hâlinde yükler.
+      // Gönderim sırasında çıkan sorun. tur: "ag" (bağlantı ya da sunucunun geçici sorunu: kayıt telefonda bekler),
+      // "oturum" (yeniden giriş gerekir), "red" (sunucu kabul etmedi), "yenile" (dosyanın yükleme adresinin süresi doldu)
+      function gonderimSorunu(tur, cevap) {
+        const sorun = new Error((cevap && cevap.hata) || "Gönderilemedi.");
+        sorun.tur = tur;
+        sorun.cevap = cevap || {};
+        return sorun;
+      }
+
+      // Sunucu "olmaz" dediyse: oturum bittiyse "oturum", değilse "red"
+      function sunucuSorunu(cevap) {
+        return gonderimSorunu(cevap.oturumBitti ? "oturum" : "red", cevap);
+      }
+
+      // Bağlantı ya da sunucunun geçici sorunu varsa biraz bekleyip yeniden sorar (en fazla 3 kez).
+      // Sunucunun cevabını verir; üç denemede de ulaşılamazsa "ag" sorunu fırlatır.
+      async function israrlaSor(veri, ilerle) {
+        let son = null;
+        for (let deneme = 1; deneme <= 3; deneme++) {
+          const cevap = await guvenliSor(Object.assign({}, veri, { jeton: jetonuOku() }));
+          if (!cevap.ag && !cevap.gecici) return cevap;
+          son = cevap;
+          if (cevap.ag && navigator.onLine === false) break; // telefon internete bağlı değil: beklemeye gerek yok
+          if (deneme < 3) {
+            if (ilerle) ilerle({ asama: "tekrar" });
+            await bekle(deneme * 2000);
+          }
+        }
+        throw gonderimSorunu("ag", son);
+      }
+
+      // Bir dosyayı 5 MB'lık parçalar hâlinde yükler (dosya önce sunucudaki bekleme klasörüne gider).
       // Bağlantı koparsa biraz bekler, Drive'a ne kadarının ulaştığını sorar ve kaldığı yerden devam eder.
+      // durumlaBasla: bu yükleme daha önce başlamıştı; önce Drive'a ne kadarının ulaştığı sorulur.
       // ilerledi(bayt, bekliyor): ilerleme çubuğunu günceller.
-      async function dosyaYukle(dosya, yukleme, no, ilerledi) {
-        const ortak = { islem: "parca", no: no, oturum: yukleme.oturum, toplam: dosya.size, tur: dosyaTuru(dosya) };
+      async function dosyaYukle(dosya, oturum, kimlik, ilerledi, durumlaBasla) {
+        const ortak = { islem: "parca", gonderimKimligi: kimlik, oturum: oturum, toplam: dosya.size, tur: dosyaTuru(dosya) };
         let baslangic = 0;     // Drive'a ulaşan bayt sayısı; sıradaki parça buradan başlar
         let sorunSayisi = 0;   // üst üste kaç kez ilerleyemedik
-        let durumuSor = false; // cevap gelmediyse parça yine de ulaşmış olabilir: önce durumu sor
+        let durumuSor = durumlaBasla === true; // cevap gelmediyse parça yine de ulaşmış olabilir: önce durumu sor
 
         while (true) {
           const soruyor = durumuSor;
@@ -3060,13 +3448,17 @@
             }
             if (soruyor) continue; // nerede kaldığımızı öğrendik: parçayı şimdi gönder
           } else if (cevap.oturumBitti) {
-            throw new Error(cevap.hata);
+            throw gonderimSorunu("oturum", cevap);
+          } else if (cevap.oturumYenile) {
+            throw gonderimSorunu("yenile", cevap); // yükleme adresinin süresi dolmuş: yenisi istenir
+          } else if (!cevap.ag && !cevap.gecici) {
+            throw gonderimSorunu("red", cevap);
           } else {
             durumuSor = !soruyor;
           }
 
           // İlerleyemedik: biraz bekleyip yeniden dene (toplam 1 dakika kadar sabreder)
-          if (++sorunSayisi > 8) throw new Error(cevap.hata || "Yükleme tamamlanamadı.");
+          if (++sorunSayisi > 8) throw gonderimSorunu("ag", { hata: cevap.hata || "Yükleme tamamlanamadı." });
           ilerledi(baslangic, true);
           await bekle(Math.min(sorunSayisi, 5) * 2000);
         }
@@ -3088,23 +3480,36 @@
       }
 
       // "Gönderildi" ekranını hazırlar ve gösterir.
-      function basariGoster(no, saklananlar, yuklenemeyenler) {
+      // adlar: sunucunun dosyalara verdiği adlar; adet: bildirimdeki dosya sayısı
+      // (bildirim daha önce kaydedilmiş ama cevabı yolda kaybolmuşsa adlar gelmez)
+      function basariGoster(no, adlar, adet) {
         document.getElementById("basariNo").textContent = no;
-        const dosyaYazisi = document.getElementById("basariDosyalar");
-        dosyaYazisi.textContent = saklananlar.length
-          ? "Dosyalar bu adlarla saklandı: " + saklananlar.join(", ")
+        document.getElementById("basariDosyalar").textContent = adlar.length
+          ? "Dosyalar bu adlarla saklandı: " + adlar.join(", ")
+          : adet ? adet + " fotoğraf/video bildirimle birlikte saklandı."
           : "Bu bildirimde fotoğraf veya video yok.";
-        dosyaYazisi.hidden = saklananlar.length === 0 && yuklenemeyenler.length > 0;
-        const uyari = document.getElementById("basariUyari");
-        uyari.textContent = "Bildiriminiz kaydedildi, ancak şu dosyalar yüklenemedi: " + yuklenemeyenler.join(", ") +
-          ". Bu dosyaları İSÇG'ye ayrıca iletebilirsiniz.";
-        uyari.hidden = yuklenemeyenler.length === 0;
         ekranGoster("basari");
         gecmiseYaz("basari");
       }
 
+      // Sunucunun da kabul etmeyeceği dosya varsa uyarı yazısını verir (yoksa boş yazı).
+      // Böyle bir dosya telefona kaydedilip sonra reddedilmesin diye Gönder'e basınca hemen bakılır.
+      function dosyaSorunu(dosyalar) {
+        if (dosyalar.length > DOSYA_SINIRI_ADET) return "Bir bildirime en fazla " + DOSYA_SINIRI_ADET + " dosya eklenebilir.";
+        for (const dosya of dosyalar) {
+          if (!/^(image|video)\//.test(dosyaTuru(dosya).toLowerCase())) return "Sadece fotoğraf ve video eklenebilir: " + dosya.name;
+          if (!(dosya.size > 0)) return "Dosya boş görünüyor: " + dosya.name;
+          if (dosya.size > DOSYA_SINIRI_MB * 1024 * 1024) return "Dosya çok büyük (en fazla " + DOSYA_SINIRI_MB + " MB): " + dosya.name;
+        }
+        return "";
+      }
+
+      // Bu formun gönderim kimliği: aynı bildirim sunucuya iki kez kaydedilmesin (form temizlenince yenisi üretilir)
+      let bildirimKimligi = null;
+
       // Formu ilk hâline döndürür.
       function formuTemizle() {
+        bildirimKimligi = null;
         document.querySelectorAll('#formEkrani input[type="radio"]').forEach(d => d.checked = false);
         ["lokasyonIsmi", "tamYeri", "aciklama"].forEach(function (id) {
           const kutu = document.getElementById(id);
@@ -3147,71 +3552,76 @@
         ekranKilidi = null;
       }
 
+      // Gönderim kutusunun altındaki not: kayıt telefona yazılabildiyse kaybolmaz
+      const NOT_TELEFONDA = "Bağlantı koparsa kaydınız kaybolmaz: telefonda saklanır, internet gelince kendiliğinden gönderilir.";
+      const NOT_BELLEKTE = "Gönderim bitene kadar bu sayfayı kapatmayın.";
+
+      // Gönderilirken formun altındaki kutuda görünen yazı (birim: "Bildirim" ya da "Gözlem")
+      function ilerlemeYazisi(d, birim) {
+        if (d.asama === "sirada") return "Önce telefonda bekleyen bir kayıt gönderiliyor…";
+        if (d.asama === "tekrar" || d.bekliyor) return "Bağlantı zayıf, yeniden deneniyor…";
+        if (d.asama === "hazirlik") return "Fotoğraf ve videolar hazırlanıyor…";
+        if (d.asama === "dosya") return "Fotoğraf ve videolar gönderiliyor: " + d.sira + "/" + d.adet + " · %" + d.oran;
+        return birim + " numarası alınıyor…";
+      }
+
       document.getElementById("gonderButonu").addEventListener("click", async function () {
         if (gonderiliyor || !formuKontrolEt()) return;
 
         const dugme = this;
         const dosyalar = secilenDosyalar.map(s => s.dosya);
-        const olayZamani = kutudakiZaman();
-        const tur = seciliDeger("tur");
+        const sorun = dosyaSorunu(dosyalar);
+        if (sorun) {
+          gonderimHatasiGoster(sorun);
+          return;
+        }
+        if (!bildirimKimligi) bildirimKimligi = gonderimKimligiUret();
+        const kayit = {
+          kimlik: bildirimKimligi,
+          tur: "bildirim",
+          kullaniciAdi: aktifHesap.kullaniciAdi,
+          olusma: Date.now(),
+          bildirim: {
+            olayZamani: kutudakiZaman().getTime(),
+            tur: seciliDeger("tur"),
+            lokasyon: seciliDeger("lokasyon"),
+            lokasyonIsmi: document.getElementById("lokasyonIsmi").value.trim(),
+            tamYeri: document.getElementById("tamYeri").value.trim(),
+            aciklama: document.getElementById("aciklama").value.trim(),
+            dosyalar: dosyalar.map(d => ({ ad: d.name, tur: dosyaTuru(d), boyut: d.size }))
+          }
+        };
         gonderiliyor = true;
         dugme.disabled = true;
         dugme.textContent = "Gönderiliyor…";
         document.getElementById("gonderimHatasi").hidden = true;
-        gonderimGoster("Bildirim kaydediliyor…");
+        document.getElementById("gonderimNotu").textContent = "";
+        gonderimGoster(dosyalar.length ? "Bildirim ve fotoğraf/videolar telefona kaydediliyor…" : "Bildirim telefona kaydediliyor…");
         ekranKilidiAl();
 
         try {
-          // 1. Bildirim kaydedilir ve numarasını alır
-          const cevap = await sunucuyaSor({
-            islem: "bildirimBaslat",
-            jeton: jetonuOku(),
-            bildirim: {
-              olayZamani: olayZamani.getTime(),
-              tur: tur,
-              lokasyon: seciliDeger("lokasyon"),
-              lokasyonIsmi: document.getElementById("lokasyonIsmi").value.trim(),
-              tamYeri: document.getElementById("tamYeri").value.trim(),
-              aciklama: document.getElementById("aciklama").value.trim(),
-              dosyalar: dosyalar.map(d => ({ ad: d.name, tur: dosyaTuru(d), boyut: d.size }))
-            }
+          // 1. Önce telefona kaydedilir: bağlantı koparsa ya da uygulama kapanırsa kaybolmaz
+          const telefonda = await kayitEkle(kayit, dosyalar);
+          document.getElementById("gonderimNotu").textContent = telefonda ? NOT_TELEFONDA : NOT_BELLEKTE;
+
+          // 2. Sunucuya gönderilir: önce dosyalar, hepsi ulaşınca bildirim numarasını alır
+          const sonuc = await ekrandaGonder(kayit, function (d) {
+            gonderimGoster(ilerlemeYazisi(d, "Bildirim"), d.asama === "dosya" ? d.oran : undefined);
           });
 
-          if (!cevap.tamam) {
-            if (cevap.oturumBitti) oturumuKapat(cevap.hata + " Formdaki bilgileriniz duruyor.");
-            else gonderimHatasiGoster(cevap.hata);
-            return;
+          if (sonuc.tamam) {
+            basariGoster(sonuc.cevap.no, sonuc.cevap.dosyalar || [], dosyalar.length);
+            formuTemizle();
+          } else if (sonuc.ag && telefonda) {
+            // İnternet yok ya da çok zayıf: kayıt telefonda bekler, bağlantı gelince kendiliğinden gönderilir
+            kaydedildiGoster(kayit);
+            formuTemizle();
+          } else {
+            await kayitSil(kayit.kimlik);
+            if (sonuc.oturum) oturumuKapat(sonuc.hata + " Formdaki bilgileriniz duruyor.");
+            else if (sonuc.ag) gonderimHatasiGoster(sonuc.hata + " Bilgileriniz duruyor; “Gönder” ile yeniden deneyebilirsiniz.");
+            else gonderimHatasiGoster(sonuc.hata);
           }
-
-          // 2. Dosyalar sırayla yüklenir
-          const yuklemeler = cevap.yuklemeler || [];
-          const toplamBayt = dosyalar.reduce((toplam, d) => toplam + d.size, 0) || 1;
-          let bitenBayt = 0;
-          const saklananlar = [];
-          const yuklenemeyenler = [];
-          for (let i = 0; i < yuklemeler.length; i++) {
-            const ilerledi = function (bayt, bekliyor) {
-              const oran = Math.min(100, Math.round((bitenBayt + bayt) / toplamBayt * 100));
-              gonderimGoster(bekliyor
-                ? "Bağlantı zayıf, yeniden deneniyor…"
-                : "Dosyalar yükleniyor: " + (i + 1) + "/" + yuklemeler.length + " · %" + oran, oran);
-            };
-            ilerledi(0);
-            try {
-              await dosyaYukle(dosyalar[i], yuklemeler[i], cevap.no, ilerledi);
-              saklananlar.push(yuklemeler[i].dosyaAdi);
-            } catch (hata) {
-              yuklenemeyenler.push(dosyalar[i].name);
-            }
-            bitenBayt += dosyalar[i].size;
-          }
-          // Sunucunun yükleme adresi açamadığı dosyalar da yüklenemedi sayılır
-          for (let i = yuklemeler.length; i < dosyalar.length; i++) yuklenemeyenler.push(dosyalar[i].name);
-
-          // 3. Ana sayfadaki sayılar artar, "Gönderildi" ekranı açılır
-          paneleBirEkle(olayZamani, tur);
-          basariGoster(cevap.no, saklananlar, yuklenemeyenler);
-          formuTemizle();
         } catch (hata) {
           gonderimHatasiGoster(hata.message);
         } finally {
@@ -3220,6 +3630,7 @@
           dugme.textContent = "Gönder";
           document.getElementById("gonderimDurumu").hidden = true;
           ekranKilidiBirak();
+          bekleyenleriCiz();
         }
       });
 
@@ -4023,40 +4434,51 @@
         const sadeYazi = id => document.getElementById(id).value.trim().replace(/\s+/g, " ");
         const odulAdSoyad = odul ? sadeYazi("odulAdSoyad") : "";
         if (!gozlemKimligi) gozlemKimligi = gonderimKimligiUret();
+        const kayit = {
+          kimlik: gozlemKimligi,
+          tur: "gozlem",
+          kullaniciAdi: aktifHesap.kullaniciAdi,
+          olusma: Date.now(),
+          gozlem: {
+            olayZamani: zaman.getTime(),
+            lokasyon: seciliDeger("gozlemLokasyon"),
+            lokasyonIsmi: document.getElementById("gozlemLokasyonIsmi").value.trim(),
+            tamYeri: document.getElementById("gozlemTamYeri").value.trim(),
+            kurallar: kurallar,
+            aciklama: document.getElementById("gozlemAciklama").value.trim(),
+            odul: odul,
+            odulAdSoyad: odulAdSoyad,
+            odulFirma: odul ? sadeYazi("odulFirma") : ""
+          }
+        };
         gonderiliyor = true;
         dugme.disabled = true;
         dugme.textContent = "Gönderiliyor…";
         document.getElementById("gozlemGonderimHatasi").hidden = true;
+        document.getElementById("gozlemGonderimYazisi").textContent = "Gözlem telefona kaydediliyor…";
+        document.getElementById("gozlemGonderimNotu").textContent = "";
         document.getElementById("gozlemGonderimDurumu").hidden = false;
         ekranKilidiAl();
 
         try {
-          const cevap = await sunucuyaSor({
-            islem: "gozlemGonder",
-            jeton: jetonuOku(),
-            gonderimKimligi: gozlemKimligi,
-            gozlem: {
-              olayZamani: zaman.getTime(),
-              lokasyon: seciliDeger("gozlemLokasyon"),
-              lokasyonIsmi: document.getElementById("gozlemLokasyonIsmi").value.trim(),
-              tamYeri: document.getElementById("gozlemTamYeri").value.trim(),
-              kurallar: kurallar,
-              aciklama: document.getElementById("gozlemAciklama").value.trim(),
-              odul: odul,
-              odulAdSoyad: odulAdSoyad,
-              odulFirma: odul ? sadeYazi("odulFirma") : ""
-            }
+          // Önce telefona kaydedilir, sonra gönderilir (bildirimdeki gibi)
+          const telefonda = await kayitEkle(kayit, []);
+          document.getElementById("gozlemGonderimNotu").textContent = telefonda ? NOT_TELEFONDA : NOT_BELLEKTE;
+          const sonuc = await ekrandaGonder(kayit, function (d) {
+            document.getElementById("gozlemGonderimYazisi").textContent = ilerlemeYazisi(d, "Gözlem");
           });
 
-          if (!cevap.tamam) {
-            if (!gozlemCevabiSorunlu(cevap, true)) gozlemHatasiGoster(cevap.hata);
-            return;
+          if (sonuc.tamam) {
+            gozlemBasariGoster(sonuc.cevap.no, kurallar, odul, odulAdSoyad);
+            gozlemFormunuTemizle();
+          } else if (sonuc.ag && telefonda) {
+            kaydedildiGoster(kayit);
+            gozlemFormunuTemizle();
+          } else {
+            await kayitSil(kayit.kimlik);
+            if (sonuc.ag) gozlemHatasiGoster(sonuc.hata + " Bilgileriniz duruyor; “Gönder” ile yeniden deneyebilirsiniz.");
+            else if (!gozlemCevabiSorunlu(sonuc.cevap, true)) gozlemHatasiGoster(sonuc.hata);
           }
-
-          gozlemeBirEkle(zaman);
-          gozlemListeVerisi = null; // "Gözlemlerim" bir sonraki açılışta yeni gözlemle gelsin
-          gozlemBasariGoster(cevap.no, kurallar, odul, odulAdSoyad);
-          gozlemFormunuTemizle();
         } catch (hata) {
           gozlemHatasiGoster(hata.message + " Bilgileriniz duruyor; “Gönder” ile yeniden deneyebilirsiniz.");
         } finally {
@@ -4065,6 +4487,7 @@
           dugme.textContent = "Gönder";
           document.getElementById("gozlemGonderimDurumu").hidden = true;
           ekranKilidiBirak();
+          bekleyenleriCiz();
         }
       });
 
@@ -4281,25 +4704,737 @@
 
 
       // =========================================================
-      // 13. BAŞLAT
+      // 13. TELEFONDA BEKLEYEN KAYITLAR
+      //     Her bildirim ve gözlem önce telefona kaydedilir, sonra gönderilir. İnternet yoksa ya da gönderim
+      //     yarıda kalırsa kayıt telefonda bekler; bağlantı gelince sırayla, kendiliğinden gönderilir.
+      //     Bildirimin fotoğraf ve videoları önce sunucuya yüklenir; hepsi ulaşınca bildirim numara alır.
+      // =========================================================
+
+      const BEKLEYENLER_DURUYOR = "Bekleyen kayıtlarınız telefonda duruyor; giriş yapınca gönderilecek.";
+
+      // Giriş yapan kişinin telefonda bekleyen kayıtları (en eskisi başta). Fotoğraf ve videolar ayrı saklanır.
+      let bekleyenKayitlar = [];
+      // Telefona yazılamayan kayıtlar (ör. yer kalmadıysa): sayfa açık kaldıkça burada tutulur
+      const bellektekiKayitlar = new Map();
+
+      let kuyrukCalisiyor = false;   // gönderim sürüyor mu
+      let kuyrukTekrar = false;      // sürerken yeniden istendi: bitince bir tur daha
+      let gonderilenKimlik = null;   // şu an gönderilen kaydın kimliği
+      let gonderimIlerlemesi = null; // şu an gönderilen kaydın ilerlemesi { asama, oran, ... }
+      let partiBiten = 0;            // bu turda arka planda gönderilen kayıt sayısı
+      let sonAgSorunu = false;       // son denemede sunucuya ulaşılamadı
+      let ekrandaki = null;          // Gönder'e basılıp sonucu ekranda beklenen kayıt { kimlik, kayit, ilerleme, bitti }
+      let ayrilanKimlik = null;      // Gönder'e basılan kaydın kimliği: sonucu ekranda beklenirken arka planda gönderilmez
+
+      // ---------- Telefondaki depo (tarayıcının IndexedDB'si) ----------
+      let depoSozu = null;
+
+      // Depoyu açar; açılamazsa (ör. gizli sekme) null verir: o zaman kayıtlar yalnızca bellekte tutulur.
+      function depoyuAc() {
+        if (!depoSozu) {
+          depoSozu = new Promise(function (tamam) {
+            let bitti = false;
+            const bitir = function (depo) {
+              if (!bitti) { bitti = true; tamam(depo); }
+            };
+            setTimeout(function () { bitir(null); }, 5000); // bazı telefonlarda açılış takılırsa beklemeden devam et
+            try {
+              const istek = indexedDB.open(KAYIT_DEPOSU, 1);
+              istek.onupgradeneeded = function () {
+                const depo = istek.result;
+                if (!depo.objectStoreNames.contains("kayitlar")) depo.createObjectStore("kayitlar", { keyPath: "kimlik" });
+                if (!depo.objectStoreNames.contains("dosyalar")) depo.createObjectStore("dosyalar", { keyPath: "anahtar" });
+              };
+              istek.onsuccess = function () { bitir(istek.result); };
+              istek.onerror = function () { bitir(null); };
+            } catch (hata) {
+              bitir(null);
+            }
+          });
+        }
+        return depoSozu;
+      }
+
+      // Depoda bir işlem yapar. isle(islem) istekleri başlatır; bir işlev verirse sonuç işlem bitince ondan alınır.
+      function depoIslemi(depolar, mod, isle) {
+        return depoyuAc().then(function (depo) {
+          if (!depo) throw new Error("Telefonun deposu açılamadı.");
+          return new Promise(function (tamam, hata) {
+            let sonuc;
+            const islem = depo.transaction(depolar, mod);
+            islem.oncomplete = function () { tamam(typeof sonuc === "function" ? sonuc() : sonuc); };
+            islem.onerror = function () { hata(islem.error || new Error("Telefona yazılamadı.")); };
+            islem.onabort = function () { hata(islem.error || new Error("Telefona yazılamadı.")); };
+            try {
+              sonuc = isle(islem);
+            } catch (h) {
+              try { islem.abort(); } catch (h2) { /* işlem zaten bitmiş */ }
+              hata(h);
+            }
+          });
+        });
+      }
+
+      const dosyaAnahtari = (kimlik, sira) => kimlik + "/" + sira;
+
+      // Telefonun kayıtları kendiliğinden silmemesini iste (destekleyen tarayıcılarda; bir kez)
+      let kaliciIstendi = false;
+      function kaliciDepoIste() {
+        if (kaliciIstendi || !navigator.storage || typeof navigator.storage.persist !== "function") return;
+        kaliciIstendi = true;
+        navigator.storage.persisted()
+          .then(function (kalici) { if (!kalici) return navigator.storage.persist(); })
+          .catch(function () { /* önemli değil */ });
+      }
+
+      // Yeni kaydı fotoğraf ve videolarıyla telefona yazar ve true verir.
+      // Yazılamazsa (ör. telefonda yer yoksa) kayıt sayfa açık kaldıkça bellekte tutulur ve false verir.
+      async function kayitEkle(kayit, dosyalar) {
+        kayit.bitenler = []; // sunucudaki bekleme klasörüne tamamı ulaşan dosyaların sırası
+        kayit.adresler = {}; // yarım kalan dosyaların Drive yükleme adresleri (kaldığı yerden devam için)
+        ayrilanKimlik = kayit.kimlik; // sonucu ekranda beklenecek: arka plandaki gönderim almasın
+        bekleyenKayitlar.push(kayit);
+        try {
+          await depoIslemi(["kayitlar", "dosyalar"], "readwrite", function (islem) {
+            islem.objectStore("kayitlar").put(kayit);
+            dosyalar.forEach(function (dosya, sira) {
+              islem.objectStore("dosyalar").put({ anahtar: dosyaAnahtari(kayit.kimlik, sira), dosya: dosya });
+            });
+          });
+          kaliciDepoIste();
+          return true;
+        } catch (hata) {
+          kayit.bellekte = true;
+          bellektekiKayitlar.set(kayit.kimlik, { kayit: kayit, dosyalar: dosyalar });
+          return false;
+        }
+      }
+
+      // Kaydın gönderim bilgisini (hangi dosyalar ulaştı) telefona yazar. Kayıt bu arada silindiyse yeniden yazmaz.
+      async function kayitGuncelle(kayit) {
+        if (kayit.bellekte) return;
+        await depoIslemi(["kayitlar"], "readwrite", function (islem) {
+          const depo = islem.objectStore("kayitlar");
+          const istek = depo.get(kayit.kimlik);
+          istek.onsuccess = function () { if (istek.result) depo.put(kayit); };
+        });
+      }
+
+      // Kaydı fotoğraf ve videolarıyla telefondan siler.
+      async function kayitSil(kimlik) {
+        bellektekiKayitlar.delete(kimlik);
+        bekleyenKayitlar = bekleyenKayitlar.filter(k => k.kimlik !== kimlik);
+        try {
+          await depoIslemi(["kayitlar", "dosyalar"], "readwrite", function (islem) {
+            islem.objectStore("kayitlar").delete(kimlik);
+            islem.objectStore("dosyalar").delete(IDBKeyRange.bound(kimlik + "/", kimlik + "/\uffff"));
+          });
+        } catch (hata) { /* depo açılamadıysa kayıt zaten yalnızca bellekteydi */ }
+      }
+
+      // Kaydın bir fotoğraf ya da videosunu telefondan okur.
+      async function kayitDosyasi(kayit, sira) {
+        const bellekte = bellektekiKayitlar.get(kayit.kimlik);
+        if (bellekte) return bellekte.dosyalar[sira];
+        const kutu = await depoIslemi(["dosyalar"], "readonly", function (islem) {
+          const istek = islem.objectStore("dosyalar").get(dosyaAnahtari(kayit.kimlik, sira));
+          return function () { return istek.result; };
+        });
+        if (!kutu || !kutu.dosya) {
+          throw gonderimSorunu("red", { hata: "Fotoğraf/video telefonda bulunamadı: " + kayit.bildirim.dosyalar[sira].ad });
+        }
+        return kutu.dosya;
+      }
+
+      // Giriş yapan kişinin bekleyen kayıtlarını telefondan okur (en eskisi başta).
+      async function bekleyenleriYukle() {
+        if (!aktifHesap) return;
+        const kisi = aktifHesap.kullaniciAdi;
+        let hepsi = [];
+        try {
+          hepsi = await depoIslemi(["kayitlar"], "readonly", function (islem) {
+            const istek = islem.objectStore("kayitlar").getAll();
+            return function () { return istek.result || []; };
+          });
+        } catch (hata) { /* depo yok: yalnızca bellektekiler */ }
+        bellektekiKayitlar.forEach(function (b) { hepsi.push(b.kayit); });
+        if (!aktifHesap || aktifHesap.kullaniciAdi !== kisi) return; // bu arada çıkış yapıldı
+        bekleyenKayitlar = hepsi.filter(k => k.kullaniciAdi === kisi).sort((a, b) => a.olusma - b.olusma);
+      }
+
+      // ---------- Gönderim ----------
+
+      // Bildirimin fotoğraf ve videolarını sunucudaki bekleme klasörüne yükler (yalnızca henüz ulaşmamış olanları).
+      async function dosyalariYukle(kayit, ilerle) {
+        const bilgiler = kayit.bildirim.dosyalar;
+        const toplamBayt = bilgiler.reduce((t, d) => t + d.boyut, 0) || 1;
+        const eksikler = () => bilgiler.map((d, i) => i).filter(i => kayit.bitenler.indexOf(i) < 0);
+        let yenileme = 0;
+        for (let tur = 0; eksikler().length; tur++) {
+          if (tur > bilgiler.length + 4) throw gonderimSorunu("ag", { hata: "Fotoğraf ve videolar sunucuya ulaştırılamadı." });
+          // Yükleme adresi olmayan dosyalar için adres istenir (sunucuda tamamı olanlar "hazır" döner)
+          const adressizler = eksikler().filter(i => !kayit.adresler[i]);
+          if (adressizler.length) {
+            ilerle({ asama: "hazirlik" });
+            const cevap = await israrlaSor({ islem: "dosyaYeriAc", gonderimKimligi: kayit.kimlik, dosyalar: bilgiler, istenen: adressizler }, ilerle);
+            if (!cevap.tamam) throw sunucuSorunu(cevap);
+            if (cevap.kayitli) return; // bildirim zaten kaydedilmiş (cevabı yolda kaybolmuş): numarası istenecek
+            (cevap.yuklemeler || []).forEach(function (y) {
+              if (y.hazir) {
+                if (kayit.bitenler.indexOf(y.sira) < 0) kayit.bitenler.push(y.sira);
+              } else if (y.oturum) {
+                kayit.adresler[y.sira] = { adres: y.oturum, yeni: true };
+              }
+            });
+            await kayitGuncelle(kayit);
+          }
+          for (const sira of eksikler()) {
+            const yer = kayit.adresler[sira];
+            if (!yer) continue;
+            const dosya = await kayitDosyasi(kayit, sira);
+            const oncekiBayt = kayit.bitenler.reduce((t, i) => t + bilgiler[i].boyut, 0);
+            const kacinci = kayit.bitenler.length + 1;
+            // Daha önce başlamış bir yükleme: önce Drive'a ne kadarının ulaştığı sorulur
+            const durumla = !yer.yeni;
+            if (yer.yeni) {
+              yer.yeni = false;
+              await kayitGuncelle(kayit);
+            }
+            try {
+              await dosyaYukle(dosya, yer.adres, kayit.kimlik, function (bayt, bekliyor) {
+                ilerle({
+                  asama: "dosya", sira: kacinci, adet: bilgiler.length, bekliyor: bekliyor === true,
+                  oran: Math.min(100, Math.round((oncekiBayt + bayt) / toplamBayt * 100))
+                });
+              }, durumla);
+            } catch (sorun) {
+              if (sorun.tur !== "yenile" || ++yenileme > bilgiler.length + 2) throw sorun;
+              delete kayit.adresler[sira]; // süresi dolan adres: yenisi istenecek
+              await kayitGuncelle(kayit);
+              break;
+            }
+            kayit.bitenler.push(sira);
+            delete kayit.adresler[sira];
+            await kayitGuncelle(kayit);
+          }
+        }
+      }
+
+      // Bir kaydı sunucuya gönderir: sunucunun cevabını ({ no, dosyalar }) verir ya da sorun fırlatır.
+      async function kaydiGonder(kayit, ilerle) {
+        if (kayit.tur === "gozlem") {
+          ilerle({ asama: "kayit" });
+          const cevap = await israrlaSor({ islem: "gozlemGonder", gonderimKimligi: kayit.kimlik, gozlem: kayit.gozlem }, ilerle);
+          if (!cevap.tamam) throw sunucuSorunu(cevap);
+          return cevap;
+        }
+        kayit.bitenler = kayit.bitenler || [];
+        kayit.adresler = kayit.adresler || {};
+        for (let tur = 1; tur <= 3; tur++) {
+          // 1. Fotoğraf ve videolar sunucuya (bildirim henüz kaydedilmez)
+          if (kayit.bildirim.dosyalar.length) await dosyalariYukle(kayit, ilerle);
+          // 2. Hepsi ulaşınca bildirim kaydedilir ve numara alır
+          ilerle({ asama: "kayit" });
+          const cevap = await israrlaSor({ islem: "bildirimTamamla", gonderimKimligi: kayit.kimlik, bildirim: kayit.bildirim }, ilerle);
+          if (cevap.tamam) return cevap;
+          if (!Array.isArray(cevap.eksikDosyalar)) throw sunucuSorunu(cevap);
+          // Sunucuda eksik çıkan dosyalar (ör. uzun süre bekleyip silinmiş) yeniden yüklenir
+          kayit.bitenler = kayit.bitenler.filter(i => cevap.eksikDosyalar.indexOf(i) < 0);
+          cevap.eksikDosyalar.forEach(function (i) { delete kayit.adresler[i]; });
+          await kayitGuncelle(kayit);
+        }
+        throw gonderimSorunu("ag", { hata: "Fotoğraf ve videolar sunucuya ulaştırılamadı." });
+      }
+
+      // Kayıt sunucuya ulaştı: ana sayfadaki sayılar artar, "son gönderilenler"e yazılır.
+      function gonderildi(kayit, no) {
+        gonderilenEkle(kayit, no);
+        if (kayit.tur === "gozlem") {
+          gozlemeBirEkle(new Date(kayit.gozlem.olayZamani));
+          gozlemListeVerisi = null; // "Gözlemlerim" bir sonraki açılışta yeni gözlemle gelsin
+          if (gorunenEkran === "gozlem") gozlemOzetiniCiz();
+        } else {
+          paneleBirEkle(new Date(kayit.bildirim.olayZamani), kayit.bildirim.tur);
+          if (gorunenEkran === "panel") paneliCiz();
+        }
+      }
+
+      // Gönder'e basılınca: kayıt sıradakilerden önce gönderilir ve sonucu beklenir.
+      // Sonuç: { tamam, cevap } | { ag, hata } | { oturum, hata, cevap } | { red, hata, cevap }
+      function ekrandaGonder(kayit, ilerleme) {
+        return new Promise(function (bitti) {
+          if (navigator.onLine === false) { // telefon internete bağlı değil: denemeye gerek yok
+            ayrilanKimlik = null;
+            bitti({ ag: true, hata: "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin." });
+            return;
+          }
+          ekrandaki = { kimlik: kayit.kimlik, kayit: kayit, ilerleme: ilerleme, bitti: bitti };
+          if (kuyrukCalisiyor && gonderilenKimlik) ilerleme({ asama: "sirada" });
+          kuyruguCalistir();
+        });
+      }
+
+      function ekrandakiniBitir(sonuc) {
+        const bekleyen = ekrandaki;
+        ekrandaki = null;
+        ayrilanKimlik = null;
+        if (bekleyen) bekleyen.bitti(sonuc);
+      }
+
+      // Bir kaydı gönderir ve sonucunu işler: "tamam", "ag", "oturum" ya da "red" verir.
+      async function birKaydiGonder(kayit) {
+        const ekranda = !!ekrandaki && ekrandaki.kimlik === kayit.kimlik;
+        gonderilenKimlik = kayit.kimlik;
+        gonderimIlerlemesi = { asama: "basla" };
+        if (!ekranda && ekrandaki) ekrandaki.ilerleme({ asama: "sirada" });
+        bekleyenleriCiz();
+        const ilerle = function (d) {
+          gonderimIlerlemesi = d;
+          if (ekranda && ekrandaki && ekrandaki.kimlik === kayit.kimlik) ekrandaki.ilerleme(d);
+          bekleyenleriCiz();
+        };
+        try {
+          const cevap = await kaydiGonder(kayit, ilerle);
+          await kayitSil(kayit.kimlik);
+          gonderildi(kayit, cevap.no);
+          if (ekranda) {
+            ekrandakiniBitir({ tamam: true, cevap: cevap });
+          } else {
+            partiBiten++;
+            bilgiBalonuGoster(kayit.tur === "gozlem" ? "Bekleyen gözleminiz gönderildi: " : "Bekleyen bildiriminiz gönderildi: ", cevap.no);
+          }
+          return "tamam";
+        } catch (sorun) {
+          const tur = sorun.tur === "ag" || sorun.tur === "oturum" ? sorun.tur : "red";
+          const sonuc = { hata: sorun.message, cevap: sorun.cevap || {} };
+          sonuc[tur] = true;
+          if (ekranda) {
+            ekrandakiniBitir(sonuc);
+          } else if (tur === "red") {
+            // Sunucu kabul etmedi: kendiliğinden yeniden denenmez ("Şimdi Gönder" dener); kartında nedeni yazar
+            kayit.durdu = true;
+            kayit.hata = sorun.message;
+            await kayitGuncelle(kayit).catch(function () { /* önemli değil */ });
+          } else if (tur === "oturum") {
+            // Oturum bitti: ekranda gönderilmeyi bekleyen form varsa o da gönderilemez (form durur, giriş istenir)
+            if (ekrandaki) ekrandakiniBitir(sonuc);
+            else oturumuKapat(sorun.message + " " + BEKLEYENLER_DURUYOR);
+          }
+          return tur;
+        } finally {
+          gonderilenKimlik = null;
+          gonderimIlerlemesi = null;
+        }
+      }
+
+      // Bekleyen kayıtları sırayla, birer birer gönderir. Gönder'e basılıp ekranda beklenen kayıt önce gönderilir.
+      // Bağlantı yoksa durur (bağlantı gelince, uygulama açılınca ya da dakikada bir yeniden başlar).
+      // elle: "Şimdi Gönder" ile istendi (sunucunun kabul etmediği kayıtlar da yeniden denenir)
+      async function kuyruguCalistir(elle) {
+        if (!aktifHesap) return;
+        if (kuyrukCalisiyor) {
+          kuyrukTekrar = true;
+          return;
+        }
+        kuyrukCalisiyor = true;
+        kuyrukTekrar = false;
+        partiBiten = 0;
+        const kisi = aktifHesap.kullaniciAdi;
+        const denenenler = new Set();
+        let agSorunu = false;
+        try {
+          while (aktifHesap && aktifHesap.kullaniciAdi === kisi) {
+            await bekleyenleriYukle();
+            let kayit = null;
+            if (ekrandaki && !denenenler.has(ekrandaki.kimlik)) kayit = ekrandaki.kayit;
+            if (!kayit && !agSorunu && (elle || navigator.onLine !== false)) {
+              kayit = bekleyenKayitlar.find(k => k.kimlik !== ayrilanKimlik && !denenenler.has(k.kimlik) && (elle || !k.durdu)) || null;
+            }
+            if (!kayit) break;
+            denenenler.add(kayit.kimlik);
+            const sonuc = await birKaydiGonder(kayit);
+            if (sonuc === "ag") agSorunu = true;
+            if (sonuc === "oturum") break;
+          }
+        } finally {
+          kuyrukCalisiyor = false;
+          gonderilenKimlik = null;
+          gonderimIlerlemesi = null;
+          if (agSorunu) sonAgSorunu = true;
+          else if (denenenler.size) sonAgSorunu = false;
+          // Ekranda beklenen kayıt denenemediyse (ör. bu arada çıkış yapıldı) sonucu bildirilir
+          if (ekrandaki) ekrandakiniBitir({ ag: true, hata: "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin." });
+          bekleyenleriCiz();
+          if (kuyrukTekrar && aktifHesap) {
+            kuyrukTekrar = false;
+            setTimeout(function () { kuyruguCalistir(); }, 0);
+          }
+        }
+      }
+
+      // ---------- Bu telefondan son gönderilenler ----------
+
+      function gonderilenleriOku() {
+        try {
+          const liste = JSON.parse(localStorage.getItem(GONDERILENLER_ANAHTARI) || "[]");
+          return Array.isArray(liste) ? liste : [];
+        } catch (hata) {
+          return [];
+        }
+      }
+
+      function gonderilenEkle(kayit, no) {
+        const liste = gonderilenleriOku();
+        liste.unshift({ kullaniciAdi: kayit.kullaniciAdi, no: no, baslik: kayit.tur === "gozlem" ? "Gözlem" : kayit.bildirim.tur, zaman: Date.now() });
+        try { localStorage.setItem(GONDERILENLER_ANAHTARI, JSON.stringify(liste.slice(0, 30))); } catch (hata) { /* önemli değil */ }
+      }
+
+      // "bugün 09:15", "dün 16:40" ya da "12.12.2026 10:00"
+      function gunVeSaat(zaman) {
+        const tarih = new Date(zaman);
+        const simdi = new Date();
+        const dun = new Date(simdi.getFullYear(), simdi.getMonth(), simdi.getDate() - 1);
+        const ayniGun = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+        const saat = tarihYaz(zaman).slice(11);
+        if (ayniGun(tarih, simdi)) return "bugün " + saat;
+        if (ayniGun(tarih, dun)) return "dün " + saat;
+        return tarihYaz(zaman);
+      }
+
+      // ---------- Şerit, "Bekleyen Kayıtlar" ekranı ve "Telefona kaydedildi" ekranı ----------
+
+      // Gösterilecek bekleyenler (Gönder'e basılıp ekranda gönderilmekte olan kayıt hariç)
+      function gorunenBekleyenler() {
+        return aktifHesap ? bekleyenKayitlar.filter(k => k.kimlik !== ayrilanKimlik && (!ekrandaki || k.kimlik !== ekrandaki.kimlik)) : [];
+      }
+
+      // Bu kayıtlardan biri şu an gönderiliyorsa: { sira, toplam, oran } (oran yalnızca dosya yüklenirken)
+      function arkaPlanGonderimi(liste) {
+        if (!kuyrukCalisiyor || !gonderilenKimlik || !liste.some(k => k.kimlik === gonderilenKimlik)) return null;
+        const d = gonderimIlerlemesi || {};
+        return { sira: partiBiten + 1, toplam: partiBiten + liste.length, oran: d.asama === "dosya" ? d.oran : null };
+      }
+
+      // İnternet durumu: "yok" (telefon bağlı değil), "zayif" (son denemede ulaşılamadı) ya da "var"
+      function agDurumu() {
+        if (navigator.onLine === false) return "yok";
+        return sonAgSorunu ? "zayif" : "var";
+      }
+
+      function cubuguAyarla(cubuk, oran) {
+        if (oran === null || oran === undefined) cubuk.removeAttribute("value");
+        else cubuk.value = oran;
+      }
+
+      // Üstteki şeridi (ve açıksa Bekleyen Kayıtlar ekranını) günceller.
+      function bekleyenleriCiz() {
+        const serit = document.getElementById("bekleyenSerit");
+        const liste = gorunenBekleyenler();
+        serit.hidden = liste.length === 0 || gorunenEkran === "bekleyen";
+        if (!serit.hidden) {
+          const gidiyor = arkaPlanGonderimi(liste);
+          const ag = agDurumu();
+          serit.classList.toggle("gidiyor", !!gidiyor);
+          document.getElementById("bekleyenSeritBaslik").textContent = liste.length + " kayıt telefonda bekliyor";
+          let alt = "Kısa süre içinde gönderilecek";
+          if (gidiyor) alt = "Gönderiliyor: " + gidiyor.sira + "/" + gidiyor.toplam + (gidiyor.oran !== null ? " · %" + gidiyor.oran : "");
+          else if (ag === "yok") alt = "İnternet yok · bağlantı gelince gönderilecek";
+          else if (ag === "zayif") alt = "Bağlantı zayıf · yeniden denenecek";
+          else if (liste.every(k => k.durdu)) alt = "Gönderilemedi · ayrıntı için dokunun";
+          document.getElementById("bekleyenSeritAlt").textContent = alt;
+          const cubuk = document.getElementById("bekleyenSeritCubugu");
+          cubuk.hidden = !gidiyor;
+          if (gidiyor) cubuguAyarla(cubuk, gidiyor.oran);
+        }
+        if (gorunenEkran === "bekleyen" && aktifHesap) bekleyenEkraniniCiz();
+      }
+
+      // Kartların son çiziminin özeti: yalnızca bir şey değişince kartlar baştan çizilir
+      let kartImzasi = "";
+
+      function bekleyenEkraniniCiz(bastan) {
+        const liste = gorunenBekleyenler();
+        const gidiyor = arkaPlanGonderimi(liste);
+        const ag = agDurumu();
+        const kutu = document.getElementById("bekleyenDurumu");
+        kutu.classList.toggle("gidiyor", !!gidiyor);
+        kutu.classList.toggle("bos", liste.length === 0);
+        let baslik = "Gönderilmeyi bekliyor";
+        let yazi = "Kayıtlarınız telefonda saklanıyor ve kısa süre içinde kendiliğinden gönderilecek.";
+        if (!liste.length) {
+          baslik = "Bekleyen kaydınız yok";
+          yazi = "Bu telefondaki bütün kayıtlarınız gönderildi.";
+        } else if (gidiyor) {
+          baslik = "Gönderiliyor: " + gidiyor.sira + "/" + gidiyor.toplam;
+          yazi = "Bitene kadar uygulamayı kapatmayın. Başka ekranlara geçebilirsiniz.";
+        } else if (ag === "yok") {
+          baslik = "İnternet bağlantısı yok";
+          yazi = "Kayıtlarınız bu telefonda saklanıyor. Bağlantı gelince sırayla, kendiliğinden gönderilecek.";
+        } else if (ag === "zayif") {
+          baslik = "Gönderilemedi";
+          yazi = "Bağlantı zayıf ya da sunucuya şu an ulaşılamıyor. Kayıtlarınız telefonda saklanıyor; kısa süre sonra yeniden denenecek.";
+        } else if (liste.every(k => k.durdu)) {
+          baslik = liste.length === 1 ? "Kayıt gönderilemedi" : "Kayıtlar gönderilemedi";
+          yazi = "Sunucu kabul etmedi; nedeni kartta yazıyor. Düzelmezse kaydı silip yeniden doldurun ya da İSÇG'ye başvurun.";
+        }
+        document.getElementById("bekleyenDurumBasligi").textContent = baslik;
+        document.getElementById("bekleyenDurumYazisi").textContent = yazi;
+        document.getElementById("simdiGonderButonu").hidden = !liste.length || kuyrukCalisiyor;
+        document.getElementById("bekleyenlerBolumu").hidden = !liste.length;
+        document.getElementById("bekleyenlerBasligi").textContent = "Bekleyenler (" + liste.length + ")";
+
+        const imza = liste.map(k => k.kimlik + (k.durdu ? "!" + k.hata : "")).join("|");
+        if (bastan || imza !== kartImzasi) {
+          kartImzasi = imza;
+          const ul = document.getElementById("bekleyenListesi");
+          ul.innerHTML = "";
+          liste.forEach(k => ul.appendChild(bekleyenKarti(k)));
+          gonderilenleriCiz();
+        }
+        document.querySelectorAll("#bekleyenListesi > li").forEach(function (kart) {
+          const kayit = liste.find(k => k.kimlik === kart.dataset.kimlik);
+          if (kayit) kartDurumunuYaz(kart, kayit);
+        });
+      }
+
+      // Bekleyen bir kaydın kartı
+      function bekleyenKarti(kayit) {
+        const kart = document.createElement("li");
+        kart.className = "kart bildirim-karti";
+        kart.dataset.kimlik = kayit.kimlik;
+
+        const ust = document.createElement("div");
+        ust.className = "bk-ust";
+        ust.appendChild(yaziKutusu("span", "bk-no", kayit.tur === "gozlem" ? "Gözlem" : "Bildirim"));
+        ust.appendChild(yaziKutusu("span", "durum-cipi", ""));
+        kart.appendChild(ust);
+
+        const bilgiler = document.createElement("dl");
+        bilgiler.className = "bk-bilgiler";
+        const ekle = function (ad, deger) {
+          bilgiler.appendChild(yaziKutusu("dt", "", ad));
+          bilgiler.appendChild(yaziKutusu("dd", "", deger));
+        };
+        if (kayit.tur === "gozlem") {
+          const g = kayit.gozlem;
+          const uygunDegil = g.kurallar.filter(c => c === "Uygun Değil").length;
+          ekle("Lokasyon", g.lokasyon + " · " + g.lokasyonIsmi);
+          ekle("Gözlem zamanı", tarihYaz(g.olayZamani));
+          ekle("Kurallar", uygunDegil ? uygunDegil + " Uygun Değil" : "Uygunsuzluk yok");
+        } else {
+          const b = kayit.bildirim;
+          const bayt = b.dosyalar.reduce((t, d) => t + d.boyut, 0);
+          ekle("Tür", b.tur);
+          ekle("Lokasyon", b.lokasyon + " · " + b.lokasyonIsmi);
+          ekle("Olay zamanı", tarihYaz(b.olayZamani));
+          ekle("Dosyalar", b.dosyalar.length ? b.dosyalar.length + " fotoğraf/video · " + boyutYaz(bayt) : "Yok");
+        }
+        ekle("Kaydedildi", gunVeSaat(kayit.olusma));
+        kart.appendChild(bilgiler);
+
+        if (kayit.durdu && kayit.hata) kart.appendChild(yaziKutusu("p", "hata", "Gönderilemedi: " + kayit.hata));
+
+        const cubuk = document.createElement("progress");
+        cubuk.max = 100;
+        cubuk.hidden = true;
+        kart.appendChild(cubuk);
+
+        const alt = document.createElement("div");
+        alt.className = "bk-alt-satir";
+        const sil = yaziKutusu("button", "sil-dugme", "Sil");
+        sil.type = "button";
+        sil.setAttribute("aria-label", (kayit.tur === "gozlem" ? "Gözlemi" : "Bildirimi") + " telefondan sil");
+        sil.addEventListener("click", function () { silmeyiSor(kayit); });
+        alt.appendChild(sil);
+        kart.appendChild(alt);
+        return kart;
+      }
+
+      // Kartın durum etiketi, ilerleme çubuğu ve Sil düğmesi (gönderilirken silinemez)
+      function kartDurumunuYaz(kart, kayit) {
+        const gidiyor = kayit.kimlik === gonderilenKimlik;
+        const d = gidiyor ? (gonderimIlerlemesi || {}) : {};
+        const oran = d.asama === "dosya" ? d.oran : null;
+        const cip = kart.querySelector(".durum-cipi");
+        cip.className = "durum-cipi " + (gidiyor ? "gidiyor" : kayit.durdu ? "olmadi" : "bekliyor");
+        cip.textContent = gidiyor ? "Gönderiliyor" + (oran !== null ? " · %" + oran : "") : kayit.durdu ? "Gönderilemedi" : "Bekliyor";
+        const cubuk = kart.querySelector("progress");
+        cubuk.hidden = !gidiyor;
+        if (gidiyor) cubuguAyarla(cubuk, oran);
+        kart.querySelector(".bk-alt-satir").hidden = gidiyor;
+      }
+
+      function gonderilenleriCiz() {
+        const liste = gonderilenleriOku().filter(g => aktifHesap && g.kullaniciAdi === aktifHesap.kullaniciAdi).slice(0, 5);
+        document.getElementById("gonderilenlerBolumu").hidden = !liste.length;
+        const ul = document.getElementById("gonderilenListesi");
+        ul.innerHTML = "";
+        liste.forEach(function (g) {
+          const satir = document.createElement("li");
+          satir.appendChild(yaziKutusu("b", "", g.no));
+          satir.appendChild(yaziKutusu("span", "", g.baslik + " · " + gunVeSaat(g.zaman) + " ✓"));
+          ul.appendChild(satir);
+        });
+      }
+
+      // "Şimdi Gönder": sunucunun kabul etmediği kayıtlar dahil hepsi hemen yeniden denenir
+      document.getElementById("simdiGonderButonu").addEventListener("click", function () {
+        sonAgSorunu = false;
+        kuyruguCalistir(true);
+        bekleyenleriCiz();
+      });
+
+      // ---------- Bekleyen kaydı silme (önce sorulur) ----------
+      let silinecekKayit = null;
+
+      function silmeyiSor(kayit) {
+        const yazi = kayit.tur === "gozlem"
+          ? "Bu gözlem henüz gönderilmedi. Silerseniz bilgileri bu telefondan silinir; geri alınamaz."
+          : "Bu bildirim henüz gönderilmedi. Silerseniz bilgileri" + (kayit.bildirim.dosyalar.length ? " ve fotoğraf/videoları" : "") +
+            " bu telefondan silinir; geri alınamaz.";
+        document.getElementById("silOnayiYazi").textContent = yazi;
+        const pencere = document.getElementById("silOnayi");
+        if (typeof pencere.showModal !== "function") { // çok eski tarayıcı: tarayıcının kendi sorusu
+          if (window.confirm("Kaydı silmek istiyor musunuz?\n\n" + yazi)) kaydiSil(kayit);
+          return;
+        }
+        silinecekKayit = kayit;
+        pencere.showModal();
+        document.getElementById("silVazgecButonu").focus(); // güvenli seçenek önde
+      }
+
+      function silmeyiKapat() {
+        silinecekKayit = null;
+        const pencere = document.getElementById("silOnayi");
+        if (pencere.open) pencere.close();
+      }
+
+      async function kaydiSil(kayit) {
+        if (kayit.kimlik !== gonderilenKimlik) await kayitSil(kayit.kimlik); // şu an gönderiliyorsa silinmez: bitince kendiliğinden çıkar
+        bekleyenleriCiz();
+      }
+
+      document.getElementById("silVazgecButonu").addEventListener("click", silmeyiKapat);
+      document.getElementById("silButonu").addEventListener("click", function () {
+        const kayit = silinecekKayit;
+        silmeyiKapat();
+        if (kayit) kaydiSil(kayit);
+      });
+      // Esc, telefonun geri hareketi ya da karartılmış yere dokunmak: silinmez
+      document.getElementById("silOnayi").addEventListener("cancel", function (olay) {
+        olay.preventDefault();
+        silmeyiKapat();
+      });
+      document.getElementById("silOnayi").addEventListener("click", function (olay) {
+        if (olay.target === this) silmeyiKapat();
+      });
+
+      // ---------- "Telefona kaydedildi" ekranı ----------
+      function kaydedildiGoster(kayit) {
+        const gozlem = kayit.tur === "gozlem";
+        const adet = gozlem ? 0 : kayit.bildirim.dosyalar.length;
+        const ozne = gozlem ? "Gözleminiz" : "Bildiriminiz";
+        const kalin = yazi => yaziKutusu("b", "", yazi);
+        document.getElementById("kaydedildiBaslik").textContent = gozlem ? "Gözlem Kaydedildi" : "Bildirim Kaydedildi";
+        document.getElementById("kaydedildiAltBaslik").textContent = ozne + " telefona kaydedildi";
+        const neden = navigator.onLine === false ? "Şu an internet bağlantısı yok. " : "Bağlantı zayıf olduğu için gönderim şu an tamamlanamadı. ";
+        const nedenYazisi = document.getElementById("kaydedildiNeden");
+        if (adet) nedenYazisi.replaceChildren(neden + ozne + " ve ", kalin(adet + " fotoğraf/videosu"), " bu telefonda saklanıyor.");
+        else nedenYazisi.replaceChildren(neden + ozne + " bu telefonda saklanıyor.");
+        document.getElementById("kaydedildiSonra").replaceChildren("İnternet gelince ", kalin("kendiliğinden gönderilecek"),
+          "; " + (gozlem ? "gözlem" : "bildirim") + " numarası o zaman verilecek. Gönderilmesi için uygulamayı açmanız yeterli.");
+        const don = document.getElementById("kaydedildiDonButonu");
+        don.dataset.geri = gozlem ? "gozlem" : "panel";
+        don.textContent = gozlem ? "Gözlemlere Dön" : "Bildirimlere Dön";
+        GONDERILDI_YERINE.kaydedildi = don.dataset.geri;
+        ekranGoster("kaydedildi");
+        gecmiseYaz("kaydedildi");
+      }
+
+      // ---------- Bekleyen kayıt gönderilince altta çıkan kısa bilgi ----------
+      let balonZamanlayici = null;
+
+      function bilgiBalonuGoster(yazi, no) {
+        const balon = document.getElementById("bilgiBalonu");
+        document.getElementById("bilgiBalonuYazisi").replaceChildren(yazi, yaziKutusu("b", "", no));
+        balon.hidden = false;
+        clearTimeout(balonZamanlayici);
+        balonZamanlayici = setTimeout(function () { balon.hidden = true; }, 6000);
+      }
+
+      document.getElementById("bilgiBalonu").addEventListener("click", function () { this.hidden = true; });
+
+      // ---------- Ne zaman yeniden denenir ----------
+      // İnternet gelince
+      window.addEventListener("online", function () {
+        sonAgSorunu = false;
+        bekleyenleriCiz();
+        paneliTazele();
+        kuyruguCalistir();
+      });
+      window.addEventListener("offline", bekleyenleriCiz);
+      // Uygulamaya geri dönülünce (başka uygulamadan ya da kilitli ekrandan)
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState !== "visible" || !aktifHesap) return;
+        bekleyenleriYukle().then(function () {
+          bekleyenleriCiz();
+          kuyruguCalistir();
+        });
+      });
+      // Uygulama açıkken dakikada bir
+      setInterval(function () {
+        if (!aktifHesap || kuyrukCalisiyor || navigator.onLine === false) return;
+        if (bekleyenKayitlar.some(k => !k.durdu)) kuyruguCalistir();
+        if (sakliAcildi) paneliTazele();
+      }, YENIDEN_DENEME_SN * 1000);
+
+
+      // =========================================================
+      // 14. BAŞLAT
       // =========================================================
 
       // Sayfa açılınca: bu cihazda daha önce giriş yapıldıysa şifre sormadan ana menüyü aç.
+      // İnternet yoksa (ya da sunucu 6 saniyede cevap vermezse) telefonda saklanan son bilgilerle açılır;
+      // böylece sahada çekmeyen yerde de form doldurulabilir.
       (async function baslat() {
         const jeton = jetonuOku();
         if (!jeton) return; // giriş ekranı açık kalır
+        const sakli = sakliPanel();
+        let acildi = false;
+        const sakliylaAc = function () {
+          if (acildi || !sakli) return false;
+          acildi = true;
+          girisBekliyor(false);
+          uygulamayiAc(sakli, true);
+          return true;
+        };
         girisBekliyor(true, "Oturum açılıyor…");
+        const zamanlayici = sakli ? setTimeout(sakliylaAc, 6000) : null;
         try {
           const cevap = await sunucuyaSor({ islem: "panel", jeton: jeton });
-          if (cevap.tamam) uygulamayiAc(cevap);
-          else if (cevap.oturumBitti) oturumuKapat(cevap.hata);
-          else hataGoster(cevap.hata);
+          clearTimeout(zamanlayici);
+          if (cevap.tamam) {
+            if (acildi) paneliYenile(cevap);
+            else { acildi = true; uygulamayiAc(cevap); }
+          } else if (cevap.oturumBitti) {
+            oturumuKapat(cevap.hata);
+          } else if (!sakliylaAc() && !acildi) {
+            hataGoster(cevap.hata);
+          }
         } catch (hata) {
-          hataGoster(hata.message);
+          clearTimeout(zamanlayici);
+          if (!sakliylaAc() && !acildi) hataGoster(hata.message);
         } finally {
           girisBekliyor(false);
         }
       })();
+
+      // İnternet yokken de açılabilmesi için sayfanın kendisi telefonda saklanır (yalnızca https adresinde çalışır)
+      if ("serviceWorker" in navigator && location.protocol === "https:") {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("sw.js").catch(function () { /* önemli değil: uygulama yine çalışır */ });
+        });
+      }
     </script>
   </body>
 
