@@ -1000,7 +1000,7 @@
 
       .surum { margin: 28px 0 0; color: var(--gri); font-size: 12px; text-align: center; }
 
-      /* ---------- YÖNETİM PANELİ (Yönetici ve İSG Ekip Lideri) ---------- */
+      /* ---------- YÖNETİM PANELİ ("Yönetim Paneli" sütunu EVET olanlar) ---------- */
       /* Dönem seçimi: dört düğmelik tek satır; seçili olan dolu */
       .donem-secimi {
         display: grid;
@@ -1765,7 +1765,7 @@
             <button type="button" class="geri-link" data-geri="menu">← Ana Menüye Dön</button>
             <button id="yeniBildirimButonu" type="button" class="ana-buton">+ Yeni Bildirim</button>
             <button id="bildirimlerimButonu" type="button" class="ikinci-buton">İletilen Bildirimlerim</button>
-            <!-- Yalnızca Yönetici ve İSG Ekip Lideri görür -->
+            <!-- Yalnızca Kullanıcılar sayfasında "Yönetim Paneli" sütunu EVET olanlar görür -->
             <button id="yonetimButonu" type="button" class="ikinci-buton" hidden>Yönetim Paneli</button>
 
             <h2 class="bolum-baslik">Bildirimlerim</h2>
@@ -1967,7 +1967,7 @@
           </div>
         </section>
 
-        <!-- 7. EKRAN: YÖNETİM PANELİ (yalnızca Yönetici ve İSG Ekip Lideri; sunucu da başkasına vermez) -->
+        <!-- 7. EKRAN: YÖNETİM PANELİ (yalnızca "Yönetim Paneli" sütunu EVET olanlar; sunucu da başkasına vermez) -->
         <section id="yonetimEkrani" hidden>
           <div class="bant">
             <div class="bant-ic">
@@ -2037,7 +2037,7 @@
                     <span class="tur-adi">Bu dönemde bildirim yapmayanlar</span>
                     <span id="yapmayanSayisi" class="tur-deger"></span>
                   </span>
-                  <span class="grup-alt">Aktif personel (yöneticiler hariç) · Görmek için dokunun</span>
+                  <span class="grup-alt">Aktif personel (bildirim beklenen unvanlar) · Görmek için dokunun</span>
                 </summary>
                 <ul id="yapmayanlarListesi" class="yapmayanlar"></ul>
               </details>
@@ -2325,7 +2325,7 @@
               <button id="sifreButonu" type="submit" class="ana-buton">Şifreyi Değiştir</button>
             </form>
 
-            <p class="surum">İSÇG Departmanı · Sürüm 18</p>
+            <p class="surum">İSÇG Departmanı · Sürüm 19</p>
           </div>
         </section>
 
@@ -3070,7 +3070,7 @@
         document.getElementById("uygulama").hidden = false;
         document.getElementById("kullaniciBilgisi").textContent = aktifHesap.adSoyad;
         document.getElementById("karsilama").textContent = "Hoş geldiniz, " + aktifHesap.adSoyad + ".";
-        // Yönetim Paneli düğmesi yalnızca Yönetici ve İSG Ekip Liderine görünür
+        // Yönetim Paneli düğmesi yalnızca yetkisi olanlara görünür (Kullanıcılar sayfasında "Yönetim Paneli" sütunu EVET)
         document.getElementById("yonetimButonu").hidden = aktifHesap.yonetim !== true;
         ekranGoster("menu");
         try { history.replaceState({ ekran: "menu", derinlik: 0 }, ""); } catch (hata) { /* önemli değil */ }
@@ -4615,16 +4615,14 @@
 
 
       // =========================================================
-      // 10. YÖNETİM PANELİ (yalnızca Yönetici ve İSG Ekip Lideri)
+      // 10. YÖNETİM PANELİ (yalnızca "Yönetim Paneli" sütunu EVET olanlar)
       // =========================================================
 
-      // Unvan gruplarının sırası. İlk dördü her zaman görünür; Yönetici ve Diğer yalnızca o dönemde
-      // bildirimi varsa. "Diğer": E-Tablo'daki kullanıcı listesinde artık olmayan kişilerin bildirimleri.
-      const UNVAN_SIRASI = ["İSG Ekip Lideri", "İSG Denetmeni", "İSG Gözetmeni", "İSÇG Personeli", "Yönetici", "Diğer"];
-      const HER_ZAMAN_GORUNEN_UNVAN = 4;
+      // "Diğer": E-Tablo'daki kullanıcı listesinde artık olmayan kişilerin bildirimleri (unvanların en sonunda).
+      const LISTEDE_OLMAYANLAR = "Diğer";
       const LOKASYON_SIRASI = ["Gemiler ve Projeler", "Saha", "Havuzlar"];
 
-      // Sunucudan gelen sayılar: { simdi, donemler: { buAy, gecenAy, buYil, tumu }, aylar, kisiler }
+      // Sunucudan gelen sayılar: { simdi, donemler: { buAy, gecenAy, buYil, tumu }, aylar, kisiler, unvanlar }
       let yonetimVerisi = null;
       let yonetimIstegi = 0;
       let seciliDonem = "buAy";
@@ -4693,6 +4691,20 @@
         }
       }
 
+      // Unvanlar, gösterilecek sırayla: [{ ad, beklenen }]. Sıra ve "bildirim beklenir mi" bilgisi E-Tablo'daki
+      // "Unvanlar" sayfasından gelir. O sayfada olmayan bir unvanı olan kişi varsa unvanı sona eklenir.
+      function unvanlariSirala(veri) {
+        const liste = (veri.unvanlar || []).map(u => ({ ad: String(u.ad), beklenen: u.beklenen !== false }));
+        (veri.kisiler || []).map(k => k.unvan)
+          .filter(ad => ad !== LISTEDE_OLMAYANLAR)
+          .sort((a, b) => a.localeCompare(b, "tr"))
+          .forEach(function (ad) {
+            if (!liste.some(u => u.ad === ad)) liste.push({ ad: ad, beklenen: ad !== "Yönetici" });
+          });
+        liste.push({ ad: LISTEDE_OLMAYANLAR, beklenen: false });
+        return liste;
+      }
+
       // Seçili döneme göre kartları, grafiği ve grupları çizer (sunucuya gitmez).
       function yonetimiCiz() {
         document.querySelectorAll("#donemSecimi [data-donem]").forEach(function (dugme) {
@@ -4714,8 +4726,9 @@
         document.getElementById("yonetimDonemAdi").textContent = donemAdi(seciliDonem);
         document.getElementById("yonetimToplamKarti").setAttribute("aria-label",
           "Toplam bildirim, " + donemAdi(seciliDonem) + ": " + toplam + ". Listeyi gör");
-        // "Bildirim yapan": aktif personel (yöneticiler hariç) içinde en az bir bildirimi olanlar
-        const beklenenler = kisiler.filter(k => k.aktif && k.unvan !== "Yönetici");
+        // "Bildirim yapan": bildirim beklenen unvanlardaki aktif personel içinde en az bir bildirimi olanlar
+        const unvanlar = unvanlariSirala(veri);
+        const beklenenler = kisiler.filter(k => k.aktif && unvanlar.some(u => u.beklenen && u.ad === k.unvan));
         const yapanlar = beklenenler.filter(k => sayisi(k) > 0);
         document.getElementById("yonetimYapan").textContent = yapanlar.length.toLocaleString("tr");
         document.getElementById("yonetimYapanAlt").textContent = beklenenler.length.toLocaleString("tr") + " kişiden";
@@ -4735,9 +4748,9 @@
         grafikCiz(aylar, "yonetimGrafik", "yonetimGrafikBos");
         tabloyuDoldur(aylar, "yonetimGrafikTablosu");
 
-        unvanGruplariniCiz(kisiler, sayisi);
+        unvanGruplariniCiz(unvanlar, kisiler, sayisi);
         lokasyonGruplariniCiz(d.lokasyonlar || {});
-        yapmayanlariCiz(beklenenler.filter(k => sayisi(k) === 0));
+        yapmayanlariCiz(unvanlar, beklenenler.filter(k => sayisi(k) === 0));
       }
 
       // Açık olan grupların adları (dönem değişince açık kalsınlar)
@@ -4816,30 +4829,29 @@
 
       // Unvana göre: her unvan bir grup; içinde o unvandaki herkesin bildirim sayısı.
       // Yüzde, o unvandaki kişilerin kaçının en az bir bildirim yaptığıdır: bir kişinin birden çok bildirimi yüzdeyi artırmaz.
-      function unvanGruplariniCiz(kisiler, sayisi) {
+      // Kimsenin olmadığı unvan görünmez; bildirim beklenmeyen unvan (ve "Diğer") yalnızca o dönemde bildirimi varsa görünür.
+      function unvanGruplariniCiz(unvanlar, kisiler, sayisi) {
         const kutu = document.getElementById("unvanGruplari");
         const acik = acikGruplar(kutu);
         kutu.innerHTML = "";
-        UNVAN_SIRASI.forEach(function (unvan, sira) {
+        unvanlar.forEach(function (bilgi) {
+          const unvan = bilgi.ad;
           // Gruptakiler: aktif olanlar ve bu dönemde bildirimi olan pasifler
           const uyeler = kisiler.filter(k => k.unvan === unvan && (k.aktif || sayisi(k) > 0))
             .map(k => ({ kisi: k, sayi: sayisi(k) }))
             .sort((a, b) => b.sayi - a.sayi || a.kisi.adSoyad.localeCompare(b.kisi.adSoyad, "tr"));
           const grupToplami = uyeler.reduce((t, u) => t + u.sayi, 0);
-          if (sira >= HER_ZAMAN_GORUNEN_UNVAN && grupToplami === 0) return;
+          if (!uyeler.length || (!bilgi.beklenen && grupToplami === 0)) return;
 
           const yapan = uyeler.filter(u => u.sayi > 0).length;
-          const katilim = uyeler.length ? yapan / uyeler.length : 0;
+          const katilim = yapan / uyeler.length;
           let deger = "%" + Math.round(katilim * 100);
           let oran = katilim;
           let altYazi = "Bildirim yapan: " + yapan + " / " + uyeler.length + " kişi · " + grupToplami.toLocaleString("tr") + " bildirim";
-          if (unvan === "Diğer") { // listede olmayan kişilerin oranı olmaz: yalnızca sayı
+          if (unvan === LISTEDE_OLMAYANLAR) { // listede olmayan kişilerin oranı olmaz: yalnızca sayı
             deger = grupToplami.toLocaleString("tr");
             oran = null;
             altYazi = "Kullanıcı listesinde artık olmayan kişiler";
-          } else if (!uyeler.length) {
-            deger = "–";
-            altYazi = "Bu unvanda kimse yok";
           }
           const grup = grupKutusu("unvan:" + unvan, unvan, deger, oran, altYazi, acik["unvan:" + unvan]);
           const ic = grup.querySelector(".grup-ic");
@@ -4849,15 +4861,13 @@
           }
           const enBuyuk = Math.max(1, ...uyeler.map(u => u.sayi));
           uyeler.forEach(function (u) {
-            const ek = u.kisi.aktif || unvan === "Diğer" ? "" : "(pasif)";
+            const ek = u.kisi.aktif || unvan === LISTEDE_OLMAYANLAR ? "" : "(pasif)";
             ic.appendChild(cubukSatiri(u.kisi.adSoyad, ek, u.sayi, enBuyuk,
               () => yonetimListesiniAc({ kisi: u.kisi.kullaniciAdi }, u.kisi.adSoyad, unvan)));
           });
-          if (!uyeler.length) {
-            ic.appendChild(yaziKutusu("p", "grafik-bos", "Unvanlar E-Tablo'daki Kullanıcılar sayfasının Rol sütunundan verilir."));
-          }
           kutu.appendChild(grup);
         });
+        if (!kutu.firstChild) kutu.appendChild(yaziKutusu("p", "grafik-bos", "Bu dönemde gösterilecek unvan yok."));
       }
 
       // Lokasyona göre: üç lokasyon (ve varsa başka yazılmış olanlar); içinde Lokasyon İsimleri.
@@ -4893,8 +4903,8 @@
       }
 
       // Bu dönemde hiç bildirim yapmayan aktif personel (unvan sırasıyla, sonra ada göre)
-      function yapmayanlariCiz(kisiler) {
-        const sirasi = unvan => { const i = UNVAN_SIRASI.indexOf(unvan); return i < 0 ? 99 : i; };
+      function yapmayanlariCiz(unvanlar, kisiler) {
+        const sirasi = ad => unvanlar.findIndex(u => u.ad === ad);
         const sirali = kisiler.slice().sort((a, b) => sirasi(a.unvan) - sirasi(b.unvan) || a.adSoyad.localeCompare(b.adSoyad, "tr"));
         document.getElementById("yapmayanSayisi").textContent = sirali.length.toLocaleString("tr") + " kişi";
         const liste = document.getElementById("yapmayanlarListesi");
