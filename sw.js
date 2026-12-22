@@ -5,7 +5,7 @@
 // - Görseller ve yazı tipi telefondaki kopyadan hemen açılır; internet varsa arkadan yenilenir.
 // - Sunucuya giden bildirim ve gözlemler (Google'a giden POST istekleri) buraya hiç uğramaz.
 
-const SAKLAMA_ADI = "iscg-bildirim-16";
+const SAKLAMA_ADI = "iscg-bildirim-18";
 const SAKLANACAKLAR = [
   "./",
   "manifest.webmanifest",

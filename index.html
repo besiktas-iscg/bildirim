@@ -633,7 +633,8 @@
       #aciklama { min-height: 160px; }
 
       /* Tarih ve saat kutusu: telefonda öteki kutularla aynı genişlikte, ekrandan taşmasın, yazı solda */
-      input[type="datetime-local"].alan {
+      input[type="datetime-local"].alan,
+      input[type="date"].alan {
         display: block;
         width: 100%;
         max-width: 100%;
@@ -642,12 +643,15 @@
         text-align: left;
       }
 
-      input[type="datetime-local"].alan::-webkit-date-and-time-value { min-height: 1.2em; margin: 0; text-align: left; }
-      input[type="datetime-local"].alan::-webkit-datetime-edit { padding: 0; }
+      input[type="datetime-local"].alan::-webkit-date-and-time-value,
+      input[type="date"].alan::-webkit-date-and-time-value { min-height: 1.2em; margin: 0; text-align: left; }
+      input[type="datetime-local"].alan::-webkit-datetime-edit,
+      input[type="date"].alan::-webkit-datetime-edit { padding: 0; }
 
       /* iPhone ve iPad (Safari): telefonun kendi kutu biçimini kapat; yoksa kutu ekrandan taşar */
       @supports (-webkit-touch-callout: none) {
-        input[type="datetime-local"].alan {
+        input[type="datetime-local"].alan,
+        input[type="date"].alan {
           -webkit-appearance: none;
           appearance: none;
           box-sizing: border-box;
@@ -1378,27 +1382,23 @@
       .bilgi-balonu b { font-weight: 800; white-space: nowrap; }
 
       /* ---------- GAZ ÖLÇÜM ---------- */
-      /* Sadece giriş gri, soğuk çalışma açık mavi, sıcak çalışma açık kırmızı (renk tek başına anlam taşımaz: yanında yazısı da var) */
+      /* Belge türlerinin renkleri (gemi raporundakilerle aynı): Sadece Giriş gri, Soğuk Çalışma mavi, Sıcak Çalışma kırmızı.
+         etiket: beyaz yazılı koyu etiketin ve seçili düğmenin rengi; cizgi: satırların solundaki çizgi.
+         Renk tek başına anlam taşımaz: yanında türün adı da yazar. */
       :root {
-        --giris-zemin: #eceff3;
-        --giris-yazi: #3d4a57;
-        --giris-cizgi: #5b6b7a;
-        --soguk-zemin: #e6f0fb;
-        --soguk-yazi: #0b4a8f;
-        --soguk-cizgi: #1757ac;
-        --sicak-zemin: #fdeaea;
-        --sicak-yazi: #a3161a;
-        --sicak-cizgi: #c91a1f;
+        --giris-etiket: #5c5c5c;
+        --giris-cizgi: #5c5c5c;
+        --soguk-etiket: #0f6cc4;
+        --soguk-cizgi: #0f6cc4;
+        --sicak-etiket: #c4181d;
+        --sicak-cizgi: #c4181d;
       }
       :root[data-tema="koyu"] {
-        --giris-zemin: #252e38;
-        --giris-yazi: #c3cad2;
+        --giris-etiket: #66707a;
         --giris-cizgi: #8a97a5;
-        --soguk-zemin: #10283f;
-        --soguk-yazi: #9ccbf5;
+        --soguk-etiket: #1f6fc0;
         --soguk-cizgi: #338ced;
-        --sicak-zemin: #3a1d1f;
-        --sicak-yazi: #ff9a9a;
+        --sicak-etiket: #c9282e;
         --sicak-cizgi: #e5484d;
       }
 
@@ -1435,9 +1435,9 @@
       .yan-secenek input { position: absolute; opacity: 0; pointer-events: none; }
       .yan-secenek:has(input:focus-visible) { outline: 2px solid white; outline-offset: -4px; }
       .yan-secenek:has(input:checked) { background-color: var(--kirmizi); color: white; }
-      .yan-secenek.sadece-giris:has(input:checked) { background-color: var(--giris-cizgi); }
-      .yan-secenek.soguk:has(input:checked) { background-color: var(--soguk-cizgi); }
-      .yan-secenek.sicak:has(input:checked) { background-color: var(--sicak-cizgi); }
+      .yan-secenek.sadece-giris:has(input:checked) { background-color: var(--giris-etiket); }
+      .yan-secenek.soguk:has(input:checked) { background-color: var(--soguk-etiket); }
+      .yan-secenek.sicak:has(input:checked) { background-color: var(--sicak-etiket); }
       .yan-secenek.buyuk { font-size: 18px; }
       .soru.hatali .yan-secenekler, .gaz-soru.hatali .yan-secenekler { box-shadow: 0 0 0 2px var(--hata-yazi); }
       .gaz-soru.hatali .alan { border-color: var(--hata-yazi); }
@@ -1454,6 +1454,7 @@
 
       /* Cihaz numaraları yan yana */
       .iki-kutu { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .iki-kutu > div { min-width: 0; }
       .iki-kutu label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--baslik); }
 
       /* Kapalı alan ekleme kartı */
@@ -1482,31 +1483,36 @@
       .gaz-kutu.degisti { border-color: var(--bekle-cizgi); background-color: var(--bekle-zemin); }
       #gazSaat { max-width: 160px; }
 
-      /* Eklenen kapalı alanlar: soğuk ve sıcak ayrı gruplar, her 10 alan bir belge */
-      .alan-grubu { margin-top: 14px; overflow: hidden; border: 1px solid var(--cerceve); border-radius: 10px; background-color: var(--yuzey); }
-      .alan-grubu-baslik { display: flex; justify-content: space-between; gap: 8px; margin: 0; padding: 10px 14px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
-      .alan-grubu.sadece-giris .alan-grubu-baslik { background-color: var(--giris-zemin); color: var(--giris-yazi); border-bottom: 3px solid var(--giris-cizgi); }
-      .alan-grubu.soguk .alan-grubu-baslik { background-color: var(--soguk-zemin); color: var(--soguk-yazi); border-bottom: 3px solid var(--soguk-cizgi); }
-      .alan-grubu.sicak .alan-grubu-baslik { background-color: var(--sicak-zemin); color: var(--sicak-yazi); border-bottom: 3px solid var(--sicak-cizgi); }
-      .alan-grubu-baslik span:last-child { font-weight: 700; text-transform: none; letter-spacing: 0; }
-      .belge-ayrac { margin: 0; padding: 6px 14px; background-color: var(--zemin); color: var(--gri); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
-      .alan-satiri { padding: 10px 14px; border-top: 1px solid var(--izgara); }
-      .alan-satiri-ust { display: flex; align-items: center; gap: 8px; }
-      .alan-satiri-ad { flex: 1; min-width: 0; font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
-      .alan-satiri-saat { color: var(--gri); font-size: 12px; font-weight: 700; }
-      .alan-satiri-degerler { margin: 4px 0 0; font-size: 13px; }
+      /* Bir tankın ölçüm satırı: solunda türünün renginde çizgi, altında düğmeleri (formda ve yönetim panelinde aynı) */
+      .alan-satiri { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--cerceve); border-left: 6px solid var(--hata-yazi); border-radius: 10px; background-color: var(--yuzey); }
+      .alan-satiri.sadece-giris { border-left-color: var(--giris-cizgi); }
+      .alan-satiri.soguk { border-left-color: var(--soguk-cizgi); }
+      .alan-satiri.sicak { border-left-color: var(--sicak-cizgi); }
+      .alan-satiri-ust { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+      .alan-satiri-sira { color: var(--gri); font-size: 13px; font-weight: 700; }
+      .alan-satiri-ad { flex: 1; min-width: 40%; font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
+      .alan-satiri-saat { flex-basis: 100%; color: var(--gri); font-size: 12px; font-weight: 700; }
+      .alan-satiri-degerler { margin: 6px 0 0; font-size: 13px; line-height: 1.45; }
       .alan-satiri-degerler b { font-weight: 800; }
-      .alan-satiri-alt { margin: 4px 0 0; color: var(--gri); font-size: 12px; font-weight: 600; }
-      .kucuk-dugmeler { display: flex; gap: 14px; }
+      .alan-satiri-alt { margin: 4px 0 0; color: var(--gri); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+      .satir-dugmeleri { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+      .satir-dugmeleri .bosluk { flex: 1; }
+      .satir-dugme { min-height: 42px; padding: 0 14px; border: 2px solid var(--baslik); border-radius: 8px; background: none; color: var(--baslik); font: inherit; font-size: 12px; font-weight: 800; text-transform: uppercase; cursor: pointer; }
+      .satir-dugme:hover { background-color: var(--vurgu-zemin); }
+      .satir-dugme.sil { border-color: var(--hata-yazi); color: var(--hata-yazi); }
+      .satir-dugme.ok { width: 46px; padding: 0; font-size: 15px; line-height: 1; }
+      .satir-dugme:disabled { opacity: 0.3; cursor: default; }
       .kucuk-dugme { padding: 4px 0; border: none; background: none; color: var(--baslik); font: inherit; font-size: 12px; font-weight: 800; text-transform: uppercase; cursor: pointer; }
       .kucuk-dugme.sil { color: var(--hata-yazi); }
       .bos-liste { margin: 0; padding: 18px 14px; border: 2px dashed var(--kesikli); border-radius: 10px; color: var(--gri); font-size: 13px; text-align: center; }
+      .ara-baslik { margin: 20px 0 0; color: var(--baslik); font-size: 14px; font-weight: 800; }
+      .ikinci-buton.tehlikeli { border-color: var(--hata-yazi); color: var(--hata-yazi); }
 
       /* Etiketler */
       .tur-etiketi { padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap; }
-      .tur-etiketi.sadece-giris { background-color: var(--giris-zemin); color: var(--giris-yazi); }
-      .tur-etiketi.soguk { background-color: var(--soguk-zemin); color: var(--soguk-yazi); }
-      .tur-etiketi.sicak { background-color: var(--sicak-zemin); color: var(--sicak-yazi); }
+      .tur-etiketi.sadece-giris { background-color: var(--giris-etiket); color: #ffffff; }
+      .tur-etiketi.soguk { background-color: var(--soguk-etiket); color: #ffffff; }
+      .tur-etiketi.sicak { background-color: var(--sicak-etiket); color: #ffffff; }
       .tur-etiketi.uyari { background-color: var(--hata-zemin); color: var(--hata-yazi); }
       .tur-etiketi.soluk { background-color: var(--etiket-zemin); color: var(--gri); }
 
@@ -1560,6 +1566,12 @@
       .liman-tablosu td { font-weight: 700; }
       .liman-tablosu td:first-child { font-weight: 800; }
       .liman-tablosu tfoot td { border-top: 2px solid var(--baslik); border-bottom: none; color: var(--baslik); font-weight: 800; }
+      @media (max-width: 350px) { /* çok dar telefon: dört sütun da ekrana sığsın */
+        .liman-tablosu { font-size: 11px; }
+        .liman-tablosu th, .liman-tablosu td { padding: 8px 3px; }
+        .liman-tablosu thead th { font-size: 9px; }
+        .tablo-kutusu { padding: 4px 8px; }
+      }
       .tablo-kutusu { overflow-x: auto; padding: 4px 14px; border: 1px solid var(--cerceve); border-radius: 10px; background-color: var(--yuzey); }
       .olcen-kutusu { margin: 0; padding: 12px 14px; border: 1px solid var(--cerceve); border-radius: 6px; background-color: var(--vurgu-zemin); font-size: 16px; font-weight: 700; }
       .yedinci-gaz { margin-top: 10px; padding: 10px; border: 2px solid var(--bekle-cizgi); border-radius: 8px; background-color: var(--yuzey); }
@@ -1571,7 +1583,38 @@
       .gun-baslik { display: flex; justify-content: space-between; margin: 18px 0 8px; color: var(--baslik); font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
       .gun-baslik span:last-child { color: var(--gri); font-weight: 700; text-transform: none; letter-spacing: 0; }
       .olcum-diger { margin: -2px 0 8px; font-size: 13px; }
-      .liman-tablosu .olcen { display: block; color: var(--gri); font-size: 11px; font-weight: 600; }
+      /* Geminin son günleri: en fazla üç tarih düğmesi */
+      .gun-secimi button { line-height: 1.25; }
+      .gun-secimi small { display: block; font-size: 11px; font-weight: 600; }
+
+      /* ---------- GAZ YÖNETİM PANELİ ---------- */
+      .panel-aciklama { margin: 6px 2px 18px; color: var(--gri); font-size: 12px; line-height: 1.45; }
+      .panel-ozet { margin: 4px 0 0; font-size: 13px; font-weight: 700; }
+      /* Kaydedilirken ya da silinirken altta görünen bilgi */
+      .panel-durumu { position: fixed; left: 16px; right: 16px; bottom: 20px; z-index: 20; max-width: 640px; margin: 0 auto; padding: 14px 16px; border-radius: 10px; background-color: var(--lacivert); color: #ffffff; font-size: 14px; font-weight: 700; line-height: 1.4; text-align: center; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
+      .panel-icerik { transition: opacity 0.2s; }
+      .panel-icerik[inert] { opacity: 0.5; }
+
+      /* Liman Başkanlığı sayıları: projelerin seçildiği açılır liste */
+      .proje-secimi { margin-bottom: 18px; border: 1px solid var(--cerceve); border-radius: 6px; background-color: var(--yuzey); }
+      .proje-secimi summary { padding: 13px 14px; font-weight: 700; cursor: pointer; }
+      .proje-listesi { max-height: 300px; padding: 0 14px 8px; overflow-y: auto; }
+      .proje-listesi label { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--izgara); font-size: 14px; font-weight: 600; cursor: pointer; }
+      .proje-listesi input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--buton); }
+
+      /* İşlem kayıtları */
+      .islem-karti { margin-bottom: 10px; padding: 12px 14px; border: 1px solid var(--cerceve); border-left: 5px solid var(--baslik); border-radius: 10px; background-color: var(--yuzey); }
+      .islem-karti.silme { border-left-color: var(--hata-yazi); }
+      .islem-ust { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font-size: 14px; }
+      .islem-ust strong { font-weight: 800; }
+      .islem-ust span { color: var(--gri); font-size: 12px; font-weight: 600; }
+      .islem-yer { margin: 4px 0 0; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+      .islem-kisi { margin: 2px 0 0; color: var(--gri); font-size: 12px; font-weight: 600; }
+      .islem-fark { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 0; font-size: 12px; line-height: 1.5; }
+      .islem-fark.tek { grid-template-columns: 1fr; }
+      .islem-fark dt { color: var(--gri); font-weight: 700; }
+      .islem-fark dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+
       /* Gaz Ölçüm menü düğmesi ("Yeşil Sis"): neredeyse siyah yeşil zemin, üzerinde yavaşça kayan yoğun yeşil duman;
          duman yazının arkasında seyrek. Soldaki kırmızı çizgi diğer düğmelerle aynı.
          Duman ayrı bir katman değil, düğmenin kendi zemin resmidir: ayrı katmanın köşelerini bazı telefonlar
@@ -1603,6 +1646,8 @@
       .tank-ust { display: flex; align-items: center; gap: 8px; }
       .tank-ad { flex: 1; min-width: 0; font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
       .tank-son { margin: 4px 0 0; color: var(--gri); font-size: 12px; font-weight: 600; }
+      .tank-alt { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 2px; }
+      .tank-alt .kucuk-dugme { flex: none; padding: 10px 0; }
       .tank-durum { margin: 4px 0 0; font-size: 12px; font-weight: 800; }
       .tank-durum.olculdu { color: var(--basari-yazi); }
       .tank-durum.kapandi { color: var(--hata-yazi); }
@@ -1615,7 +1660,6 @@
       .kapanan-tanklar { margin-top: 14px; }
       .kapanan-tanklar summary { padding: 6px 0 10px; color: var(--baslik); font-weight: 800; cursor: pointer; }
       .kart-basligi { margin: 0 0 16px; color: var(--baslik); font-size: 20px; font-weight: 800; }
-      .alan-grubu.kapanan .alan-grubu-baslik { background-color: var(--hata-zemin); color: var(--hata-yazi); border-bottom: 3px solid var(--hata-yazi); }
     </style>
   </head>
 
@@ -2281,7 +2325,7 @@
               <button id="sifreButonu" type="submit" class="ana-buton">Şifreyi Değiştir</button>
             </form>
 
-            <p class="surum">İSÇG Departmanı · Sürüm 17</p>
+            <p class="surum">İSÇG Departmanı · Sürüm 18</p>
           </div>
         </section>
 
@@ -2367,10 +2411,10 @@
 
           <div class="icerik">
             <button type="button" class="geri-link" data-geri="menu">← Ana Menüye Dön</button>
-            <!-- Yeni ölçüm ve raporlar yalnızca gaz ölçüm yetkisi olanlarda görünür -->
+            <!-- "Kullanıcılar" sayfasında Yeni Ölçüm için "Gaz Ölçüm", panel için "Gaz Yönetimi" sütunu EVET olmalı -->
             <button id="yeniOlcumButonu" type="button" class="ana-buton">+ Yeni Ölçüm</button>
             <button id="guncelGazButonu" type="button" class="ikinci-buton">Güncel Gaz Ölçüm Bilgileri</button>
-            <button id="limanRaporuButonu" type="button" class="ikinci-buton">Liman Başkanlığı Sayıları</button>
+            <button id="gazYonetimButonu" type="button" class="ikinci-buton">Gaz Yönetim Paneli</button>
 
             <div id="sonOlcumlerBolumu">
               <h2 class="bolum-baslik">Son gönderdiğim ölçümler</h2>
@@ -2416,7 +2460,7 @@
                 <label id="gazYerEtiketi" class="gaz-alt-baslik" for="gazGemi">Gemi / Proje</label>
                 <select id="gazGemi" class="alan"></select>
                 <input id="gazDigerYer" class="alan" type="text" maxlength="100" autocomplete="off" placeholder="Lokasyonu yazın" hidden>
-                <p id="gazYerKilidi" class="ipucu" hidden>Listede bu yere ait ölçümler var; gönderilene kadar değiştirilemez.</p>
+                <p id="gazYerKilidi" class="ipucu" hidden></p>
                 <p class="alan-hatasi" hidden></p>
               </div>
 
@@ -2458,14 +2502,16 @@
               </details>
             </div>
 
-            <!-- Ölçüm kartı: listeden bir tank seçilince açılır; "Listeye Ekle"den sonra değiştirilemez -->
+            <!-- Ölçüm kartı: listeden bir tank seçilince ya da eklenen bir ölçümde "Düzenle"ye basılınca açılır.
+                 Aynı kart Gaz Yönetim Paneli'nde tank düzeltilirken de kullanılır (kartiTasi ile oraya taşınır) -->
             <div id="kartBolumu" class="gaz-bolum" hidden>
               <div id="alanKarti" class="alan-karti">
                 <h2 id="alanKartiBasligi" class="kart-basligi">Ölçüm</h2>
 
                 <div id="yeniTankSoru" class="soru gaz-soru" data-soru="alanAdi">
-                  <label class="gaz-alt-baslik" for="alanAdi">Yeni Tankın Adı</label>
+                  <label id="alanAdiEtiketi" class="gaz-alt-baslik" for="alanAdi">Yeni Tankın Adı</label>
                   <input id="alanAdi" class="alan" type="text" maxlength="60" autocomplete="off" autocapitalize="characters" placeholder="Örn. COT 1, 2 WBT S, E/R">
+                  <p id="alanAdiNotu" class="ipucu" hidden></p>
                   <p class="alan-hatasi" hidden></p>
                 </div>
 
@@ -2499,7 +2545,7 @@
                   <p class="alan-hatasi" hidden></p>
                 </div>
 
-                <div class="soru gaz-soru" data-soru="alanSaati">
+                <div id="alanSaatiSoru" class="soru gaz-soru" data-soru="alanSaati">
                   <label class="gaz-alt-baslik" for="gazSaat">Ölçüm Saati</label>
                   <input id="gazSaat" class="alan" type="time" step="60">
                   <p class="alan-hatasi" hidden></p>
@@ -2532,16 +2578,18 @@
                   <textarea id="alanAciklama" class="alan" rows="2" maxlength="1000" placeholder="Bu tanka ilişkin özel açıklama"></textarea>
                 </div>
 
-                <button id="alanEkleButonu" type="button" class="ana-buton">Listeye Ekle</button>
-                <button id="alanVazgecButonu" type="button" class="ikinci-buton">Vazgeç</button>
+                <div id="alanKartiDugmeleri">
+                  <button id="alanEkleButonu" type="button" class="ana-buton">Listeye Ekle</button>
+                  <button id="alanVazgecButonu" type="button" class="ikinci-buton">Vazgeç</button>
+                </div>
               </div>
             </div>
 
-            <!-- 3. Bu ölçümde eklenenler: türlere göre, her 10 tank bir belge; düzenleme ve silme yok -->
-            <div class="gaz-bolum">
+            <!-- 3. Bu ölçümde eklenenler: giriş sırasıyla; gönderilene kadar sırası değiştirilir, düzenlenir, silinir -->
+            <div id="eklenenBolumu" class="gaz-bolum">
               <h2 class="gaz-bolum-baslik"><span class="kural-no">3</span><span id="eklenenBasligi">Bu Ölçümde Eklenenler</span></h2>
               <div id="eklenenAlanlar"></div>
-              <p class="ipucu">Liste bu telefonda saklanır; uygulama kapansa da kaybolmaz. Bir belgede en fazla 10 tank olur; Sadece Giriş, Soğuk ve Sıcak ayrı belgelere yazılır. Listeye eklenen ölçüm değiştirilemez.</p>
+              <p class="ipucu">Raporda tanklar bu sırayla yazılır; sırayı ▲ ▼ ile değiştirebilirsiniz. Sadece Giriş, Soğuk ve Sıcak Çalışma ayrı belgelerdir, bir belgede en fazla 10 tank olur. Gönderene kadar her şeyi düzeltebilirsiniz; gönderdikten sonra ölçüm değiştirilemez.</p>
             </div>
 
             <!-- 4. Fotoğraflar: zorunlu değil, geminin o günkü klasörüne gider -->
@@ -2594,7 +2642,7 @@
           <div class="bant">
             <div class="bant-ic">
               <h1>Güncel Gaz Ölçüm Bilgileri</h1>
-              <p>Gemilerdeki kapalı alanların en son ölçümleri.</p>
+              <p>Gemilerdeki kapalı alanların son ölçümleri.</p>
             </div>
           </div>
 
@@ -2609,7 +2657,7 @@
           </div>
         </section>
 
-        <!-- 20. EKRAN: BİR GEMİNİN GÜNCEL ÖLÇÜMLERİ (her kapalı alanın en son ölçümü) -->
+        <!-- 20. EKRAN: BİR GEMİNİN GÜNCEL ÖLÇÜMLERİ (ölçüm yapılan son üç gün; en yeni gün açık gelir) -->
         <section id="gazGemiEkrani" hidden>
           <div class="bant">
             <div class="bant-ic">
@@ -2620,6 +2668,7 @@
 
           <div class="icerik">
             <button type="button" class="geri-link" data-geri="gazGuncel">← Gemilere Dön</button>
+            <div id="gemiGunSecimi" class="donem-secimi gun-secimi" role="radiogroup" aria-label="Ölçüm günü" hidden></div>
             <div id="gemiTurSecimi" class="donem-secimi" role="radiogroup" aria-label="Belge türü">
               <button type="button" role="radio" data-tur="" aria-checked="true">Tümü</button>
               <button type="button" role="radio" data-tur="Giriş" aria-checked="false" tabindex="-1">Giriş</button>
@@ -2635,21 +2684,163 @@
           </div>
         </section>
 
-        <!-- 21. EKRAN: LİMAN BAŞKANLIĞI SAYILARI (ay → gemi / proje başına belge sayıları; yalnızca ekranda) -->
-        <section id="gazLimanEkrani" hidden>
+        <!-- 21. EKRAN: GAZ YÖNETİM PANELİ (yalnızca "Gaz Yönetimi" sütunu EVET olanlar; sunucu da başkasına vermez) -->
+        <section id="gazYonetimEkrani" hidden>
           <div class="bant">
             <div class="bant-ic">
-              <h1>Liman Başkanlığı Sayıları</h1>
-              <p>Aylık belge sayıları, gemi / proje bazında.</p>
+              <h1>Gaz Yönetim Paneli</h1>
+              <p>Gönderilmiş ölçümler ve belge sayıları.</p>
             </div>
           </div>
 
           <div class="icerik">
             <button type="button" class="geri-link" data-geri="gaz">← Gaz Ölçüme Dön</button>
-            <div class="soru gaz-soru">
-              <label class="gaz-alt-baslik" for="limanAy">Ay</label>
-              <select id="limanAy" class="alan"></select>
+            <button id="panelOlcumlerButonu" type="button" class="ana-buton">Ölçümleri Düzelt / Sil</button>
+            <p class="panel-aciklama">Sahadan yanlış gönderilen ölçümü düzeltin ya da silin.</p>
+            <button id="limanRaporuButonu" type="button" class="ana-buton">Liman Başkanlığı Sayıları</button>
+            <p class="panel-aciklama">Seçtiğiniz tarihler ve projeler için belge sayıları.</p>
+            <button id="panelIslemlerButonu" type="button" class="ana-buton">İşlem Kayıtları</button>
+            <p class="panel-aciklama">Panelde kim, ne zaman, neyi düzeltti ya da sildi.</p>
+          </div>
+        </section>
+
+        <!-- 22. EKRAN: GÖNDERİLMİŞ ÖLÇÜMLER (gemi seçilir, ölçümleri en yeniden eskiye) -->
+        <section id="gazOlcumlerEkrani" hidden>
+          <div class="bant">
+            <div class="bant-ic">
+              <h1>Ölçümleri Düzelt / Sil</h1>
+              <p>Gemiyi seçin, sonra ölçüme dokunun.</p>
             </div>
+          </div>
+
+          <div class="icerik">
+            <button type="button" class="geri-link" data-geri="gazYonetim">← Yönetim Paneline Dön</button>
+            <div class="soru gaz-soru">
+              <label class="gaz-alt-baslik" for="panelYer">Gemi / Proje / Lokasyon</label>
+              <select id="panelYer" class="alan"></select>
+            </div>
+            <p id="panelListeBilgisi" class="liste-bilgisi" role="status"></p>
+            <div id="panelListeHatasi" class="hata liste-hatasi" hidden>
+              <span id="panelListeHataYazisi"></span>
+              <button id="panelListeTekrarButonu" type="button" class="ikinci-buton">Tekrar Dene</button>
+            </div>
+            <div id="panelOlcumListesi"></div>
+          </div>
+        </section>
+
+        <!-- 23. EKRAN: GÖNDERİLMİŞ BİR ÖLÇÜM (tankları düzeltilir, silinir) -->
+        <section id="gazOlcumEkrani" hidden>
+          <div class="bant">
+            <div class="bant-ic">
+              <h1 id="panelOlcumNo">Ölçüm</h1>
+              <p id="panelOlcumAlt"></p>
+            </div>
+          </div>
+
+          <div class="icerik">
+            <button type="button" class="geri-link" data-geri="gazOlcumler">← Ölçümlere Dön</button>
+            <p id="panelOlcumBilgisi" class="liste-bilgisi" role="status" hidden></p>
+            <div id="panelOlcumHatasi" class="hata liste-hatasi" hidden>
+              <span id="panelOlcumHataYazisi"></span>
+              <button id="panelOlcumTekrarButonu" type="button" class="ikinci-buton">Tekrar Dene</button>
+            </div>
+            <div id="panelOlcumIcerik" class="panel-icerik" hidden>
+              <div class="kart">
+                <dl id="panelOlcumBilgileri" class="bk-bilgiler"></dl>
+                <button id="panelUstDuzeltButonu" type="button" class="ikinci-buton">Ölçüm Bilgilerini Düzelt</button>
+              </div>
+              <h2 id="panelTankBasligi" class="ara-baslik">Tanklar</h2>
+              <div id="panelTanklar"></div>
+              <button id="panelTumunuSilButonu" type="button" class="ikinci-buton tehlikeli">Ölçümün Tamamını Sil</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 24. EKRAN: DÜZELTME (bir tankın ölçümü, bir tankın kapanışı ya da ölçümün ortak bilgileri) -->
+        <section id="gazDuzeltEkrani" hidden>
+          <div class="bant">
+            <div class="bant-ic">
+              <h1 id="gazDuzeltBasligi">Ölçümü Düzelt</h1>
+              <p id="gazDuzeltAlt"></p>
+            </div>
+          </div>
+
+          <div class="icerik">
+            <button type="button" class="geri-link" data-geri="gazOlcum">← Ölçüme Dön</button>
+            <div id="gazDuzeltIcerik" class="panel-icerik">
+              <div id="duzeltYerKutusu">
+                <div class="soru gaz-soru">
+                  <h3 class="gaz-alt-baslik">Lokasyon</h3>
+                  <div class="yan-secenekler">
+                    <label class="yan-secenek"><input type="radio" name="duzeltLokasyon" value="Gemiler ve Projeler"> Gemiler ve Projeler</label>
+                    <label class="yan-secenek"><input type="radio" name="duzeltLokasyon" value="Diğer Lokasyonlar"> Diğer Lokasyonlar</label>
+                  </div>
+                </div>
+                <div class="soru gaz-soru" data-soru="duzeltYer">
+                  <label id="duzeltYerEtiketi" class="gaz-alt-baslik" for="duzeltGemi">Gemi / Proje</label>
+                  <select id="duzeltGemi" class="alan"></select>
+                  <input id="duzeltDigerYer" class="alan" type="text" maxlength="100" autocomplete="off" placeholder="Lokasyonu yazın" hidden>
+                  <p class="alan-hatasi" hidden></p>
+                </div>
+              </div>
+              <div id="duzeltAdKutusu" class="soru gaz-soru" data-soru="duzeltAd">
+                <label class="gaz-alt-baslik" for="duzeltKapananAdi">Tankın Adı</label>
+                <input id="duzeltKapananAdi" class="alan" type="text" maxlength="60" autocomplete="off" autocapitalize="characters">
+                <p class="alan-hatasi" hidden></p>
+              </div>
+              <div id="duzeltZamanKutusu" class="soru gaz-soru" data-soru="duzeltZaman">
+                <label id="duzeltZamanEtiketi" class="gaz-alt-baslik" for="duzeltZamani">Ölçüm Tarihi ve Saati</label>
+                <input id="duzeltZamani" class="alan" type="datetime-local" min="2000-01-01T00:00" step="60">
+                <p id="duzeltZamanNotu" class="ipucu" hidden></p>
+                <p class="alan-hatasi" hidden></p>
+              </div>
+              <div id="duzeltCihazKutusu" class="soru gaz-soru" data-soru="duzeltCihaz">
+                <h3 class="gaz-alt-baslik">Ölçüm Cihazları</h3>
+                <div class="iki-kutu">
+                  <div>
+                    <label for="duzeltUzman">Uzmanın Cihazı</label>
+                    <input id="duzeltUzman" class="alan" type="text" maxlength="40" autocomplete="off">
+                  </div>
+                  <div>
+                    <label for="duzeltGemiCihazi">Geminin Cihazı</label>
+                    <input id="duzeltGemiCihazi" class="alan" type="text" maxlength="40" autocomplete="off">
+                  </div>
+                </div>
+                <p class="alan-hatasi" hidden></p>
+              </div>
+              <div id="duzeltKartYuvasi" class="gaz-bolum"></div>
+              <button id="duzeltKaydetButonu" type="button" class="ana-buton">Değişikliği Kaydet</button>
+              <button type="button" class="ikinci-buton" data-geri="gazOlcum">Vazgeç</button>
+              <p id="duzeltHatasi" class="hata form-hatasi" hidden></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 25. EKRAN: LİMAN BAŞKANLIĞI SAYILARI (tarih aralığı ve projeler → belge sayıları; yalnızca ekranda) -->
+        <section id="gazLimanEkrani" hidden>
+          <div class="bant">
+            <div class="bant-ic">
+              <h1>Liman Başkanlığı Sayıları</h1>
+              <p>Seçtiğiniz tarihler arasındaki belge sayıları.</p>
+            </div>
+          </div>
+
+          <div class="icerik">
+            <button type="button" class="geri-link" data-geri="gazYonetim">← Yönetim Paneline Dön</button>
+            <div class="iki-kutu gaz-soru">
+              <div>
+                <label for="limanBaslangic">Başlangıç Tarihi</label>
+                <input id="limanBaslangic" class="alan" type="date" min="2000-01-01">
+              </div>
+              <div>
+                <label for="limanBitis">Bitiş Tarihi</label>
+                <input id="limanBitis" class="alan" type="date" min="2000-01-01">
+              </div>
+            </div>
+            <details id="limanProjeler" class="proje-secimi">
+              <summary>Projeler: <span id="limanProjeOzeti">Tümü</span></summary>
+              <div id="limanProjeListesi" class="proje-listesi"></div>
+            </details>
             <div class="tablo-kutusu">
               <table class="liman-tablosu">
                 <thead>
@@ -2659,8 +2850,28 @@
                 <tfoot id="limanToplami"></tfoot>
               </table>
             </div>
-            <p id="limanOzeti" class="ipucu"></p>
+            <p id="limanOzeti" class="ipucu" role="status"></p>
             <p id="limanHatasi" class="hata form-hatasi" hidden></p>
+          </div>
+        </section>
+
+        <!-- 26. EKRAN: PANELDE YAPILAN İŞLEMLER (E-Tablodaki "Gaz İşlem Kayıtları" sayfası) -->
+        <section id="gazIslemlerEkrani" hidden>
+          <div class="bant">
+            <div class="bant-ic">
+              <h1>İşlem Kayıtları</h1>
+              <p>Panelde düzeltilen ve silinen ölçümler.</p>
+            </div>
+          </div>
+
+          <div class="icerik">
+            <button type="button" class="geri-link" data-geri="gazYonetim">← Yönetim Paneline Dön</button>
+            <p id="panelIslemBilgisi" class="liste-bilgisi" role="status"></p>
+            <div id="panelIslemHatasi" class="hata liste-hatasi" hidden>
+              <span id="panelIslemHataYazisi"></span>
+              <button id="panelIslemTekrarButonu" type="button" class="ikinci-buton">Tekrar Dene</button>
+            </div>
+            <div id="panelIslemListesi"></div>
           </div>
         </section>
 
@@ -2673,6 +2884,9 @@
       <span id="bilgiBalonuYazisi"></span>
     </div>
 
+    <!-- Gaz Yönetim Paneli'nde kaydedilirken ya da silinirken altta görünen bilgi -->
+    <p id="panelDurumu" class="panel-durumu" role="status" hidden></p>
+
     <!-- Bekleyen bir kaydı silmeden önce sorulan soru -->
     <dialog id="silOnayi" class="onay" aria-labelledby="silOnayiBaslik" aria-describedby="silOnayiYazi">
       <div class="onay-ic">
@@ -2683,12 +2897,13 @@
       </div>
     </dialog>
 
-    <!-- Gaz Ölçüm soruları: "Tank Kapandı" ve "Gaz değerlerini kontrol ettiniz mi?" -->
+    <!-- Gaz Ölçüm soruları: "Tank Kapandı", "Gaz değerlerini kontrol ettiniz mi?", "Devam Et / Sil", paneldeki silme soruları ... -->
     <dialog id="gazOnayi" class="onay" aria-labelledby="gazOnayiBaslik" aria-describedby="gazOnayiYazi">
       <div class="onay-ic">
         <h2 id="gazOnayiBaslik"></h2>
         <p id="gazOnayiYazi"></p>
         <button id="gazOnayButonu" type="button" class="ana-buton"></button>
+        <button id="gazAraButonu" type="button" class="ikinci-buton" hidden></button>
         <button id="gazVazgecButonu" type="button" class="ikinci-buton">Vazgeç</button>
       </div>
     </dialog>
@@ -2860,6 +3075,7 @@
         ekranGoster("menu");
         try { history.replaceState({ ekran: "menu", derinlik: 0 }, ""); } catch (hata) { /* önemli değil */ }
         gorunenDerinlik = 0;
+        donulecekEkran = null;
         taslagaDon();
         // Telefonda bu kişinin gönderilmemiş kaydı varsa şerit görünür ve gönderim başlar
         bekleyenleriCiz();
@@ -2938,10 +3154,13 @@
         }
         formuTemizle();
         gozlemFormunuTemizle();
-        // Gaz ölçümü zaten telefonda saklanıyor; yalnızca kaldığı ekrana dönülür
+        // Oturum gaz ölçümü sürerken bittiyse doğrudan ölçüme dönülür (ölçüm telefonda saklanıyor).
+        // Uygulama ölçüm sürerken kapandıysa önce "Devam Et / Sil" diye sorulur.
         if (ayniKisi && taslak.ekran === "gazForm" && gazYetkisiVar()) {
           ekranaGit("gaz");
           ekranaGit("gazForm");
+        } else {
+          yarimOlcumuSor();
         }
       }
 
@@ -2949,9 +3168,9 @@
       function oturumuKapat(mesaj) {
         if (aktifHesap) {
           const form = FORMLAR[gorunenEkran];
-          const dolu = form ? form.doluMu() : gorunenEkran === "gazForm" && taslakDoluMu();
-          bekleyenTaslak = dolu ? { ekran: gorunenEkran, kullaniciAdi: aktifHesap.kullaniciAdi } : null;
+          bekleyenTaslak = form && form.doluMu() ? { ekran: gorunenEkran, kullaniciAdi: aktifHesap.kullaniciAdi } : null;
         }
+        acikSorulariKapat();
         jetonuSil();
         paneliUnut();
         aktifHesap = null;
@@ -3028,7 +3247,12 @@
         gazBasari: "gazBasariEkrani",
         gazGuncel: "gazGuncelEkrani",
         gazGemi: "gazGemiEkrani",
-        gazLiman: "gazLimanEkrani"
+        gazYonetim: "gazYonetimEkrani",
+        gazOlcumler: "gazOlcumlerEkrani",
+        gazOlcum: "gazOlcumEkrani",
+        gazDuzelt: "gazDuzeltEkrani",
+        gazLiman: "gazLimanEkrani",
+        gazIslemler: "gazIslemlerEkrani"
       };
 
       // Şu an görünen ekranın adı ve geçmişteki basamağı (formdan çıkarken uyarı için)
@@ -3036,13 +3260,15 @@
       let gorunenDerinlik = 0;
 
       // Ekranların basamağı: 0 ana menü, 1 bölümlerin ana sayfası (ve Ayarlar), 2 bölümün içindeki ekranlar,
-      // 3 Yönetim Paneli'nden açılan liste. Telefonun "geri" tuşu her seferinde bir basamak yukarı çıkar.
+      // 3 ve sonrası onlardan açılanlar (Yönetim Paneli'nin listesi, Gaz Yönetim Paneli'nin ekranları).
+      // Telefonun "geri" tuşu her seferinde bir basamak yukarı çıkar.
       // Ayarlar ve Bekleyen Kayıtlar her ekrandan açılabilir; "geri" açıldığı ekrana döner.
       const EKRAN_BASAMAKLARI = {
         menu: 0, panel: 1, gozlem: 1, gaz: 1, ayarlar: 1, bekleyen: 1,
         form: 2, basari: 2, liste: 2, yonetim: 2, gozlemForm: 2, gozlemBasari: 2, gozlemListe: 2, kaydedildi: 2,
-        gazForm: 2, gazBasari: 2, gazGuncel: 2, gazLiman: 2,
-        yonetimListe: 3, gazGemi: 3
+        gazForm: 2, gazBasari: 2, gazGuncel: 2, gazYonetim: 2,
+        yonetimListe: 3, gazGemi: 3, gazOlcumler: 3, gazLiman: 3, gazIslemler: 3,
+        gazOlcum: 4, gazDuzelt: 5
       };
       const HER_YERDEN_ACILAN = ["ayarlar", "bekleyen"];
 
@@ -3106,6 +3332,7 @@
       function ekranaGit(ad) {
         const simdiki = history.state && history.state.ekran;
         const derinlik = gecmisDerinligi();
+        donulecekEkran = null;
         ekranGoster(ad);
         try {
           if (!simdiki || (HER_YERDEN_ACILAN.indexOf(ad) >= 0 && simdiki !== ad) || ekranBasamagi(ad) > ekranBasamagi(simdiki)) {
@@ -3122,7 +3349,9 @@
 
       // Ana menüye ya da bir bölümün ana sayfasına döner (logo ve "... Dön" düğmeleri).
       // Geçmişte o basamağa kadar geri gidilir; böylece telefonun "geri" tuşu da doğru yere götürür.
+      // Dönüş sürerken gelen ikinci basış sayılmaz: iki kez geri gidilirse uygulamadan çıkılırdı.
       function bolumeDon(ad) {
+        if (donulecekEkran) return;
         const hedef = ekranBasamagi(ad);
         const derinlik = gecmisDerinligi();
         const simdiki = history.state && history.state.ekran;
@@ -3136,7 +3365,9 @@
       }
 
       // Bildirim, gözlem ya da gaz ölçümü gönderilirken başka ekrana geçilmesin: gönderim kutusunu gösterir.
+      // Gaz Yönetim Paneli'nde kaydedilirken de geçilmez (alttaki bilgi zaten görünüyor).
       function gecisSerbest() {
+        if (panelMesgul) return false;
         if (!gonderiliyor) return true;
         const kutu = ["gozlemGonderimDurumu", "gazGonderimDurumu"].find(id => !document.getElementById(id).hidden) || "gonderimDurumu";
         document.getElementById(kutu).scrollIntoView({ behavior: "smooth", block: "center" });
@@ -3155,7 +3386,7 @@
           donulecekEkran = null;
           gecmiseYaz(ad);
         }
-        ekranGoster(GONDERILDI_YERINE[ad] || ad);
+        ekranGoster(gazEkraniYerine(GONDERILDI_YERINE[ad] || ad));
         gorunenDerinlik = gecmisDerinligi();
       }
 
@@ -3173,7 +3404,12 @@
           cikisSorusu(false);
           return;
         }
-        if (gonderiliyor && (FORMLAR[gorunenEkran] || gorunenEkran === "gazForm")) { // gönderim sürerken formdan çıkılmaz
+        if (gazSorulan) { // gaz ölçüm sorusu açıkken geri tuşu: soru kapanır, ekranda kalınır
+          gazSorusunuKapat();
+          formaGeriDon();
+          return;
+        }
+        if (panelMesgul || (gonderiliyor && FORMLAR[gorunenEkran])) { // gönderim sürerken formdan çıkılmaz
           formaGeriDon();
           gecisSerbest();
           return;
@@ -3182,11 +3418,22 @@
       });
 
       // ---------- Formdan çıkarken uyarı ----------
-      // Bildirim ya da gözlem formuna bilgi girilip gönderilmeden çıkılmak istenirse önce sorulur.
+      // Bildirim, gözlem ya da gaz ölçümü formuna bilgi girilip gönderilmeden çıkılmak istenirse önce sorulur.
       // Formdan her çıkışta form temizlenir: forma her girişte boş bir form açılır.
+      // baslik, yazi, kal: sorunun başlığı, açıklaması ve "çıkma" düğmesinin yazısı (verilmezse genel yazılar)
+      // telefonda: bilgiler telefonda saklandığı için sayfa kapatılırken tarayıcının uyarısı gerekmez
       const FORMLAR = {
         form: { ad: "Bildiriminiz", doluMu: () => formDoluMu("formEkrani", zamanDegisti) || secilenDosyalar.length > 0, temizle: () => formuTemizle() },
-        gozlemForm: { ad: "Gözleminiz", doluMu: () => formDoluMu("gozlemFormEkrani", gozlemZamaniDegisti), temizle: () => gozlemFormunuTemizle() }
+        gozlemForm: { ad: "Gözleminiz", doluMu: () => formDoluMu("gozlemFormEkrani", gozlemZamaniDegisti), temizle: () => gozlemFormunuTemizle() },
+        gazForm: {
+          baslik: "Ölçümden çıkmak istiyor musunuz?", kal: "Ölçümde Kal", yazi: () => gazCikisYazisi(),
+          doluMu: () => gazFormuDoluMu(), temizle: () => gazFormunuBosalt(), telefonda: true
+        },
+        gazDuzelt: {
+          baslik: "Düzeltmeden çıkmak istiyor musunuz?", kal: "Düzeltmeye Dön",
+          yazi: () => "Yaptığınız değişiklikler kaydedilmedi. Çıkarsanız silinecek.",
+          doluMu: () => duzeltmeDegistiMi(), temizle: () => { duzeltilen = null; }
+        }
       };
 
       // Formda kişinin girdiği bir bilgi var mı: işaretlenmiş bir seçenek, yazılmış bir yazı ya da değiştirilmiş zaman
@@ -3202,7 +3449,7 @@
         const form = FORMLAR[gorunenEkran];
         if (!form) { devam(); return; }
         if (!form.doluMu()) { form.temizle(); devam(); return; }
-        cikisiSor(form.ad, function (cik) {
+        cikisiSor(form, function (cik) {
           if (cik) {
             form.temizle();
             devam();
@@ -3224,12 +3471,15 @@
       // Soru açıkken kararı bildiren işlev (true: çık, false: formda kal); soru kapalıyken null
       let cikisSorusu = null;
 
-      function cikisiSor(ad, karar) {
+      function cikisiSor(form, karar) {
         const pencere = document.getElementById("cikisOnayi");
-        const yazi = ad + " henüz gönderilmedi. Çıkarsanız formdaki bilgiler silinecek.";
+        const baslik = form.baslik || "Formdan çıkmak istiyor musunuz?";
+        const yazi = form.yazi ? form.yazi() : form.ad + " henüz gönderilmedi. Çıkarsanız formdaki bilgiler silinecek.";
+        document.getElementById("cikisOnayiBaslik").textContent = baslik;
         document.getElementById("cikisOnayiYazi").textContent = yazi;
+        document.getElementById("formdaKalButonu").textContent = form.kal || "Formda Kal";
         if (typeof pencere.showModal !== "function") { // çok eski tarayıcı: tarayıcının kendi sorusu
-          karar(window.confirm("Formdan çıkmak istiyor musunuz?\n\n" + yazi));
+          karar(window.confirm(baslik + "\n\n" + yazi));
           return;
         }
         cikisSorusu = function (cik) {
@@ -3239,6 +3489,14 @@
         };
         pencere.showModal();
         document.getElementById("formdaKalButonu").focus(); // güvenli seçenek önde
+      }
+
+      // Oturum bitince açık kalan soru pencereleri cevapsız kapanır (giriş ekranının önünde durmasınlar)
+      function acikSorulariKapat() {
+        cikisSorusu = null;
+        const pencere = document.getElementById("cikisOnayi");
+        if (pencere.open) pencere.close();
+        gazSorusunuKapat();
       }
 
       document.getElementById("formdaKalButonu").addEventListener("click", function () {
@@ -3327,10 +3585,9 @@
         if (yenile) gozlemOzetiniYukle();
       });
 
-      // Gaz Ölçüm: yetkisi olan her şeyi görür; yalnızca güncel bilgileri görebilen doğrudan gemi listesine gider
+      // Gaz Ölçüm: ölçüm ya da yönetim yetkisi olan bölümün ana sayfasına, yalnızca güncel bilgileri görebilen gemi listesine gider
       document.getElementById("gazMenuButonu").addEventListener("click", function () {
-        if (gazYetkisiVar()) ekranaGit("gaz");
-        else ekranaGit("gazGuncel");
+        ekranaGit(gazAnaSayfasiVar() ? "gaz" : "gazGuncel");
       });
 
       // Ana menü: karşılama yazısı, gözlem düğmesinin açık ya da soluk olması, Gaz Ölçüm düğmesinin görünmesi
@@ -4117,10 +4374,11 @@
       }
 
       // Gönderim sürerken ya da doldurulmuş bir form açıkken sayfa kapatılmak istenirse tarayıcı uyarır.
+      // (Gaz ölçümü telefonda saklanır; yeniden açılınca "Devam Et / Sil" diye sorulur, uyarı gerekmez.)
       let gonderiliyor = false;
       window.addEventListener("beforeunload", function (olay) {
         const form = aktifHesap ? FORMLAR[gorunenEkran] : null;
-        if (gonderiliyor || (form && form.doluMu())) {
+        if (gonderiliyor || panelMesgul || (form && !form.telefonda && form.doluMu())) {
           olay.preventDefault();
           olay.returnValue = "";
         }
@@ -6023,8 +6281,9 @@
 
 
       // =========================================================
-      // 14. GAZ ÖLÇÜM: yeni ölçüm (geminin tank listesi), güncel bilgiler, Liman Başkanlığı sayıları
-      // Gönderilen ölçüm bir daha değiştirilmez. Gemi Excel dosyalarını sunucu her gönderimde kendisi günceller.
+      // 14. GAZ ÖLÇÜM: yeni ölçüm (geminin tank listesi), güncel bilgiler, Gaz Yönetim Paneli
+      // Ölçüm gönderilene kadar düzeltilebilir; gönderildikten sonra yalnızca yönetim panelinden düzeltilir ya da silinir.
+      // Gemi Excel dosyalarını sunucu her gönderimde ve her düzeltmede kendisi günceller.
       // =========================================================
 
       // Ölçülen altı gaz ve hazır değerleri (Gazdan Arındırma Belgesi'nin arka yüzündeki sırayla)
@@ -6068,9 +6327,12 @@
         { kod: "5", metin: "Personel için emniyetli, sıcak işlem için emniyetli." }
       ];
 
-      // Yetki: "Gaz Ölçüm" sütunu EVET olan ölçüm girer; güncel bilgiler herkese açılınca herkes onları görür
+      // Yetki: "Gaz Ölçüm" sütunu EVET olan ölçüm girer, "Gaz Yönetimi" sütunu EVET olan paneli açar;
+      // güncel bilgiler herkese açılınca herkes onları görür
       function gazYetkisiVar() { return !!aktifHesap && aktifHesap.gaz === true; }
-      function gazGorebilir() { return gazYetkisiVar() || (!!aktifHesap && aktifHesap.gazGorur === true); }
+      function gazYonetebilir() { return !!aktifHesap && aktifHesap.gazYonetim === true; }
+      function gazAnaSayfasiVar() { return gazYetkisiVar() || gazYonetebilir(); }
+      function gazGorebilir() { return gazAnaSayfasiVar() || (!!aktifHesap && aktifHesap.gazGorur === true); }
 
       // ---------- Sayılar: virgül ya da nokta kabul edilir, Türkçe yazılır ----------
       function gazSayisiOku(yazi) {
@@ -6091,22 +6353,9 @@
       function tankKodu(ad) {
         return sadelestir(String(ad)).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
       }
-      // "İnsan sırasıyla": 1 WBT, 2 WBT ... 11 WBT; sonra harfle başlayanlar (DECK 1, E/R)
-      function tankSirasi(a, b) {
-        const x = tankKodu(a).match(/\d+|\D+/g) || [];
-        const y = tankKodu(b).match(/\d+|\D+/g) || [];
-        for (let i = 0; i < Math.min(x.length, y.length); i++) {
-          if (x[i] === y[i]) continue;
-          const xSayi = /^\d/.test(x[i]), ySayi = /^\d/.test(y[i]);
-          if (xSayi && ySayi) return (Number(x[i]) - Number(y[i])) || (x[i].length - y[i].length);
-          if (xSayi !== ySayi) return xSayi ? -1 : 1;
-          return x[i] < y[i] ? -1 : 1;
-        }
-        return x.length - y.length;
-      }
 
-      // ---------- Taslak: ölçüm bu telefonda saklanır, uygulama kapansa da kaybolmaz ----------
-      // Listeye eklenen ölçüm ve "Tank Kapandı" geri alınmaz; düzeltilemez ve silinemez.
+      // ---------- Taslak: ölçüm bu telefonda saklanır, uygulama kendiliğinden kapansa da kaybolmaz ----------
+      // Gönderilene kadar her şey düzeltilebilir ve silinebilir. Formdan çıkılınca (sorulduktan sonra) taslak silinir.
       const GAZ_TASLAK_ANAHTARI = "iscgGazTaslagi";
       const GAZ_HATIRLA_ANAHTARI = "iscgGazHatirla"; // cihaz numaraları: yeni ölçümde hazır gelir
       const GAZ_SONLAR_ANAHTARI = "iscgGazSonlar";   // bu telefondan son gönderilen ölçümler
@@ -6114,8 +6363,9 @@
       const GAZ_EN_COK_TANK = 300;                   // bir gönderimde en fazla tank (sunucudaki sınırla aynı)
 
       // otoGun: "Tarih ve Saat" kutusunu uygulama doldurduysa o gün ("2026-12-22"); kişi başka gün seçerse ölçümler o güne yazılır
+      // alanlar: ölçülen tanklar, kişinin verdiği sırayla (rapora da bu sırayla yazılır); foto: eklenen fotoğraf sayısı
       function bosGazTaslagi() {
-        return { zaman: "", otoGun: "", lokasyon: "", gemi: "", digerYer: "", uzmanCihazi: "", gemiCihazi: "", alanlar: [], kapananlar: [], kart: null };
+        return { zaman: "", otoGun: "", lokasyon: "", gemi: "", digerYer: "", uzmanCihazi: "", gemiCihazi: "", alanlar: [], kapananlar: [], kart: null, foto: 0 };
       }
       let gazTaslak = bosGazTaslagi();
       let gazSecilenDosyalar = [];
@@ -6146,7 +6396,7 @@
         gazGuncelVerisi = sakliGazGunceli();
         gazGuncelDurumu = "yukleniyor";
         gazSonDeneme = null;
-        limanVerisi = null;
+        gazPaneliniSifirla();
       }
 
       function gazTaslaginiOku() {
@@ -6167,10 +6417,67 @@
       }
 
       // Ölçülen yer: Gemiler ve Projeler'de listeden seçilen gemi, Diğer Lokasyonlar'da elle yazılan yer
-      function olculenYer() {
-        return (gazTaslak.lokasyon === DIGER_LOKASYON ? gazTaslak.digerYer : gazTaslak.gemi).trim();
+      function olculenYer(taslak) {
+        const t = taslak || gazTaslak;
+        return (t.lokasyon === DIGER_LOKASYON ? t.digerYer : t.gemi).trim();
       }
       function taslakDoluMu() { return gazTaslak.alanlar.length > 0 || gazTaslak.kapananlar.length > 0; }
+
+      // ---------- Ölçümden çıkarken ve yarım kalan ölçüm ----------
+      // Formda kişinin girdiği bir bilgi var mı (cihaz numaraları hazır geldiği için yalnızca değiştirildiyse sayılır)
+      let gazIlkUst = "";
+      function gazUstOzeti() { return JSON.stringify([gazTaslak.zaman, gazTaslak.digerYer, gazTaslak.uzmanCihazi, gazTaslak.gemiCihazi]); }
+      function gazFormuDoluMu() {
+        return taslakDoluMu() || !!gazTaslak.kart || !!gazTaslak.lokasyon || gazSecilenDosyalar.length > 0 || gazUstOzeti() !== gazIlkUst;
+      }
+
+      // "3 tank ölçümü, 1 kapanan tank, 2 fotoğraf": taslakta ne var (yalnızca açık kart varsa onu söyler; hiçbiri yoksa boş)
+      function taslakOzeti(taslak) {
+        const parca = [];
+        if (taslak.alanlar.length || taslak.kapananlar.length) parca.push(gazTankOzeti(taslak));
+        if (taslak.foto) parca.push(taslak.foto + " fotoğraf");
+        return parca.join(", ") || (taslak.kart ? "tank ölçümü" : "");
+      }
+
+      function gazCikisYazisi() {
+        return "Bu ölçüm henüz gönderilmedi. Çıkarsanız girdiğiniz " + (taslakOzeti(gazTaslak) || "bilgiler") + " silinecek.";
+      }
+
+      // Uygulama ölçüm sürerken kapandıysa kalan taslak; yoksa null (yalnızca gemi seçilmişse ölçüm sayılmaz)
+      function yarimOlcum() {
+        const taslak = gazTaslaginiOku();
+        return taslakOzeti(taslak) ? taslak : null;
+      }
+
+      // Yarım kalan ölçüm varsa "Devam Et / Sil" diye sorar. Soru cevapsız kapatılırsa ölçüm durur, sonra yeniden sorulur.
+      // yeniAc: yarım ölçüm yoksa ya da silinince yapılacak iş (uygulama açılırken verilmez)
+      function yarimOlcumuSor(yeniAc) {
+        if (!gazYetkisiVar()) return;
+        const taslak = yarimOlcum();
+        if (!taslak) {
+          if (yeniAc) {
+            gazFormunuBosalt();
+            yeniAc();
+          }
+          return;
+        }
+        gazSor({
+          baslik: "Yarım kalan gaz ölçümünüz var",
+          yazi: (olculenYer(taslak) ? olculenYer(taslak) + " için girdiğiniz " : "Girdiğiniz ") + taslakOzeti(taslak) +
+                " henüz gönderilmedi. Kaldığınız yerden devam edebilir ya da bu ölçümü silebilirsiniz.",
+          evet: "Devam Et",
+          onay: function () {
+            if (gorunenEkran !== "gaz") ekranaGit("gaz");
+            ekranaGit("gazForm");
+          },
+          ara: "Sil",
+          araTehlikeli: true,
+          araIslem: function () {
+            gazFormunuBosalt();
+            if (yeniAc) yeniAc();
+          }
+        });
+      }
 
       // ---------- Ölçümün günü ----------
       // Kişi yalnızca saati yazar. Gün: bugün (ya da "Tarih ve Saat" kutusunda seçilen başka gün); gece yarısını
@@ -6231,10 +6538,11 @@
       }
 
       // "12 tank ölçümü, 2 kapanan tank"
-      function gazTankOzeti(gaz) {
+      function gazTankOzeti(gaz) { return tankSayisiYaz(gaz.alanlar.length, gaz.kapananlar.length); }
+      function tankSayisiYaz(olculen, kapanan) {
         const parca = [];
-        if (gaz.alanlar.length) parca.push(gaz.alanlar.length + " tank ölçümü");
-        if (gaz.kapananlar.length) parca.push(gaz.kapananlar.length + " kapanan tank");
+        if (olculen) parca.push(olculen + " tank ölçümü");
+        if (kapanan) parca.push(kapanan + " kapanan tank");
         return parca.join(", ");
       }
       function belgeSayisi(alanlar) {
@@ -6251,19 +6559,27 @@
           gemileriCiz();
           // Yalnızca güncel bilgileri görebilen kişi buraya ana menüden gelir: "geri" ana menüye döner
           const geri = document.querySelector("#gazGuncelEkrani .geri-link");
-          geri.dataset.geri = gazYetkisiVar() ? "gaz" : "menu";
-          geri.textContent = gazYetkisiVar() ? "← Gaz Ölçüme Dön" : "← Ana Menüye Dön";
+          geri.dataset.geri = gazAnaSayfasiVar() ? "gaz" : "menu";
+          geri.textContent = gazAnaSayfasiVar() ? "← Gaz Ölçüme Dön" : "← Ana Menüye Dön";
         }
-        if (ad === "gazLiman") limanRaporunuHazirla();
+        if (ad === "gazOlcumler") panelListesiniYukle();
+        if (ad === "gazOlcum") panelOlcumunuAc();
+        if (ad === "gazLiman") limanEkraniniAc();
+        if (ad === "gazIslemler") panelIslemleriniYukle();
+      }
+
+      // Geçmişte ("geri" / "ileri" tuşu) varılan bir panel ekranı artık açılamıyorsa yerine açılacak ekran
+      const GAZ_PANEL_EKRANLARI = ["gazYonetim", "gazOlcumler", "gazOlcum", "gazDuzelt", "gazLiman", "gazIslemler"];
+      function gazEkraniYerine(ad) {
+        if (GAZ_PANEL_EKRANLARI.indexOf(ad) < 0) return ad;
+        if (!gazYonetebilir()) return "menu";
+        if (ad === "gazDuzelt" || ad === "gazOlcum") return panelNo ? "gazOlcum" : "gazOlcumler"; // yarım kalan düzeltmeye dönülmez
+        return ad;
       }
 
       function gazAnaSayfasiniCiz() {
-        const yetkili = gazYetkisiVar();
-        ["yeniOlcumButonu", "limanRaporuButonu"].forEach(id => { document.getElementById(id).hidden = !yetkili; });
-        // Telefonda yarım kalmış ölçüm varsa düğme bunu söyler
-        const taslak = gazTaslaginiOku();
-        const sayi = taslak.alanlar.length + taslak.kapananlar.length;
-        document.getElementById("yeniOlcumButonu").textContent = sayi ? "Ölçüme Devam Et (" + sayi + ")" : "+ Yeni Ölçüm";
+        document.getElementById("yeniOlcumButonu").hidden = !gazYetkisiVar();
+        document.getElementById("gazYonetimButonu").hidden = !gazYonetebilir();
         const sonlar = gazSonGonderilenler();
         document.getElementById("sonOlcumlerBolumu").hidden = !sonlar.length;
         const liste = document.getElementById("sonOlcumListesi");
@@ -6299,13 +6615,13 @@
           gazGunceliSakla();
         }
         if (gorunenEkran === "gaz") gazAnaSayfasiniCiz();
-        if (["gazForm", "gazGuncel", "gazGemi"].indexOf(gorunenEkran) >= 0) gazGuncelYukle();
+        gazGuncelYukle(); // geminin son günleri sunucudan gelir; sonraki ölçümde internet yoksa da telefonda hazır olsun
       }
 
-      document.getElementById("yeniOlcumButonu").addEventListener("click", () => ekranaGit("gazForm"));
+      document.getElementById("yeniOlcumButonu").addEventListener("click", () => yarimOlcumuSor(() => ekranaGit("gazForm")));
       document.getElementById("tekrarOlcumButonu").addEventListener("click", () => ekranaGit("gazForm"));
       document.getElementById("guncelGazButonu").addEventListener("click", () => ekranaGit("gazGuncel"));
-      document.getElementById("limanRaporuButonu").addEventListener("click", () => ekranaGit("gazLiman"));
+      document.getElementById("gazYonetimButonu").addEventListener("click", () => ekranaGit("gazYonetim"));
 
       // ---------- Yeni ölçüm formu: bir kez kurulur ----------
       function gazFormunuKur() {
@@ -6447,7 +6763,7 @@
         document.querySelectorAll('input[name="gazLokasyon"]').forEach(k => { k.disabled = kilitli; });
         const not = document.getElementById("gazYerKilidi");
         not.hidden = !kilitli;
-        not.textContent = taslakDoluMu() ? "Listede bu yere ait ölçümler var; gönderilene kadar değiştirilemez."
+        not.textContent = taslakDoluMu() ? "Yanlış yeri seçtiyseniz önce aşağıda “Bu Ölçümde Eklenenler”deki tankları silin."
                                          : "Bu yere ait açık bir ölçüm kartı var; değiştirmek için kartta “Vazgeç”e basın.";
       }
 
@@ -6472,6 +6788,7 @@
 
       // Form açılınca: taslak varsa olduğu gibi gelir; yoksa şu anki zaman ve hatırlanan cihazlar
       function gazFormunuAc() {
+        kartiTasi("kartBolumu"); // panelde kullanıldıysa kart yerine döner
         gazTaslak = gazTaslaginiOku();
         if (!taslakDoluMu() && !olculenYer()) {
           const hatirla = gazHatirlananlar();
@@ -6496,8 +6813,10 @@
         document.getElementById("uzmanCihazi").value = gazTaslak.uzmanCihazi;
         document.getElementById("gemiCihazi").value = gazTaslak.gemiCihazi;
         ustBilgileriOku();
+        gazIlkUst = gazUstOzeti();
         yerGorunumunuAyarla();
         kartiAc(gazTaslak.kart);
+        kartIlkHali = ""; // önceki açılıştan kalan kart: içinde yazılanlar var sayılır
         tankListesiniCiz();
         eklenenleriCiz();
         gazFormHatasi("");
@@ -6525,6 +6844,7 @@
       function gazKaydiniIsle(gemi, gaz, no) {
         const cikar = (liste, kod) => liste.filter(t => tankKodu(t.ad) !== kod);
         const bul = (liste, kod) => liste.find(t => tankKodu(t.ad) === kod);
+        const olculenler = []; // liste bir sonraki turda bu ölçümün sırasıyla gelir (sunucudaki gibi)
         gaz.alanlar.forEach(function (a) {
           const kod = tankKodu(a.ad);
           const kapanis = bul(gemi.kapananlar, kod);
@@ -6533,9 +6853,10 @@
           if ((kapanis && kapanis.zaman >= a.zaman) || (onceki && onceki.zaman > a.zaman)) return; // eldeki bilgi daha yeni
           gemi.kapananlar = cikar(gemi.kapananlar, kod);
           gemi.alanlar = cikar(gemi.alanlar, kod);
-          gemi.alanlar.push({ ad: a.ad, tur: a.tur, zaman: a.zaman, degerler: a.degerler, yedinci: a.yedinci, sinif: a.sinif,
-                              kategori: a.kategori, personel: aktifHesap.adSoyad, olcumNo: no, aciklama: a.aciklama });
+          olculenler.push({ ad: a.ad, tur: a.tur, zaman: a.zaman, degerler: a.degerler, yedinci: a.yedinci, sinif: a.sinif,
+                            kategori: a.kategori, personel: aktifHesap.adSoyad, olcumNo: no, aciklama: a.aciklama });
         });
+        gemi.alanlar = olculenler.concat(gemi.alanlar);
         gaz.kapananlar.forEach(function (k) {
           const kod = tankKodu(k.ad);
           const olcum = bul(gemi.alanlar, kod);
@@ -6588,8 +6909,8 @@
         gazTaslak.kapananlar.forEach(function (k) {
           if (!acik.some(t => tankKodu(t.ad) === tankKodu(k.ad))) acik.push({ ad: k.ad, son: null });
         });
-        acik.sort((a, b) => tankSirasi(a.ad, b.ad));
-        kapanan.sort((a, b) => tankSirasi(a.ad, b.ad));
+        // Sıra: önce son ölçümün sırası (sunucudan böyle gelir), sonra bu ölçümde eklenenler; kapananlarda en son kapanan üstte
+        kapanan.sort((a, b) => b.zaman - a.zaman);
 
         const olculen = acik.filter(t => taslaktakiOlcum(t.ad)).length;
         const kapatilan = acik.filter(t => taslaktaKapandi(t.ad)).length;
@@ -6612,10 +6933,14 @@
           const son = olcum || tank.son;
           if (son) ust.appendChild(yaziKutusu("span", "tur-etiketi " + belgeTuru(son.tur).sinif, belgeTuru(son.tur).ad));
           satir.appendChild(ust);
-          if (olcum) {
-            satir.appendChild(yaziKutusu("p", "tank-durum olculdu", "Bu ölçümde ölçüldü · " + alanSaatiYaz(olcum)));
-          } else if (kapandi) {
-            satir.appendChild(yaziKutusu("p", "tank-durum kapandi", "Tank kapandı · gönderilince Kapanan Tanklar'a yazılır"));
+          if (olcum || kapandi) {
+            const alt = document.createElement("div");
+            alt.className = "tank-alt";
+            alt.append(olcum ? yaziKutusu("p", "tank-durum olculdu", "Bu ölçümde ölçüldü · " + alanSaatiYaz(olcum))
+                             : yaziKutusu("p", "tank-durum kapandi", "Tank kapandı · gönderilince Kapanan Tanklar'a yazılır"),
+                       olcum ? dugmeYap("kucuk-dugme", "Düzenle", () => tankiDuzenle(olcum.kimlik), tank.ad + " ölçümünü düzenle")
+                             : dugmeYap("kucuk-dugme", "Geri Al", () => kapanisiGeriAl(tank.ad), tank.ad + " kapanışını geri al"));
+            satir.appendChild(alt);
           } else {
             satir.appendChild(yaziKutusu("p", "tank-son", tank.son ? "Son ölçüm " + tarihYaz(tank.son.zaman) : "Yeni tank"));
             const dugmeler = document.createElement("div");
@@ -6650,6 +6975,15 @@
         });
       }
 
+      // Yazılı küçük düğme; etiket: ekran okuyucunun söyleyeceği daha açık ad
+      function dugmeYap(sinif, yazi, basilinca, etiket) {
+        const dugme = yaziKutusu("button", sinif, yazi);
+        dugme.type = "button";
+        if (etiket) dugme.setAttribute("aria-label", etiket);
+        dugme.addEventListener("click", basilinca);
+        return dugme;
+      }
+
       document.getElementById("yeniTankButonu").addEventListener("click", () => tankiOlc("", true));
 
       // ---------- Ölçüm kartı: bir tank için açılır ----------
@@ -6665,17 +6999,70 @@
           gazFormHatasi("Bir ölçümde en fazla " + GAZ_EN_COK_TANK + " tank olabilir. Önce bu ölçümü gönderin, kalanları yeni ölçümde girin.");
           return;
         }
-        const gemi = secilenGeminin();
-        const onceki = !yeni && gemi ? gemi.alanlar.find(a => tankKodu(a.ad) === tankKodu(ad)) : null;
-        const sonEklenen = gazTaslak.alanlar[gazTaslak.alanlar.length - 1];
-        const ornek = onceki || sonEklenen || {};
-        gazTaslak.kart = { tank: ad, yeni: yeni }; // kartın hangi tanka ait olduğu (kartiOku buradan alır)
-        kartiAc({ tank: ad, yeni: yeni, tur: ornek.tur, sinif: ornek.sinif, kategori: ornek.kategori,
-                  yedinci: sonEklenen && sonEklenen.yedinci ? { ad: sonEklenen.yedinci.ad, birim: sonEklenen.yedinci.birim, deger: "" } : null });
+        acikKartiBirak(function () {
+          const gemi = secilenGeminin();
+          const onceki = !yeni && gemi ? gemi.alanlar.find(a => tankKodu(a.ad) === tankKodu(ad)) : null;
+          const sonEklenen = gazTaslak.alanlar[gazTaslak.alanlar.length - 1];
+          const ornek = onceki || sonEklenen || {};
+          kartiYeniAc({ tank: ad, yeni: yeni, tur: ornek.tur, sinif: ornek.sinif, kategori: ornek.kategori,
+                        yedinci: sonEklenen && sonEklenen.yedinci ? { ad: sonEklenen.yedinci.ad, birim: sonEklenen.yedinci.birim, deger: "" } : null });
+          if (yeni) document.getElementById("alanAdi").focus({ preventScroll: true });
+        });
+      }
+
+      // Eklenen bir ölçümü değiştirmek için kartını yeniden açar (gönderilene kadar)
+      function tankiDuzenle(kimlik) {
+        if (gonderiliyor) return;
+        gazFormHatasi("");
+        acikKartiBirak(function () {
+          const alan = gazTaslak.alanlar.find(a => a.kimlik === kimlik);
+          if (!alan) return;
+          kartiYeniAc({ tank: alan.ad, yeni: false, duzenlenen: kimlik, ad: alan.ad, tur: alan.tur, degerler: alan.degerler, saat: alan.saat,
+                        sinif: alan.sinif, kategori: alan.kategori, aciklama: alan.aciklama, yedinci: alan.yedinci });
+        });
+      }
+
+      let kartIlkHali = ""; // kart açıldığı andaki bilgiler: kişi bir şey yazdı mı bununla anlaşılır
+
+      function kartiYeniAc(kart) {
+        gazTaslak.kart = { tank: kart.tank, yeni: kart.yeni, duzenlenen: kart.duzenlenen || "" }; // kartın hangi tanka ait olduğu (kartiOku buradan alır)
+        kartiAc(kart);
+        kartIlkHali = JSON.stringify(kartiOku());
         gazKartiniSakla();
         yerGorunumunuAyarla();
         document.getElementById("kartBolumu").scrollIntoView({ behavior: "smooth", block: "start" });
-        if (yeni) document.getElementById("alanAdi").focus();
+      }
+
+      // Başka bir kart açılmadan önce: açık kartta yazılmış bilgi varsa silinip silinmeyeceği sorulur
+      function acikKartiBirak(devam) {
+        const acik = !document.getElementById("kartBolumu").hidden;
+        if (!acik || JSON.stringify(kartiOku()) === kartIlkHali) {
+          devam();
+          return;
+        }
+        const kart = gazTaslak.kart || {};
+        gazSor({
+          baslik: "Açık karttaki bilgiler silinsin mi?",
+          yazi: (kart.tank || "Yeni tank") + " kartında yazdıklarınız henüz listeye eklenmedi.",
+          evet: "Sil ve Devam Et",
+          hayir: "Karta Dön",
+          tehlikeli: true,
+          onay: devam,
+          vazgecince: () => document.getElementById("kartBolumu").scrollIntoView({ behavior: "smooth", block: "start" })
+        });
+      }
+
+      // Kartı ekranlar arasında taşır: ölçüm formunda "kartBolumu", yönetim panelinde "duzeltKartYuvasi"
+      function kartiTasi(yuvaId) {
+        const yuva = document.getElementById(yuvaId);
+        const kart = document.getElementById("alanKarti");
+        if (kart.parentNode !== yuva) yuva.appendChild(kart);
+      }
+
+      function kartiKapat() {
+        gazTaslak.kart = null;
+        gazTaslaginiKaydet();
+        kartiAc(null);
       }
 
       function kartiOku() {
@@ -6684,6 +7071,7 @@
         return {
           tank: gazTaslak.kart ? gazTaslak.kart.tank : "",
           yeni: gazTaslak.kart ? gazTaslak.kart.yeni : false,
+          duzenlenen: gazTaslak.kart ? gazTaslak.kart.duzenlenen || "" : "",
           ad: document.getElementById("alanAdi").value,
           tur: seciliDeger("alanTuru"),
           degerler: degerler,
@@ -6699,12 +7087,22 @@
         };
       }
 
-      // Kartı açar (null: kapalı); verilmeyen gaz değerleri hazır değeriyle, saat şu anla gelir
+      // Kartı açar (null: kapalı); verilmeyen gaz değerleri hazır değeriyle, saat şu anla gelir.
+      // Üç kullanımı var: ölçüm girme, eklenen ölçümü düzenleme (duzenlenen), yönetim panelinde düzeltme (panel)
       function kartiAc(kart) {
         document.getElementById("kartBolumu").hidden = !kart;
         if (!kart) return;
-        document.getElementById("alanKartiBasligi").textContent = kart.yeni ? "Yeni Tank · Ölçüm" : kart.tank + " · Ölçüm";
-        document.getElementById("yeniTankSoru").hidden = !kart.yeni;
+        const adYazilir = kart.yeni || !!kart.duzenlenen || kart.panel === true;
+        document.getElementById("alanKartiBasligi").textContent = kart.yeni ? "Yeni Tank · Ölçüm" : kart.tank + (kart.duzenlenen ? " · Düzenle" : " · Ölçüm");
+        document.getElementById("yeniTankSoru").hidden = !adYazilir;
+        document.getElementById("alanAdiEtiketi").textContent = kart.yeni ? "Yeni Tankın Adı" : "Tankın Adı";
+        // Geminin listesindeki bir tankın adı ölçüm sırasında değiştirilirse ölçüm başka bir tanka yazılmış olur
+        const adNotu = document.getElementById("alanAdiNotu");
+        adNotu.hidden = !(kart.duzenlenen && tankListedeMi(kart.tank));
+        adNotu.textContent = "Adı değiştirirseniz bu ölçüm başka bir tanka yazılır. Listedeki adın kendisi yanlışsa İSÇG yöneticisi panelden düzeltir.";
+        document.getElementById("alanSaatiSoru").hidden = kart.panel === true; // panelde tarih ve saat ayrı kutuda
+        document.getElementById("alanKartiDugmeleri").hidden = kart.panel === true;
+        document.getElementById("alanEkleButonu").textContent = kart.duzenlenen ? "Değişikliği Kaydet" : "Listeye Ekle";
         document.getElementById("alanAdi").value = kart.ad || "";
         secimYap("alanTuru", kart.tur || "");
         GAZLAR.forEach(function (g) {
@@ -6722,6 +7120,21 @@
         Object.keys(KART_SORULARI).forEach(ad => soruHatasi(ad, ""));
       }
 
+      // Kartın hangi tanka yazılacağı: ad kutusu açıksa oradaki ad, değilse listeden seçilen tank
+      function kartinAdi(k) { return k.yeni || k.duzenlenen ? k.ad : k.tank; }
+
+      // Karttaki saatin tarihi; ileride kalıyorsa null. Düzenlenen ölçümün günü değişmez; yalnızca gece yarısını geçen
+      // turda, yeni saat eskisine 6 saatten yakınsa bir önceki / sonraki gün olur (23:50 → 00:10).
+      function kartinZamani(k) {
+        const eski = k.duzenlenen ? gazTaslak.alanlar.find(a => a.kimlik === k.duzenlenen) : null;
+        if (!eski) return olcumZamaniBul(k.saat);
+        const tur = turGunu();
+        const eskiZaman = gundekiSaat(tur, eski.gunFarki || 0, eski.saat).getTime();
+        const sinir = Date.now() + ILERI_PAYI;
+        return [-1, 1, 0].map(gun => gundekiSaat(tur, (eski.gunFarki || 0) + gun, k.saat))
+          .find((zaman, sira) => zaman.getTime() <= sinir && (sira === 2 || Math.abs(zaman.getTime() - eskiZaman) <= TUR_PAYI)) || null;
+      }
+
       function gazKartiniSakla() {
         if (gorunenEkran !== "gazForm" || document.getElementById("kartBolumu").hidden) return;
         gazTaslak.kart = kartiOku();
@@ -6730,21 +7143,24 @@
 
       // Kartta bir eksik varsa uyarısını verir; yoksa boş yazı
       const KART_SORULARI = {
-        alanAdi: k => !k.yeni ? ""
-          : !k.ad.trim() ? "Tankın adını yazın (örn. COT 1)."
-          : taslaktakiOlcum(k.ad) ? "Bu tank bu ölçümde zaten ölçüldü."
-          : taslaktaKapandi(k.ad) ? "Bu tank bu ölçümde kapatıldı."
-          : tankListedeMi(k.ad) ? "Bu adla bir tank zaten var; listeden “Ölçüm Gir”e basın." : "",
+        alanAdi: function (k) {
+          if (!k.yeni && !k.duzenlenen) return "";
+          if (!k.ad.trim()) return "Tankın adını yazın (örn. COT 1).";
+          const olcum = taslaktakiOlcum(k.ad);
+          if (olcum && olcum.kimlik !== k.duzenlenen) return "Bu tank bu ölçümde zaten ölçüldü.";
+          if (taslaktaKapandi(k.ad)) return "Bu tank bu ölçümde kapatıldı.";
+          return k.yeni && tankListedeMi(k.ad) ? "Bu adla bir tank zaten var; listeden “Ölçüm Gir”e basın." : "";
+        },
         alanTuru: k => k.tur ? "" : "Belge türünü seçin.",
         gazDegerleri: k => !GAZLAR.every(g => !isNaN(gazSayisiOku(k.degerler[g.kod]))) ? "Gaz değerlerini sayı olarak yazın (örn. 0 ya da 20,9)."
           : k.yedinci && !k.yedinci.ad.trim() ? "7. gazın adını yazın (örn. SO₂) ya da “Kaldır”a basın."
           : k.yedinci && isNaN(gazSayisiOku(k.yedinci.deger)) ? "7. gazın değerini sayı olarak yazın." : "",
         alanSaati: function (k) {
           if (!k.saat) return "Ölçüm saatini seçin.";
-          const zaman = olcumZamaniBul(k.saat);
+          const zaman = kartinZamani(k);
           if (!zaman) return "Ölçüm saati ileride olamaz.";
           // Kapanmış tank yeniden ölçülüyorsa ölçüm kapanıştan sonra olmalı (yoksa tank kapalı kalır)
-          const kapanis = tankinKapanisi(k.yeni ? k.ad : k.tank);
+          const kapanis = tankinKapanisi(kartinAdi(k));
           return kapanis && zaman.getTime() + 60000 <= kapanis ? "Bu tank " + tarihYaz(kapanis) + " tarihinde kapandı; ölçüm saati daha sonra olmalı." : "";
         },
         alanSinifi: k => k.sinif ? "" : "Kapalı bölme sınıfını seçin.",
@@ -6763,25 +7179,29 @@
         return kapanan ? kapanan.zaman : null;
       }
 
-      document.getElementById("alanEkleButonu").addEventListener("click", function () {
-        if (gonderiliyor) return;
-        const kart = kartiOku();
+      // Kartı denetler: eksikleri gösterir, ilk eksiğe kaydırır. Eksik yoksa true
+      function kartiDenetle(kart) {
+        const sorular = kartinSorulari();
         let ilkEksik = null;
-        for (const ad in KART_SORULARI) {
-          const mesaj = KART_SORULARI[ad](kart);
+        for (const ad in sorular) {
+          const mesaj = sorular[ad](kart);
           soruHatasi(ad, mesaj);
           if (mesaj && !ilkEksik) ilkEksik = ad;
         }
-        if (ilkEksik) {
-          document.querySelector('[data-soru="' + ilkEksik + '"]').scrollIntoView({ behavior: "smooth", block: "center" });
-          return;
-        }
-        // Listeye eklenen ölçüm bir daha değiştirilmez
-        const zaman = olcumZamaniBul(kart.saat);
-        const kapanis = tankinKapanisi(kart.yeni ? kart.ad : kart.tank);
+        if (ilkEksik) document.querySelector('[data-soru="' + ilkEksik + '"]').scrollIntoView({ behavior: "smooth", block: "center" });
+        return !ilkEksik;
+      }
+
+      // "Listeye Ekle": yeni ölçüm listenin sonuna eklenir; "Değişikliği Kaydet": düzenlenen ölçüm yerinde kalır
+      document.getElementById("alanEkleButonu").addEventListener("click", function () {
+        if (gonderiliyor) return;
+        const kart = kartiOku();
+        if (!kartiDenetle(kart)) return;
+        const zaman = kartinZamani(kart);
+        const kapanis = tankinKapanisi(kartinAdi(kart));
         const alan = {
-          kimlik: "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-          ad: tankAdiYaz(kart.yeni ? kart.ad : kart.tank),
+          kimlik: kart.duzenlenen || "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          ad: tankAdiYaz(kartinAdi(kart)),
           tur: kart.tur,
           saat: kart.saat,
           gunFarki: gunFarkiBul(zaman),
@@ -6793,33 +7213,39 @@
           yedinci: kart.yedinci ? { ad: kart.yedinci.ad.trim(), birim: kart.yedinci.birim.trim(), deger: gazSayisiOku(kart.yedinci.deger) } : null
         };
         GAZLAR.forEach(g => { alan.degerler[g.kod] = gazSayisiOku(kart.degerler[g.kod]); });
-        gazTaslak.alanlar.push(alan);
-        gazTaslak.kart = null;
-        gazTaslaginiKaydet();
-        kartiAc(null);
-        yerGorunumunuAyarla();
-        tankListesiniCiz();
-        eklenenleriCiz(alan.kimlik);
-        document.getElementById("tankBolumu").scrollIntoView({ behavior: "smooth", block: "start" });
+        const sira = gazTaslak.alanlar.findIndex(a => a.kimlik === alan.kimlik);
+        if (sira >= 0) gazTaslak.alanlar[sira] = alan;
+        else gazTaslak.alanlar.push(alan);
+        kartiKapat();
+        listeleriYenile(alan.kimlik);
+        const satir = sira >= 0 ? eklenenSatiri(alan.kimlik) : null;
+        (satir || document.getElementById("tankBolumu")).scrollIntoView({ behavior: "smooth", block: satir ? "center" : "start" });
       });
 
-      // Kartı kapatır (henüz listeye eklenmediği için bir şey kaybolmaz)
+      // Kartı kapatır: listeye eklenmemiş ölçüm silinir, düzenlenen ölçüm eski hâliyle kalır
       document.getElementById("alanVazgecButonu").addEventListener("click", function () {
-        gazTaslak.kart = null;
-        gazTaslaginiKaydet();
-        kartiAc(null);
+        const duzenlenen = gazTaslak.kart ? gazTaslak.kart.duzenlenen : "";
+        kartiKapat();
         yerGorunumunuAyarla();
         gazFormHatasi("");
-        document.getElementById("tankBolumu").scrollIntoView({ behavior: "smooth", block: "start" });
+        const satir = duzenlenen ? eklenenSatiri(duzenlenen) : null;
+        (satir || document.getElementById("tankBolumu")).scrollIntoView({ behavior: "smooth", block: satir ? "center" : "start" });
       });
 
-      // ---------- "Tank Kapandı": sorulur, onaylanınca geri alınmaz ----------
+      // Eklenen ölçümler ya da kapananlar değişince: gemi kilidi, tank listesi ve eklenenler yeniden çizilir
+      function listeleriYenile(yeniKimlik) {
+        yerGorunumunuAyarla();
+        tankListesiniCiz();
+        eklenenleriCiz(yeniKimlik);
+      }
+
+      // ---------- "Tank Kapandı": sorulur; gönderilene kadar geri alınabilir ----------
       function tankKapandiSor(ad) {
         if (gonderiliyor) return;
         gazFormHatasi("");
         gazSor({
           baslik: ad + " kapandı mı?",
-          yazi: "Tank, gönderimle birlikte geminin Excel dosyasındaki Kapanan Tanklar listesine yazılır ve güncel listeden çıkar. Bu işlem geri alınamaz.",
+          yazi: "Tank, gönderimle birlikte geminin Excel dosyasındaki Kapanan Tanklar listesine yazılır ve güncel listeden çıkar. Yanlışlıkla bastıysanız gönderene kadar “Geri Al” diyebilirsiniz.",
           evet: "Tank Kapandı",
           hayir: "Vazgeç",
           tehlikeli: true,
@@ -6829,48 +7255,66 @@
             const son = gemi ? gemi.alanlar.find(a => tankKodu(a.ad) === tankKodu(ad)) : null;
             gazTaslak.kapananlar.push({ ad: ad, zaman: Math.max(Date.now(), son ? son.zaman : 0) });
             // Bu tankın kartı açıksa kapanır: kapanan tank bu ölçümde ölçülmez
-            if (gazTaslak.kart && !gazTaslak.kart.yeni && tankKodu(gazTaslak.kart.tank) === tankKodu(ad)) {
-              gazTaslak.kart = null;
-              kartiAc(null);
-            }
+            if (gazTaslak.kart && !gazTaslak.kart.yeni && tankKodu(gazTaslak.kart.tank) === tankKodu(ad)) kartiKapat();
             gazTaslaginiKaydet();
-            yerGorunumunuAyarla();
-            tankListesiniCiz();
-            eklenenleriCiz();
+            listeleriYenile();
           }
         });
       }
 
-      // Gaz Ölçüm soruları için ortak pencere
-      let gazOnayIslemi = null;
+      function kapanisiGeriAl(ad) {
+        if (gonderiliyor) return;
+        gazTaslak.kapananlar = gazTaslak.kapananlar.filter(k => tankKodu(k.ad) !== tankKodu(ad));
+        gazFormHatasi("");
+        gazTaslaginiKaydet();
+        listeleriYenile();
+      }
+
+      // Gaz Ölçüm soruları için ortak pencere. Düğmeleri: evet (onay), isteğe bağlı ara (araIslem) ve isteğe bağlı hayir
+      // (vazgecince). Pencere cevapsız kapatılırsa (Esc, geri tuşu) hiçbir şey yapılmaz.
+      let gazSorulan = null;
       function gazSor(soru) {
         document.getElementById("gazOnayiBaslik").textContent = soru.baslik;
         document.getElementById("gazOnayiYazi").textContent = soru.yazi;
         const evet = document.getElementById("gazOnayButonu");
         evet.textContent = soru.evet;
         evet.className = soru.tehlikeli ? "ikinci-buton tehlikeli" : "ana-buton";
-        document.getElementById("gazVazgecButonu").textContent = soru.hayir;
+        const ara = document.getElementById("gazAraButonu");
+        ara.hidden = !soru.ara;
+        ara.textContent = soru.ara || "";
+        ara.className = soru.araTehlikeli ? "ikinci-buton tehlikeli" : "ikinci-buton";
+        const hayir = document.getElementById("gazVazgecButonu");
+        hayir.hidden = !soru.hayir;
+        hayir.textContent = soru.hayir || "";
         const pencere = document.getElementById("gazOnayi");
         if (typeof pencere.showModal !== "function") { // çok eski tarayıcı: tarayıcının kendi sorusu
-          if (window.confirm(soru.baslik + "\n\n" + soru.yazi)) soru.onay();
+          if (window.confirm(soru.baslik + "\n\n" + soru.yazi + "\n\n" + soru.evet + "?")) soru.onay();
+          else if (soru.ara && window.confirm(soru.ara + "?")) soru.araIslem();
+          else if (soru.vazgecince) soru.vazgecince();
           return;
         }
-        gazOnayIslemi = soru.onay;
-        pencere.showModal();
-        document.getElementById("gazVazgecButonu").focus(); // güvenli seçenek önde
+        gazSorulan = soru;
+        if (!pencere.open) pencere.showModal();
+        (soru.hayir ? hayir : evet).focus(); // güvenli seçenek önde
       }
-      document.getElementById("gazVazgecButonu").addEventListener("click", function () {
-        gazOnayIslemi = null;
-        document.getElementById("gazOnayi").close();
-      });
-      document.getElementById("gazOnayButonu").addEventListener("click", function () {
-        const islem = gazOnayIslemi;
-        gazOnayIslemi = null;
-        document.getElementById("gazOnayi").close();
-        if (islem) islem();
+      function gazSorusunuKapat() {
+        gazSorulan = null;
+        const pencere = document.getElementById("gazOnayi");
+        if (pencere.open) pencere.close();
+      }
+      function gazSorusunuCevapla(islem) {
+        const soru = gazSorulan;
+        gazSorusunuKapat();
+        if (soru && soru[islem]) soru[islem]();
+      }
+      document.getElementById("gazOnayButonu").addEventListener("click", () => gazSorusunuCevapla("onay"));
+      document.getElementById("gazAraButonu").addEventListener("click", () => gazSorusunuCevapla("araIslem"));
+      document.getElementById("gazVazgecButonu").addEventListener("click", () => gazSorusunuCevapla("vazgecince"));
+      document.getElementById("gazOnayi").addEventListener("close", function () {
+        if (!this.open) gazSorulan = null; // Esc ya da geri tuşuyla kapatıldı
       });
 
-      // ---------- Bu ölçümde eklenenler: türlere göre gruplar, her 10 alan bir belge; düzenleme ve silme yok ----------
+      // ---------- Bu ölçümde eklenenler: kişinin verdiği sırayla; gönderilene kadar taşınır, düzenlenir, silinir ----------
       function degerlerYazisi(degerler, yedinci) {
         const parca = document.createDocumentFragment();
         GAZLAR.forEach(function (g, i) {
@@ -6886,66 +7330,113 @@
         return parca;
       }
 
+      // Bir tankın ölçümünü gösteren satır (formda ve yönetim panelinde).
+      // bilgi: { sira, ad, tur, saat, degerler, yedinci, sinif, kategori, aciklama }; tur boşsa kapanan tanktır
+      function olcumSatiriYap(bilgi, dugmeler) {
+        const tur = bilgi.tur ? belgeTuru(bilgi.tur) : null;
+        const satir = document.createElement("div");
+        satir.className = "alan-satiri" + (tur ? " " + tur.sinif : "");
+        const ust = document.createElement("div");
+        ust.className = "alan-satiri-ust";
+        if (bilgi.sira) ust.appendChild(yaziKutusu("span", "alan-satiri-sira", bilgi.sira + "."));
+        ust.append(yaziKutusu("span", "alan-satiri-ad", bilgi.ad),
+                   yaziKutusu("span", "tur-etiketi " + (tur ? tur.sinif : "uyari"), tur ? tur.ad : "Kapandı"),
+                   yaziKutusu("span", "alan-satiri-saat", bilgi.saat));
+        satir.appendChild(ust);
+        if (tur) {
+          const degerler = document.createElement("p");
+          degerler.className = "alan-satiri-degerler";
+          degerler.appendChild(degerlerYazisi(bilgi.degerler, bilgi.yedinci));
+          satir.append(degerler, yaziKutusu("p", "alan-satiri-alt",
+            "Sınıf " + bilgi.sinif + " · Kategori " + bilgi.kategori + (bilgi.aciklama ? " · " + bilgi.aciklama : "")));
+        }
+        const alt = document.createElement("div");
+        alt.className = "satir-dugmeleri";
+        alt.append(...dugmeler);
+        satir.appendChild(alt);
+        return satir;
+      }
+
+      function eklenenSatiri(kimlik) {
+        return Array.from(document.querySelectorAll("#eklenenAlanlar .alan-satiri")).find(s => s.dataset.kimlik === kimlik) || null;
+      }
+
       function eklenenleriCiz(yeniKimlik) {
         const kutu = document.getElementById("eklenenAlanlar");
-        const alanlar = gazTaslak.alanlar.slice().sort((a, b) => tankSirasi(a.ad, b.ad));
+        const alanlar = gazTaslak.alanlar, kapananlar = gazTaslak.kapananlar;
         kutu.innerHTML = "";
         document.getElementById("eklenenBasligi").textContent = "Bu Ölçümde Eklenenler" + (alanlar.length ? " (" + alanlar.length + ")" : "");
-        if (!alanlar.length && !gazTaslak.kapananlar.length) {
+        if (!alanlar.length && !kapananlar.length) {
           kutu.appendChild(yaziKutusu("p", "bos-liste", "Henüz tank ölçülmedi."));
         }
-        BELGE_TURLERI.forEach(function (tur) {
-          const grup = alanlar.filter(a => a.tur === tur.deger);
-          if (!grup.length) return;
-          const belge = Math.ceil(grup.length / BELGE_BASINA_ALAN);
-          const bolum = document.createElement("section");
-          bolum.className = "alan-grubu " + tur.sinif;
-          const baslik = document.createElement("h3");
-          baslik.className = "alan-grubu-baslik";
-          baslik.append(yaziKutusu("span", "", tur.ad), yaziKutusu("span", "", grup.length + " alan · " + belge + " belge"));
-          bolum.appendChild(baslik);
-          grup.forEach(function (alan, i) {
-            if (i % BELGE_BASINA_ALAN === 0) {
-              const son = Math.min(i + BELGE_BASINA_ALAN, grup.length);
-              bolum.appendChild(yaziKutusu("p", "belge-ayrac", (i / BELGE_BASINA_ALAN + 1) + ". belge · " + (son - i) + " alan"));
-            }
-            const satir = document.createElement("div");
-            satir.className = "alan-satiri";
-            if (alan.kimlik === yeniKimlik) satir.classList.add("soru", "yeni");
-            const ust = document.createElement("div");
-            ust.className = "alan-satiri-ust";
-            ust.append(yaziKutusu("span", "alan-satiri-ad", alan.ad), yaziKutusu("span", "alan-satiri-saat", alanSaatiYaz(alan)));
-            const degerler = document.createElement("p");
-            degerler.className = "alan-satiri-degerler";
-            degerler.appendChild(degerlerYazisi(alan.degerler, alan.yedinci));
-            const alt = yaziKutusu("p", "alan-satiri-alt", "Sınıf " + alan.sinif + " · Kategori " + alan.kategori + (alan.aciklama ? " · " + alan.aciklama : ""));
-            satir.append(ust, degerler, alt);
-            bolum.appendChild(satir);
-          });
-          kutu.appendChild(bolum);
+        if (alanlar.length) kutu.appendChild(yaziKutusu("p", "liste-bilgisi", belgeOzeti(alanlar)));
+        alanlar.forEach(function (alan, i) {
+          const yukari = dugmeYap("satir-dugme ok", "▲", () => tankiTasi(alan.kimlik, -1), alan.ad + " yukarı taşı");
+          const asagi = dugmeYap("satir-dugme ok", "▼", () => tankiTasi(alan.kimlik, 1), alan.ad + " aşağı taşı");
+          yukari.disabled = i === 0;
+          asagi.disabled = i === alanlar.length - 1;
+          const satir = olcumSatiriYap(Object.assign({}, alan, { sira: i + 1, saat: alanSaatiYaz(alan) }), [
+            yukari, asagi, yaziKutusu("span", "bosluk", ""),
+            dugmeYap("satir-dugme", "Düzenle", () => tankiDuzenle(alan.kimlik), alan.ad + " ölçümünü düzenle"),
+            dugmeYap("satir-dugme sil", "Sil", () => eklenenTankiSil(alan.kimlik), alan.ad + " ölçümünü sil")
+          ]);
+          satir.dataset.kimlik = alan.kimlik;
+          if (alan.kimlik === yeniKimlik) satir.classList.add("soru", "yeni");
+          kutu.appendChild(satir);
         });
         // Bu ölçümde kapanan tanklar
-        if (gazTaslak.kapananlar.length) {
-          const bolum = document.createElement("section");
-          bolum.className = "alan-grubu kapanan";
-          const baslik = document.createElement("h3");
-          baslik.className = "alan-grubu-baslik";
-          baslik.append(yaziKutusu("span", "", "Kapanan Tanklar"), yaziKutusu("span", "", gazTaslak.kapananlar.length + " tank"));
-          bolum.appendChild(baslik);
-          gazTaslak.kapananlar.slice().sort((a, b) => tankSirasi(a.ad, b.ad)).forEach(function (k) {
-            const satir = document.createElement("div");
-            satir.className = "alan-satiri";
-            const ust = document.createElement("div");
-            ust.className = "alan-satiri-ust";
-            ust.append(yaziKutusu("span", "alan-satiri-ad", k.ad), yaziKutusu("span", "alan-satiri-saat", saatYazisi(new Date(k.zaman))));
-            satir.appendChild(ust);
-            bolum.appendChild(satir);
-          });
-          kutu.appendChild(bolum);
-        }
-        const sayi = gazTaslak.alanlar.length;
-        document.getElementById("gazGonderButonu").textContent = sayi || gazTaslak.kapananlar.length
-          ? "Gönder (" + sayi + " ölçüm" + (gazTaslak.kapananlar.length ? ", " + gazTaslak.kapananlar.length + " kapanan" : "") + ")" : "Gönder";
+        if (kapananlar.length) kutu.appendChild(yaziKutusu("h3", "ara-baslik", "Kapanan Tanklar (" + kapananlar.length + ")"));
+        kapananlar.forEach(function (k) {
+          kutu.appendChild(olcumSatiriYap({ ad: k.ad, saat: saatYazisi(new Date(k.zaman)) }, [
+            yaziKutusu("span", "bosluk", ""), dugmeYap("satir-dugme", "Geri Al", () => kapanisiGeriAl(k.ad), k.ad + " kapanışını geri al")
+          ]));
+        });
+        document.getElementById("gazGonderButonu").textContent = alanlar.length || kapananlar.length
+          ? "Gönder (" + alanlar.length + " ölçüm" + (kapananlar.length ? ", " + kapananlar.length + " kapanan" : "") + ")" : "Gönder";
+      }
+
+      // "3 belge: 1 Sadece Giriş, 2 Soğuk Çalışma"
+      function belgeOzeti(alanlar) {
+        const parca = BELGE_TURLERI.map(tur => ({ tur: tur, sayi: Math.ceil(alanlar.filter(a => a.tur === tur.deger).length / BELGE_BASINA_ALAN) }))
+          .filter(p => p.sayi).map(p => p.sayi + " " + p.tur.ad);
+        return belgeSayisi(alanlar) + " belge: " + parca.join(", ");
+      }
+
+      // Tankı listede bir yukarı ya da aşağı taşır; satır parmağın altında kalır, düğmeye art arda basılabilir
+      function tankiTasi(kimlik, yon) {
+        const liste = gazTaslak.alanlar;
+        const sira = liste.findIndex(a => a.kimlik === kimlik), yeni = sira + yon;
+        if (gonderiliyor || sira < 0 || yeni < 0 || yeni >= liste.length) return;
+        const eskiYeri = eklenenSatiri(kimlik).getBoundingClientRect().top;
+        liste.splice(yeni, 0, liste.splice(sira, 1)[0]);
+        gazTaslaginiKaydet();
+        tankListesiniCiz();
+        eklenenleriCiz();
+        const satir = eklenenSatiri(kimlik);
+        window.scrollBy({ top: satir.getBoundingClientRect().top - eskiYeri, behavior: "instant" });
+        const oklar = satir.querySelectorAll(".ok");
+        const ok = oklar[yon < 0 ? 0 : 1];
+        (ok.disabled ? oklar[yon < 0 ? 1 : 0] : ok).focus({ preventScroll: true });
+      }
+
+      function eklenenTankiSil(kimlik) {
+        const alan = gazTaslak.alanlar.find(a => a.kimlik === kimlik);
+        if (gonderiliyor || !alan) return;
+        gazSor({
+          baslik: alan.ad + " ölçümü silinsin mi?",
+          yazi: "Bu tank için girdiğiniz değerler silinir." +
+                (tankListedeMi(alan.ad) ? " Tank geminin listesinde kalır, isterseniz yeniden ölçebilirsiniz." : ""),
+          evet: "Sil",
+          hayir: "Vazgeç",
+          tehlikeli: true,
+          onay: function () {
+            gazTaslak.alanlar = gazTaslak.alanlar.filter(a => a.kimlik !== kimlik);
+            if (gazTaslak.kart && gazTaslak.kart.duzenlenen === kimlik) kartiKapat();
+            gazFormHatasi("");
+            gazTaslaginiKaydet();
+            listeleriYenile();
+          }
+        });
       }
 
       // ---------- Fotoğraflar ----------
@@ -6963,7 +7454,14 @@
         this.value = "";
         gazFormHatasi("");
         gazFotolariniCiz();
+        gazFotoSayisiniYaz();
       });
+
+      // Kaç fotoğraf eklendiği taslağa yazılır: çıkarken ve yarım kalan ölçüm sorulurken söylenir
+      function gazFotoSayisiniYaz() {
+        gazTaslak.foto = gazSecilenDosyalar.length;
+        gazTaslaginiKaydet();
+      }
 
       function gazFotolariniCiz() {
         onizlemeleriCiz("gazOnizlemeler", gazSecilenDosyalar, gazFotoCikar);
@@ -6978,6 +7476,7 @@
         }).catch(function () { /* yer yoksa fotoğraf sayfa açık kaldıkça durur */ });
       }
       function gazFotoCikar(secilen) {
+        gazFotoSayisiniYaz();
         depoIslemi(["dosyalar"], "readwrite", function (islem) {
           islem.objectStore("dosyalar").delete(secilen.anahtar);
         }).catch(function () { /* önemli değil */ });
@@ -7004,15 +7503,19 @@
         if (!eksikler.length) return;
         gazSecilenDosyalar.unshift(...eksikler.map(k => ({ anahtar: k.anahtar, dosya: k.dosya, adres: URL.createObjectURL(k.dosya) })));
         gazFotolariniCiz();
+        gazFotoSayisiniYaz();
       }
 
       gazFormunuKur();
 
       // ---------- Güncel gaz ölçüm bilgileri ----------
-      // Sunucudan gelir: { gemiler: [{ ad, lokasyon, son, alanlar: [...], kapananlar: [{ ad, zaman, personel }] }] }
+      // Sunucudan gelir: { gemiler: [{ ad, lokasyon, son, alanlar: [...], kapananlar: [{ ad, zaman, personel }], gunler: [...] }] }
       // alanlar: her AÇIK tankın yalnızca EN SON ölçümü { ad, tur, zaman, degerler, yedinci, sinif, kategori, personel, olcumNo, aciklama }
+      // gunler: ölçüm yapılan son üç gün, en yenisi başta { gun: "2026-12-22", alanlar: [...], kapananlar: [...] };
+      //         o gün ölçülen her tankın o günkü son ölçümü (kapandi: tank sonradan kapandıysa zamanı)
       let gazGuncelVerisi = null;
       let acikGemi = "";
+      let secilenGun = ""; // açık gemide seçilen gün; boşsa en yeni gün
       let gemiTurFiltresi = "";
       const GUN = 24 * 60 * 60 * 1000;
 
@@ -7107,7 +7610,7 @@
           return;
         }
         if (!document.getElementById("kartBolumu").hidden) {
-          gazFormHatasi("Açık bir ölçüm kartı var. Önce “Listeye Ekle”ye ya da “Vazgeç”e basın.");
+          gazFormHatasi("Açık bir ölçüm kartı var. Önce “" + document.getElementById("alanEkleButonu").textContent + "” ya da “Vazgeç” düğmesine basın.");
           document.getElementById("kartBolumu").scrollIntoView({ behavior: "smooth", block: "start" });
           return;
         }
@@ -7127,7 +7630,7 @@
         gazSor({
           baslik: "Gaz değerlerini kontrol ettiniz mi?",
           yazi: olculenYer() + " · " + gazTaslak.alanlar.length + " tank ölçümü" + (kapanan ? ", " + kapanan + " kapanan tank" : "") +
-                ". Gönderilen değerler raporlara yazılır ve sonradan değiştirilemez.",
+                ". Gönderdikten sonra ölçüm değiştirilemez.",
           evet: "Kontrol Ettim, Gönder",
           hayir: "Geri Dön",
           onay: gazOlcumunuGonder
@@ -7182,9 +7685,10 @@
         gazTaslaginiKaydet();
         gazSecilenDosyalar.forEach(gazFotoSakla);
       }
-      // Ölçüm bitti: form bir sonraki ölçüm için boşalır
+      // Ölçüm bitti ya da formdan çıkıldı: form bir sonraki ölçüm için boşalır
       function gazFormunuBosalt() {
         gazTaslak = bosGazTaslagi();
+        gazIlkUst = gazUstOzeti();
         gazTaslaginiUnut();
         gazSecilenDosyalar.forEach(s => URL.revokeObjectURL(s.adres));
         gazSecilenDosyalar = [];
@@ -7251,11 +7755,7 @@
           gazGonderiliyor = false;
           gazFormunuKilitle(false);
           document.getElementById("gazGonderimDurumu").hidden = true;
-          if (gorunenEkran === "gazForm" && aktifHesap) { // formda kalındı: liste ve düğmenin yazısı
-            yerGorunumunuAyarla();
-            tankListesiniCiz();
-            eklenenleriCiz();
-          }
+          if (gorunenEkran === "gazForm" && aktifHesap) listeleriYenile(); // formda kalındı: liste ve düğmenin yazısı
           ekranKilidiBirak();
           bekleyenleriCiz();
         }
@@ -7274,8 +7774,9 @@
       document.getElementById("alanKarti").addEventListener("input", kartUyarilariniYenile);
       function kartUyarilariniYenile() {
         const kart = kartiOku();
-        for (const ad in KART_SORULARI) {
-          if (document.querySelector('[data-soru="' + ad + '"]').classList.contains("hatali")) soruHatasi(ad, KART_SORULARI[ad](kart));
+        const sorular = kartinSorulari();
+        for (const ad in sorular) {
+          if (document.querySelector('[data-soru="' + ad + '"]').classList.contains("hatali")) soruHatasi(ad, sorular[ad](kart));
         }
       }
 
@@ -7306,6 +7807,7 @@
           kart.append(ust, alt, etiketler);
           kart.addEventListener("click", function () {
             acikGemi = gemi.lokasyon + "|" + gemi.ad;
+            secilenGun = "";
             document.getElementById("gemiAlanAra").value = ""; // önceki gemide yazılan arama kalmasın
             gemiTurunuSec("");
             ekranaGit("gazGemi");
@@ -7315,31 +7817,85 @@
         });
       }
 
-      // Bir gemi: açık tanklar alfabetik, her biri yalnızca en güncel ölçümüyle
+      // "2026-12-22" → "22.12.2026"
+      function gunuYaz(gun) { return gun.slice(8) + "." + gun.slice(5, 7) + "." + gun.slice(0, 4); }
+
+      // Geminin son günleri: tarih düğmeleri (düğmeler yalnızca günler değişince yeniden kurulur)
+      const HAFTA_GUNLERI = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+      function gunleriCiz(gunler, secili) {
+        const kutu = document.getElementById("gemiGunSecimi");
+        kutu.hidden = !gunler.length;
+        const icerik = gunler.map(g => g.gun).join("|");
+        if (kutu.dataset.gunler !== icerik) {
+          kutu.dataset.gunler = icerik;
+          kutu.style.gridTemplateColumns = "repeat(" + Math.max(1, gunler.length) + ", 1fr)";
+          kutu.innerHTML = "";
+          gunler.forEach(function (g) {
+            const dugme = dugmeYap("", gunuYaz(g.gun), function () {
+              secilenGun = g.gun;
+              gemiyiCiz();
+            });
+            dugme.setAttribute("role", "radio");
+            dugme.dataset.gun = g.gun;
+            dugme.appendChild(yaziKutusu("small", "", HAFTA_GUNLERI[new Date(g.gun + "T12:00").getDay()]));
+            kutu.appendChild(dugme);
+          });
+        }
+        kutu.querySelectorAll("button").forEach(function (d) {
+          d.setAttribute("aria-checked", String(d.dataset.gun === secili));
+          d.tabIndex = d.dataset.gun === secili ? 0 : -1;
+        });
+      }
+
+      // Tek seçimli düğme sırasında ok tuşları (gün ve belge türü düğmeleri)
+      ["gemiGunSecimi", "gemiTurSecimi"].forEach(function (id) {
+        document.getElementById(id).addEventListener("keydown", function (olay) {
+          const yon = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[olay.key];
+          const hepsi = Array.from(this.querySelectorAll("button"));
+          const sira = hepsi.indexOf(olay.target);
+          if (!yon || sira < 0) return;
+          olay.preventDefault();
+          const yeni = hepsi[(sira + yon + hepsi.length) % hepsi.length];
+          yeni.focus();
+          yeni.click();
+        });
+      });
+
+      // Bir gemi: seçilen günde ölçülen tanklar, ölçüm sırasıyla; her biri o günkü son ölçümüyle
       function gemiyiCiz() {
         const kutu = document.getElementById("gemiOlcumListesi");
         const gemi = (gazGuncelVerisi ? gazGuncelVerisi.gemiler : []).find(g => g.lokasyon + "|" + g.ad === acikGemi);
         if (!gemi) { // bu arada gemi listeden çıkarılmış
           document.getElementById("gemiOlcumBilgisi").textContent = "Bu gemi artık güncel listede yok.";
+          gunleriCiz([], "");
           kutu.innerHTML = "";
           return;
         }
         document.getElementById("gazGemiAdi").textContent = gemi.ad;
         document.getElementById("gazGemiAlt").textContent = gemi.lokasyon + " · son ölçüm " + tarihYaz(gemi.son);
+        // Telefonda sürüm 17'den kalan bilgide günler yoktur: sunucudan yenisi gelene kadar açık tanklar gösterilir
+        const gunler = gemi.gunler || [];
+        const gun = gunler.find(g => g.gun === secilenGun) || gunler[0] || null;
+        gunleriCiz(gunler, gun ? gun.gun : "");
+        const enYeniGun = !gun || gun === gunler[0];
+        const eskiler = alan => enYeniGun && eskiMi(alan.zaman); // eski günlerde tarih zaten seçili
         const aranan = tankKodu(document.getElementById("gemiAlanAra").value);
-        const alanlar = gemi.alanlar.filter(a => (!gemiTurFiltresi || a.tur === gemiTurFiltresi) && tankKodu(a.ad).includes(aranan))
-          .sort((a, b) => tankSirasi(a.ad, b.ad));
-        document.getElementById("gemiOlcumBilgisi").textContent = alanlar.length + " açık tank · her tankın en güncel ölçümü" +
+        const alanlar = (gun ? gun.alanlar : gemi.alanlar)
+          .filter(a => (!gemiTurFiltresi || a.tur === gemiTurFiltresi) && tankKodu(a.ad).includes(aranan));
+        document.getElementById("gemiOlcumBilgisi").textContent =
+          (gun ? gunuYaz(gun.gun) + " · " + alanlar.length + " tank · her tankın o günkü son ölçümü" : alanlar.length + " açık tank · her tankın en güncel ölçümü") +
           (gazGuncelDurumu === "hata" ? " · sunucuya ulaşılamadı, bilgiler " + gunVeSaat(gazGuncelVerisi.alindi) + " itibarıyla" : "");
         kutu.innerHTML = "";
+        if (!alanlar.length) kutu.appendChild(yaziKutusu("p", "bos-liste", "Bu seçime uyan ölçüm yok."));
         alanlar.forEach(function (alan) {
           const tur = belgeTuru(alan.tur);
           const kart = document.createElement("div");
-          kart.className = "olcum-karti " + tur.sinif + (eskiMi(alan.zaman) ? " eski" : "");
+          kart.className = "olcum-karti " + tur.sinif + (eskiler(alan) ? " eski" : "");
           const ust = document.createElement("div");
           ust.className = "olcum-karti-ust";
           ust.append(yaziKutusu("span", "olcum-karti-ad", alan.ad), yaziKutusu("span", "tur-etiketi " + tur.sinif, tur.ad));
-          if (eskiMi(alan.zaman)) ust.appendChild(yaziKutusu("span", "tur-etiketi uyari", "24 saatten eski"));
+          if (alan.kapandi) ust.appendChild(yaziKutusu("span", "tur-etiketi uyari", "Tank kapandı"));
+          else if (eskiler(alan)) ust.appendChild(yaziKutusu("span", "tur-etiketi uyari", "24 saatten eski"));
           const degerler = document.createElement("dl");
           degerler.className = "olcum-degerleri";
           GAZLAR.forEach(function (g) {
@@ -7358,6 +7914,12 @@
           if (alan.aciklama) kart.appendChild(yaziKutusu("p", "olcum-karti-aciklama", alan.aciklama));
           kutu.appendChild(kart);
         });
+        if (gun && gun.kapananlar.length) {
+          const kapanan = yaziKutusu("p", "rapor-ozeti", "");
+          kapanan.append(yaziKutusu("b", "", "Bu gün kapanan tanklar: "),
+                         gun.kapananlar.map(k => k.ad + " (" + saatYazisi(new Date(k.zaman)) + ")").join(", "));
+          kutu.appendChild(kapanan);
+        }
       }
 
       document.getElementById("gemiAlanAra").addEventListener("input", gemiyiCiz);
@@ -7375,65 +7937,555 @@
         });
       });
 
-      // ---------- Liman Başkanlığı sayıları: ay → gemi / proje başına belge sayıları (yalnızca ekranda) ----------
-      // Sunucudan gelir: { satirlar: [{ gemi, gab, sci, sgci }] }
-      let limanVerisi = null;
+      // ---------- Gaz Yönetim Paneli (yalnızca "Gaz Yönetimi" sütunu EVET olanlar; sunucu da başkasına vermez) ----------
+      // Gönderilmiş ölçümleri düzeltir ve siler. E-Tabloyu, gemi raporunu, güncel bilgileri ve Liman sayılarını sunucu yeniler;
+      // yapılan her iş "Gaz İşlem Kayıtları" sayfasına yazılır.
+      let panelYeri = "";      // seçilen gemi / lokasyon (sunucunun verdiği anahtar)
+      let panelListesi = null; // seçilen yerin ölçümleri: { yer, toplam, olcumler: [{ no, zaman, personel, tank, kapanan }], yerler: [...] }
+      let panelNo = "";        // açılan ölçümün numarası
+      let panelOlcum = null;   // açılan ölçüm: { no, lokasyon, proje, zaman, personel, uzman, gemiCihazi, gonderim, fotograf, alanlar, kapananlar }
+      let panelTaze = false;   // panelOlcum az önce sunucudan geldi, ekran açılınca yeniden istenmesin
+      let panelMesgul = false; // kaydediliyor ya da siliniyor: başka işe geçilmez
 
-      function limanRaporunuHazirla() {
-        const ay = document.getElementById("limanAy");
-        if (!ay.options.length) {
-          const simdi = new Date();
-          for (let i = 0; i < 12; i++) {
-            const tarih = new Date(simdi.getFullYear(), simdi.getMonth() - i, 1);
-            const secenek = document.createElement("option");
-            secenek.value = ayAnahtari(tarih);
-            secenek.textContent = AY_ADLARI[tarih.getMonth()] + " " + tarih.getFullYear();
-            ay.appendChild(secenek);
-          }
+      function gazPaneliniSifirla() {
+        panelYeri = "";
+        panelListesi = null;
+        panelNo = "";
+        panelOlcum = null;
+        panelTaze = false;
+        duzeltilen = null;
+        document.getElementById("panelIslemListesi").innerHTML = "";
+        panelMesgulYap("");
+        limanSifirla();
+      }
+
+      // Panel sorularının ortak yolu. Yerine yenisi sorulduysa, kişi değiştiyse ya da oturum bittiyse null verir.
+      const panelIstekleri = {};
+      async function panelSor(ad, veri) {
+        const istek = panelIstekleri[ad] = (panelIstekleri[ad] || 0) + 1;
+        const kisi = aktifHesap && aktifHesap.kullaniciAdi;
+        const cevap = await guvenliSor(Object.assign({ jeton: jetonuOku() }, veri));
+        if (istek !== panelIstekleri[ad] || !aktifHesap || aktifHesap.kullaniciAdi !== kisi) return null;
+        if (cevap.oturumBitti) {
+          oturumuKapat(cevap.hata);
+          return null;
+        }
+        return cevap;
+      }
+
+      // Kaydetme ve silme: sonuç gelene kadar ekran bekler. Rapor da güncellendiği için birkaç saniye sürebilir.
+      const PANEL_BEKLEME_SN = 120;
+      async function panelIsiYap(yazi, veri) {
+        panelMesgulYap(yazi);
+        let zamanlayici;
+        const cevapsiz = new Promise(function (bitir) {
+          zamanlayici = setTimeout(() => bitir({ tamam: false, ag: true, hata: "Sunucudan cevap gelmedi." }), PANEL_BEKLEME_SN * 1000);
+        });
+        const cevap = await Promise.race([panelSor("is", veri), cevapsiz]);
+        clearTimeout(zamanlayici);
+        panelMesgulYap("");
+        // Bağlantı koptuysa işin yapılıp yapılmadığı bilinmez
+        if (cevap && (cevap.ag || cevap.gecici)) cevap.hata += " İşlem yine de yapılmış olabilir; ölçümü yeniden açıp kontrol edin.";
+        return cevap;
+      }
+
+      function panelMesgulYap(yazi) {
+        panelMesgul = !!yazi;
+        ["gazDuzeltIcerik", "panelOlcumIcerik"].forEach(id => { document.getElementById(id).inert = panelMesgul; });
+        const kutu = document.getElementById("panelDurumu");
+        kutu.textContent = yazi || "";
+        kutu.hidden = !yazi;
+      }
+
+      // Ekranın üstündeki bilgi satırı ve hata kutusu; ikisi de boş olabilir
+      function panelBilgisiYaz(ad, bilgi, hata) {
+        const satir = document.getElementById(ad + "Bilgisi");
+        satir.textContent = bilgi;
+        satir.hidden = !bilgi;
+        document.getElementById(ad + "Hatasi").hidden = !hata;
+        document.getElementById(ad + "HataYazisi").textContent = hata || "";
+      }
+
+      document.getElementById("panelOlcumlerButonu").addEventListener("click", () => ekranaGit("gazOlcumler"));
+      document.getElementById("limanRaporuButonu").addEventListener("click", () => ekranaGit("gazLiman"));
+      document.getElementById("panelIslemlerButonu").addEventListener("click", () => ekranaGit("gazIslemler"));
+
+      // ---------- Panel: gönderilmiş ölçümler ----------
+      async function panelListesiniYukle() {
+        panelListesiniCiz(true, "");
+        const cevap = await panelSor("liste", { islem: "gazYonetimListe", yer: panelYeri });
+        if (!cevap) return;
+        if (cevap.tamam) {
+          panelListesi = cevap;
+          if (!cevap.yerler.some(y => y.yer === panelYeri)) panelYeri = ""; // bütün ölçümleri silinmiş
+        } else if (cevap.yetkiYok) {
+          panelListesi = null;
+        }
+        panelListesiniCiz(false, cevap.tamam ? "" : cevap.hata);
+      }
+
+      function panelListesiniCiz(yukleniyor, hata) {
+        const secim = document.getElementById("panelYer");
+        secim.innerHTML = "";
+        const bos = yaziKutusu("option", "", "Gemi / proje seçin");
+        bos.value = "";
+        secim.appendChild(bos);
+        [GEMILER_LOKASYONU, DIGER_LOKASYON].forEach(function (lokasyon) {
+          const yerler = (panelListesi ? panelListesi.yerler : []).filter(y => y.lokasyon === lokasyon);
+          if (!yerler.length) return;
+          const grup = document.createElement("optgroup");
+          grup.label = lokasyon;
+          yerler.forEach(function (y) {
+            const secenek = yaziKutusu("option", "", y.ad + " (" + y.adet + " ölçüm)");
+            secenek.value = y.yer;
+            grup.appendChild(secenek);
+          });
+          secim.appendChild(grup);
+        });
+        secim.value = panelYeri;
+
+        const kutu = document.getElementById("panelOlcumListesi");
+        kutu.innerHTML = "";
+        const buYer = panelListesi && panelListesi.yer === panelYeri ? panelListesi : null;
+        const olcumler = buYer && panelYeri ? buYer.olcumler : [];
+        panelBilgisiYaz("panelListe", hata ? ""
+          : !panelListesi || (panelYeri && !buYer) ? "Yükleniyor…"
+          : !panelYeri ? (panelListesi.yerler.length ? "" : yukleniyor ? "Yükleniyor…" : "Gönderilmiş ölçüm yok.")
+          : buYer.toplam + " ölçüm · en yenisi üstte" + (buYer.toplam > olcumler.length ? " · son " + olcumler.length + " ölçüm gösteriliyor" : ""), hata);
+        olcumler.forEach(function (o) {
+          const kart = document.createElement("button");
+          kart.type = "button";
+          kart.className = "gemi-karti";
+          const ust = document.createElement("div");
+          ust.className = "gemi-karti-ust";
+          ust.append(yaziKutusu("span", "gemi-karti-ad", o.no), yaziKutusu("span", "gemi-karti-ok", "›"));
+          kart.append(ust, yaziKutusu("p", "panel-ozet", tarihYaz(o.zaman) + " · " + tankSayisiYaz(o.tank, o.kapanan)),
+                      yaziKutusu("p", "tank-son", o.personel));
+          kart.addEventListener("click", function () {
+            panelNo = o.no;
+            panelOlcum = null;
+            panelTaze = false;
+            ekranaGit("gazOlcum");
+          });
+          kutu.appendChild(kart);
+        });
+      }
+      document.getElementById("panelYer").addEventListener("change", function () {
+        panelYeri = this.value;
+        panelListesiniYukle();
+      });
+      document.getElementById("panelListeTekrarButonu").addEventListener("click", panelListesiniYukle);
+
+      // ---------- Panel: bir ölçüm ----------
+      function panelOlcumunuAc() {
+        if (panelTaze && panelOlcum) { // az önce düzeltildi: sunucunun cevabındaki hâli gösterilir
+          panelTaze = false;
+          panelOlcumunuCiz(false, "");
+        } else {
+          panelOlcumunuYukle();
+        }
+      }
+
+      async function panelOlcumunuYukle() {
+        panelOlcumunuCiz(true, "");
+        const cevap = await panelSor("olcum", { islem: "gazYonetimOlcum", no: panelNo });
+        if (!cevap) return;
+        panelOlcum = cevap.tamam ? cevap.olcum : null;
+        panelOlcumunuCiz(false, cevap.tamam ? "" : cevap.hata);
+      }
+
+      function panelOlcumunuCiz(yukleniyor, hata) {
+        const o = panelOlcum;
+        document.getElementById("panelOlcumNo").textContent = panelNo;
+        document.getElementById("panelOlcumAlt").textContent = o ? o.proje : "";
+        panelBilgisiYaz("panelOlcum", yukleniyor && !o ? "Yükleniyor…" : "", hata);
+        document.getElementById("panelOlcumIcerik").hidden = !o;
+        if (!o) return;
+
+        const bilgiler = document.getElementById("panelOlcumBilgileri");
+        bilgiler.innerHTML = "";
+        const cihazlar = [o.uzman ? o.uzman + " (uzman)" : "", o.gemiCihazi ? o.gemiCihazi + " (gemi)" : ""].filter(Boolean).join(", ");
+        [["Yer", o.proje], ["Lokasyon", o.lokasyon], ["Ölçüm", tarihYaz(o.zaman)], ["Ölçen", o.personel], ["Cihazlar", cihazlar],
+         ["Gönderim", tarihYaz(o.gonderim)], ["Fotoğraf", o.fotograf ? "Var (gemi raporundaki bağlantıdan açılır)" : "Yok"]].forEach(function (b) {
+          if (b[1]) bilgiler.append(yaziKutusu("dt", "", b[0]), yaziKutusu("dd", "", b[1]));
+        });
+
+        const sayi = o.alanlar.length + o.kapananlar.length;
+        document.getElementById("panelTankBasligi").textContent = "Tanklar (" + sayi + ")";
+        const kutu = document.getElementById("panelTanklar");
+        kutu.innerHTML = "";
+        const dugmeler = (tank, kapanan) => [
+          yaziKutusu("span", "bosluk", ""),
+          dugmeYap("satir-dugme", "Düzelt", () => duzeltmeyiAc(kapanan ? "kapanan" : "tank", tank), tank.ad + " kaydını düzelt"),
+          dugmeYap("satir-dugme sil", "Sil", () => panelSilmeyiSor(tank, kapanan), tank.ad + " kaydını sil")
+        ];
+        o.alanlar.forEach(a => kutu.appendChild(olcumSatiriYap(Object.assign({}, a, { saat: tarihYaz(a.zaman) }), dugmeler(a, false))));
+        o.kapananlar.forEach(k => kutu.appendChild(olcumSatiriYap({ ad: k.ad, saat: tarihYaz(k.zaman) }, dugmeler(k, true))));
+      }
+      document.getElementById("panelOlcumTekrarButonu").addEventListener("click", panelOlcumunuYukle);
+      document.getElementById("panelUstDuzeltButonu").addEventListener("click", () => duzeltmeyiAc("ust", null));
+      document.getElementById("panelTumunuSilButonu").addEventListener("click", () => panelSilmeyiSor(null, false));
+
+      function raporNotu(cevap) {
+        return cevap.rapor === "guncel" ? "Geminin raporu da güncellendi." : "Geminin raporu 10 dakika içinde güncellenir.";
+      }
+
+      // tank: silinecek tank ya da kapanış (null: ölçümün tamamı). Son kayıt da silinirse ölçüm tümüyle silinmiş olur.
+      function panelSilmeyiSor(tank, kapanan) {
+        const o = panelOlcum;
+        if (panelMesgul || !o) return;
+        const tumu = !tank || o.alanlar.length + o.kapananlar.length === 1;
+        const sonuc = "Hiç yapılmamış sayılır: geminin raporundan, güncel bilgilerden ve Liman Başkanlığı sayılarından çıkar.";
+        gazSor({
+          baslik: tumu ? o.no + " tümüyle silinsin mi?" : tank.ad + (kapanan ? " kapanış kaydı" : " ölçümü") + " silinsin mi?",
+          yazi: (tumu ? o.proje + " · " + tankSayisiYaz(o.alanlar.length, o.kapananlar.length) + (o.fotograf ? ". Fotoğrafları da Drive'ın çöp kutusuna taşınır. " : ". ") + sonuc
+                 : kapanan ? "Tank kapanmamış sayılır, raporun Kapanan Tanklar listesinden çıkar."
+                 : o.no + " içindeki bu tank silinir. " + sonuc) + " Geri alınamaz.",
+          evet: tumu ? "Tümünü Sil" : "Sil",
+          hayir: "Vazgeç",
+          tehlikeli: true,
+          onay: () => panelSil(tumu ? { no: o.no } : { no: o.no, tank: tank.ad, kapanan: kapanan }, tumu ? o.no + " silindi. " : tank.ad + " silindi. ")
+        });
+      }
+
+      async function panelSil(istek, silindiYazisi) {
+        const cevap = await panelIsiYap("Siliniyor… Geminin raporu da güncelleniyor.", Object.assign({ islem: "gazSil" }, istek));
+        if (!cevap) return;
+        if (!cevap.tamam) {
+          panelOlcumunuCiz(false, cevap.hata);
+          window.scrollTo(0, 0);
+          return;
+        }
+        bilgiBalonuGoster(silindiYazisi + raporNotu(cevap), "");
+        if (cevap.silindi) {
+          panelNo = "";
+          panelOlcum = null;
+          bolumeDon("gazOlcumler");
+        } else if (cevap.olcum) {
+          panelOlcum = cevap.olcum;
+          panelOlcumunuCiz(false, "");
+        } else {
+          panelOlcumunuYukle();
+        }
+      }
+
+      // ---------- Panel: düzeltme ----------
+      // duzeltilen: { tip: "tank" | "kapanan" | "ust", kayit: düzeltilen tank ya da kapanış, ilk: ekran açıldığındaki bilgiler }
+      let duzeltilen = null;
+
+      function duzeltmeyiAc(tip, kayit) {
+        const o = panelOlcum;
+        if (panelMesgul || !o) return;
+        const ust = tip === "ust";
+        const yalnizKapanan = !o.alanlar.length; // ölçüm yoksa cihaz ve ölçüm zamanı da yoktur
+        const goster = (id, gorunsun) => { document.getElementById(id).hidden = !gorunsun; };
+        const yaz = (id, deger) => { document.getElementById(id).value = deger; };
+        document.getElementById("gazDuzeltBasligi").textContent = ust ? "Ölçüm Bilgilerini Düzelt" : tip === "tank" ? "Tank Ölçümünü Düzelt" : "Kapanan Tankı Düzelt";
+        document.getElementById("gazDuzeltAlt").textContent = o.no + " · " + o.proje;
+        goster("duzeltYerKutusu", ust);
+        goster("duzeltAdKutusu", tip === "kapanan");
+        goster("duzeltZamanKutusu", !ust || !yalnizKapanan);
+        goster("duzeltCihazKutusu", ust && !yalnizKapanan);
+        goster("duzeltKartYuvasi", tip === "tank");
+
+        document.getElementById("duzeltZamanEtiketi").textContent = tip === "kapanan" ? "Kapanma Tarihi ve Saati" : "Ölçüm Tarihi ve Saati";
+        document.getElementById("duzeltZamani").max = kutuIcinZaman(new Date());
+        yaz("duzeltZamani", kutuIcinZaman(new Date(ust ? o.zaman : kayit.zaman)));
+        const not = document.getElementById("duzeltZamanNotu");
+        not.textContent = ust ? "Başka bir gün seçerseniz tankların saatleri aynı kalır, günleri de değişir." : "";
+        not.hidden = !ust;
+        if (tip === "kapanan") yaz("duzeltKapananAdi", kayit.ad);
+        if (tip === "tank") {
+          kartiTasi("duzeltKartYuvasi");
+          kartiAc(Object.assign({}, kayit, { panel: true, tank: kayit.ad, saat: saatYazisi(new Date(kayit.zaman)) }));
+        }
+        if (ust) {
+          secimYap("duzeltLokasyon", o.lokasyon);
+          const diger = o.lokasyon === DIGER_LOKASYON;
+          const secim = document.getElementById("duzeltGemi");
+          secim.innerHTML = "";
+          const adlar = (LISTELER[GEMILER_LOKASYONU] || []).slice();
+          if (!diger && !adlar.some(ad => ad === o.proje)) adlar.unshift(o.proje); // listeden çıkarılmış gemi
+          [""].concat(adlar).forEach(function (ad) {
+            const secenek = yaziKutusu("option", "", ad || "Gemi / proje seçin");
+            secenek.value = ad;
+            secim.appendChild(secenek);
+          });
+          secim.value = diger ? "" : o.proje;
+          yaz("duzeltDigerYer", diger ? o.proje : "");
+          yaz("duzeltUzman", o.uzman);
+          yaz("duzeltGemiCihazi", o.gemiCihazi);
+          duzeltYeriniAyarla();
+        }
+        ["duzeltYer", "duzeltAd", "duzeltZaman", "duzeltCihaz"].forEach(ad => soruHatasi(ad, ""));
+        duzeltmeHatasi("");
+        duzeltilen = { tip: tip, kayit: kayit };
+        duzeltilen.ilk = duzeltmeOzeti();
+        ekranaGit("gazDuzelt");
+      }
+
+      function duzeltYeriniAyarla() {
+        const diger = seciliDeger("duzeltLokasyon") === DIGER_LOKASYON;
+        document.getElementById("duzeltYerEtiketi").textContent = diger ? "Lokasyon Adı" : "Gemi / Proje";
+        document.getElementById("duzeltGemi").hidden = diger;
+        document.getElementById("duzeltDigerYer").hidden = !diger;
+      }
+      document.querySelectorAll('input[name="duzeltLokasyon"]').forEach(k => k.addEventListener("change", duzeltYeriniAyarla));
+
+      function duzeltmeHatasi(mesaj) {
+        const kutu = document.getElementById("duzeltHatasi");
+        kutu.textContent = mesaj || "";
+        kutu.hidden = !mesaj;
+      }
+
+      function duzeltmeOku() {
+        const deger = id => document.getElementById(id).value;
+        const okunan = { zaman: deger("duzeltZamani") };
+        if (duzeltilen.tip === "tank") okunan.kart = kartiOku();
+        if (duzeltilen.tip === "kapanan") okunan.ad = deger("duzeltKapananAdi");
+        if (duzeltilen.tip === "ust") {
+          okunan.lokasyon = seciliDeger("duzeltLokasyon");
+          okunan.proje = deger(okunan.lokasyon === DIGER_LOKASYON ? "duzeltDigerYer" : "duzeltGemi").trim();
+          okunan.uzman = deger("duzeltUzman").trim();
+          okunan.gemiCihazi = deger("duzeltGemiCihazi").trim();
+        }
+        return okunan;
+      }
+      function duzeltmeOzeti() { return JSON.stringify(duzeltmeOku()); }
+      function duzeltmeDegistiMi() { return !!duzeltilen && duzeltmeOzeti() !== duzeltilen.ilk; }
+
+      // Kartın soruları: panelde ad kutusu her zaman açık, saat ayrı kutuda; aynı ölçümde aynı tank iki kez olamaz
+      const PANEL_KART_SORULARI = Object.assign({}, KART_SORULARI, { alanAdi: k => panelAdHatasi(k.ad), alanSaati: () => "" });
+      function kartinSorulari() { return gorunenEkran === "gazDuzelt" ? PANEL_KART_SORULARI : KART_SORULARI; }
+      function panelAdHatasi(ad) {
+        if (!ad.trim()) return "Tankın adını yazın (örn. COT 1).";
+        const digerleri = panelOlcum.alanlar.concat(panelOlcum.kapananlar).filter(t => t !== duzeltilen.kayit);
+        return digerleri.some(t => tankKodu(t.ad) === tankKodu(ad)) ? "Bu ölçümde bu adla bir tank zaten var." : "";
+      }
+
+      // Ekrandaki düzeltmeyi denetler ve sunucuya gidecek isteği hazırlar; eksik varsa gösterir ve null verir
+      function duzeltmeIstegi() {
+        const d = duzeltilen, o = panelOlcum, okunan = duzeltmeOku();
+        const ust = d.tip === "ust";
+        const hatalar = {
+          duzeltYer: ust && !okunan.proje ? (okunan.lokasyon === DIGER_LOKASYON ? "Lokasyonun adını yazın." : "Gemiyi / projeyi seçin.") : "",
+          duzeltAd: d.tip === "kapanan" ? panelAdHatasi(okunan.ad) : "",
+          duzeltZaman: "",
+          duzeltCihaz: ust && o.alanlar.length && !okunan.uzman && !okunan.gemiCihazi ? "En az bir cihaz numarası yazın." : ""
+        };
+        // Zaman değiştirilmediyse kayıttaki hâli (saniyesiyle) gönderilir
+        const eskiZaman = ust ? o.zaman : d.kayit.zaman;
+        let zaman = eskiZaman;
+        if (okunan.zaman !== kutuIcinZaman(new Date(eskiZaman))) {
+          hatalar.duzeltZaman = zamanHatasi("duzeltZamani");
+          if (!hatalar.duzeltZaman) zaman = kutudakiZaman("duzeltZamani").getTime();
+        }
+        let ilkEksik = null;
+        for (const ad in hatalar) {
+          soruHatasi(ad, hatalar[ad]);
+          if (hatalar[ad] && !ilkEksik) ilkEksik = ad;
+        }
+        if (ilkEksik) {
+          document.querySelector('[data-soru="' + ilkEksik + '"]').scrollIntoView({ behavior: "smooth", block: "center" });
+          return null;
+        }
+        if (ust) {
+          return { islem: "gazUstDuzelt", no: o.no, ust: { lokasyon: okunan.lokasyon, proje: okunan.proje, olcumZamani: zaman,
+                                                          uzmanCihazi: okunan.uzman, gemiCihazi: okunan.gemiCihazi } };
+        }
+        if (d.tip === "kapanan") {
+          return { islem: "gazDuzelt", no: o.no, tank: d.kayit.ad, kapanan: true, alan: { ad: tankAdiYaz(okunan.ad), zaman: zaman } };
+        }
+        const k = okunan.kart;
+        if (!kartiDenetle(k)) return null;
+        const degerler = {};
+        GAZLAR.forEach(g => { degerler[g.kod] = gazSayisiOku(k.degerler[g.kod]); });
+        return { islem: "gazDuzelt", no: o.no, tank: d.kayit.ad, kapanan: false, alan: {
+          ad: tankAdiYaz(k.ad), tur: k.tur, zaman: zaman, degerler: degerler, sinif: k.sinif, kategori: k.kategori, aciklama: k.aciklama.trim(),
+          yedinci: k.yedinci ? { ad: k.yedinci.ad.trim(), birim: k.yedinci.birim.trim(), deger: gazSayisiOku(k.yedinci.deger) } : null
+        } };
+      }
+
+      document.getElementById("duzeltKaydetButonu").addEventListener("click", function () {
+        if (panelMesgul || !duzeltilen) return;
+        duzeltmeHatasi("");
+        const istek = duzeltmeIstegi();
+        if (!istek) return;
+        if (!duzeltmeDegistiMi()) {
+          duzeltmeHatasi("Bir değişiklik yapmadınız.");
+          return;
+        }
+        duzeltmeyiKaydet(istek);
+      });
+
+      async function duzeltmeyiKaydet(istek) {
+        const cevap = await panelIsiYap("Kaydediliyor… Geminin raporu da güncelleniyor.", istek);
+        if (!cevap) return;
+        if (cevap.adSorusu) { // tankın eski adıyla başka ölçümler de var
+          const a = cevap.adSorusu;
+          gazSor({
+            baslik: a.eski + " adı nerelerde değişsin?",
+            yazi: "Bu gemide " + a.eski + " adıyla " + a.diger + " kayıt daha var. Tankın adı baştan yanlışsa bu ölçüm ve sonrakiler " + a.yeni +
+                  " olsun. Yalnızca bu ölçüm yanlış tanka yazıldıysa sadece bu ölçümü değiştirin. Daha eski günlerin raporları eski adla kalır.",
+            evet: "Bu Ölçüm ve Sonrakiler",
+            onay: () => duzeltmeyiKaydet(Object.assign({}, istek, { adKapsami: "sonrakiler" })),
+            ara: "Yalnızca Bu Ölçüm",
+            araIslem: () => duzeltmeyiKaydet(Object.assign({}, istek, { adKapsami: "tek" })),
+            hayir: "Vazgeç"
+          });
+          return;
+        }
+        if (!cevap.tamam) {
+          duzeltmeHatasi(cevap.hata);
+          return;
+        }
+        duzeltilen = null; // kaydedildi: çıkarken sorulmaz
+        panelOlcum = cevap.olcum || null;
+        panelTaze = !!cevap.olcum;
+        bilgiBalonuGoster(cevap.degismedi ? "Bilgiler zaten böyle kayıtlı; bir şey değişmedi." : "Değişiklik kaydedildi. " + raporNotu(cevap), "");
+        bolumeDon("gazOlcum");
+      }
+
+      // ---------- Panel: Liman Başkanlığı sayıları (yalnızca ekranda) ----------
+      // Sunucudan gelir: { satirlar: [{ gemi, gab, sci, sgci }], projeler: [seçilebilecek bütün projeler] }
+      let limanVerisi = null;
+      let limanSecilenler = []; // seçilen projeler; boşsa hepsi
+
+      function limanSifirla() {
+        limanVerisi = null;
+        limanSecilenler = [];
+        document.getElementById("limanBaslangic").value = "";
+        document.getElementById("limanBitis").value = "";
+        document.getElementById("limanProjeListesi").innerHTML = "";
+      }
+
+      function limanEkraniniAc() {
+        const baslangic = document.getElementById("limanBaslangic"), bitis = document.getElementById("limanBitis");
+        const bugun = kutuIcinZaman(new Date()).slice(0, 10);
+        if (!baslangic.value && !bitis.value) { // ilk açılış: ayın başından bugüne
+          baslangic.value = bugun.slice(0, 8) + "01";
+          bitis.value = bugun;
         }
         limanYukle();
       }
 
-      let limanIstegi = 0;
       async function limanYukle() {
-        const istek = ++limanIstegi;
-        const ay = document.getElementById("limanAy").value;
-        document.getElementById("limanHatasi").hidden = true;
+        const baslangic = document.getElementById("limanBaslangic").value, bitis = document.getElementById("limanBitis").value;
+        const hata = !baslangic ? "Başlangıç tarihini seçin." : !bitis ? "Bitiş tarihini seçin."
+          : baslangic > bitis ? "Başlangıç tarihi, bitiş tarihinden sonra olamaz." : "";
+        panelIstekleri.liman = (panelIstekleri.liman || 0) + 1; // önceki tarihlerin yoldaki cevabı ekrana yazılmasın
         limanVerisi = null;
-        limanTablosunuCiz();
-        document.getElementById("limanOzeti").textContent = "Yükleniyor…";
-        const cevap = await guvenliSor({ islem: "gazLiman", jeton: jetonuOku(), ay: ay });
-        if (istek !== limanIstegi) return;
-        if (cevap.oturumBitti) { oturumuKapat(cevap.hata); return; }
-        if (cevap.tamam) limanVerisi = { satirlar: cevap.satirlar || [] };
-        else {
-          const kutu = document.getElementById("limanHatasi");
-          kutu.textContent = cevap.hata || "Sayılar alınamadı. Tekrar deneyin.";
-          kutu.hidden = false;
+        limanCiz(hata, !hata);
+        if (hata) return;
+        const cevap = await panelSor("liman", { islem: "gazLiman", baslangic: baslangic, bitis: bitis, projeler: [] });
+        if (!cevap) return;
+        if (cevap.tamam) {
+          limanVerisi = { satirlar: cevap.satirlar || [], projeler: cevap.projeler || [] };
+          limanProjeleriniCiz();
         }
-        limanTablosunuCiz();
+        limanCiz(cevap.tamam ? "" : cevap.hata, false);
       }
-      document.getElementById("limanAy").addEventListener("change", limanYukle);
+      ["limanBaslangic", "limanBitis"].forEach(id => document.getElementById(id).addEventListener("change", limanYukle));
 
-      function limanTablosunuCiz() {
+      // Proje listesi: "Tümü" ya da bir veya birkaç proje
+      function limanProjeleriniCiz() {
+        const kutu = document.getElementById("limanProjeListesi");
+        limanSecilenler = limanSecilenler.filter(ad => limanVerisi.projeler.indexOf(ad) >= 0);
+        kutu.innerHTML = "";
+        ["Tümü"].concat(limanVerisi.projeler).forEach(function (ad, sira) {
+          const etiket = document.createElement("label");
+          const girdi = document.createElement("input");
+          girdi.type = "checkbox";
+          girdi.dataset.proje = sira ? ad : "";
+          girdi.addEventListener("change", function () {
+            if (!sira) limanSecilenler = [];
+            else if (this.checked) limanSecilenler.push(ad);
+            else limanSecilenler = limanSecilenler.filter(p => p !== ad);
+            limanSeciminiYaz();
+            limanCiz("", false);
+          });
+          etiket.append(girdi, yaziKutusu("span", "", ad));
+          kutu.appendChild(etiket);
+        });
+        limanSeciminiYaz();
+      }
+
+      function limanSeciminiYaz() {
+        document.querySelectorAll("#limanProjeListesi input").forEach(function (girdi) {
+          girdi.checked = girdi.dataset.proje ? limanSecilenler.indexOf(girdi.dataset.proje) >= 0 : !limanSecilenler.length;
+        });
+        document.getElementById("limanProjeOzeti").textContent =
+          !limanSecilenler.length ? "Tümü" : limanSecilenler.length === 1 ? limanSecilenler[0] : limanSecilenler.length + " proje seçili";
+      }
+
+      function limanCiz(hata, yukleniyor) {
         const govde = document.getElementById("limanTablosu");
         const alt = document.getElementById("limanToplami");
         govde.innerHTML = "";
         alt.innerHTML = "";
-        const satirlar = limanVerisi ? limanVerisi.satirlar : [];
-        const toplam = { gab: 0, sci: 0, sgci: 0 };
-        satirlar.forEach(function (s) {
+        const satirEkle = function (kutu, hucreler) {
           const tr = document.createElement("tr");
-          [s.gemi, s.gab, s.sci, s.sgci].forEach(d => tr.appendChild(yaziKutusu("td", "", String(d))));
-          govde.appendChild(tr);
-          toplam.gab += s.gab; toplam.sci += s.sci; toplam.sgci += s.sgci;
-        });
-        const tr = document.createElement("tr");
-        ["Toplam " + satirlar.length + " gemi / proje", toplam.gab, toplam.sci, toplam.sgci].forEach(d => tr.appendChild(yaziKutusu("td", "", String(d))));
-        alt.appendChild(tr);
-        document.getElementById("limanOzeti").textContent =
-          "Gazdan Arındırma Belgesi = bütün belgeler; Sıcak / Soğuk Çalışma İzni = o türdeki belgeler. Diğer Lokasyonlar sayılmaz.";
+          hucreler.forEach(h => tr.appendChild(yaziKutusu("td", "", String(h))));
+          kutu.appendChild(tr);
+        };
+        if (limanVerisi) {
+          // Seçilen projenin bu tarihlerde ölçümü yoksa sıfırla görünür
+          const satirlar = !limanSecilenler.length ? limanVerisi.satirlar
+            : limanVerisi.projeler.filter(ad => limanSecilenler.indexOf(ad) >= 0).map(ad =>
+                limanVerisi.satirlar.find(s => tankKodu(s.gemi) === tankKodu(ad)) || { gemi: ad, gab: 0, sci: 0, sgci: 0 });
+          const toplam = alan => satirlar.reduce((t, s) => t + s[alan], 0);
+          satirlar.forEach(s => satirEkle(govde, [s.gemi, s.gab, s.sci, s.sgci]));
+          satirEkle(alt, ["Toplam " + satirlar.length + " gemi / proje", toplam("gab"), toplam("sci"), toplam("sgci")]);
+        }
+        const hataKutusu = document.getElementById("limanHatasi");
+        hataKutusu.textContent = hata || "";
+        hataKutusu.hidden = !hata;
+        document.getElementById("limanOzeti").textContent = hata ? "" : yukleniyor ? "Yükleniyor…"
+          : gunuYaz(document.getElementById("limanBaslangic").value) + " – " + gunuYaz(document.getElementById("limanBitis").value) +
+            " arası (iki gün de dahil). Gazdan Arındırma Belgesi = bütün belgeler; Sıcak / Soğuk Çalışma İzni = o türdeki belgeler. Diğer Lokasyonlar sayılmaz.";
       }
+
+      // ---------- Panel: işlem kayıtları ----------
+      async function panelIslemleriniYukle() {
+        const kutu = document.getElementById("panelIslemListesi");
+        if (!kutu.children.length) panelBilgisiYaz("panelIslem", "Yükleniyor…", "");
+        const cevap = await panelSor("islemler", { islem: "gazIslemKayitlari" });
+        if (!cevap) return;
+        kutu.innerHTML = "";
+        if (!cevap.tamam) {
+          panelBilgisiYaz("panelIslem", "", cevap.hata);
+          return;
+        }
+        panelBilgisiYaz("panelIslem", !cevap.toplam ? "Panelde henüz bir işlem yapılmadı."
+          : cevap.toplam + " işlem · en yenisi üstte" + (cevap.toplam > cevap.islemler.length ? " · son " + cevap.islemler.length + " işlem gösteriliyor, tamamı E-Tabloda" : ""), "");
+        cevap.islemler.forEach(function (i) {
+          const silme = / silindi$/.test(i.islem);
+          const kart = document.createElement("div");
+          kart.className = "islem-karti" + (silme ? " silme" : "");
+          const ust = document.createElement("div");
+          ust.className = "islem-ust";
+          ust.append(yaziKutusu("strong", "", i.islem), yaziKutusu("span", "", tarihYaz(i.tarih)));
+          kart.append(ust, yaziKutusu("p", "islem-yer", [i.no, i.gemi, i.tank].filter(Boolean).join(" · ")), yaziKutusu("p", "islem-kisi", i.kisi));
+          const fark = document.createElement("dl");
+          fark.className = "islem-fark" + (silme ? " tek" : "");
+          (silme ? [["Silinen bilgi", i.eski]] : [["Eski", i.eski], ["Yeni", i.yeni]]).forEach(function (f) {
+            if (!f[1]) return;
+            const hucre = document.createElement("div");
+            hucre.append(yaziKutusu("dt", "", f[0]), yaziKutusu("dd", "", f[1]));
+            fark.appendChild(hucre);
+          });
+          if (i.eski.length + i.yeni.length > 300) { // uzun kayıt dokununca açılır
+            const kutu2 = document.createElement("details");
+            kutu2.className = "ozet-bilgi";
+            kutu2.append(yaziKutusu("summary", "", silme ? "Silinen bilgiyi göster" : "Eski ve yeni bilgiyi göster"), fark);
+            kart.appendChild(kutu2);
+          } else {
+            kart.appendChild(fark);
+          }
+          kutu.appendChild(kart);
+        });
+      }
+      document.getElementById("panelIslemTekrarButonu").addEventListener("click", panelIslemleriniYukle);
 
       // =========================================================
       // 15. BAŞLAT
