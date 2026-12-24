@@ -1495,7 +1495,11 @@
 
       /* Gaz değerleri: telefonda iki sütun, genişte üç */
       .gaz-izgara { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-      @media (min-width: 480px) { .gaz-izgara { grid-template-columns: repeat(3, 1fr); } }
+      .gaz-kutu:last-child { grid-column: 1 / -1; } /* beşinci gaz: yanı boş kalmasın */
+      @media (min-width: 480px) {
+        .gaz-izgara { grid-template-columns: repeat(3, 1fr); }
+        .gaz-kutu:last-child { grid-column: span 2; }
+      }
       .gaz-kutu { padding: 10px; border: 2px solid var(--cerceve); border-radius: 8px; background-color: var(--yuzey); }
       .gaz-kutu label { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-bottom: 6px; }
       .gaz-ad { color: var(--baslik); font-size: 15px; font-weight: 800; }
@@ -1579,7 +1583,7 @@
       .olcum-karti.eski { opacity: 0.6; }
       .olcum-karti-ust { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .olcum-karti-ad { flex: 1; min-width: 0; font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
-      .olcum-degerleri { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; margin: 10px 0 8px; padding: 8px 4px; border-radius: 8px; background-color: var(--zemin); text-align: center; }
+      .olcum-degerleri { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin: 10px 0 8px; padding: 8px 4px; border-radius: 8px; background-color: var(--zemin); text-align: center; }
       .olcum-degerleri dt { color: var(--gri); font-size: 10px; font-weight: 800; }
       .olcum-degerleri dd { margin: 2px 0 0; font-size: 15px; font-weight: 800; }
       .olcum-karti-alt { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; color: var(--gri); font-size: 12px; font-weight: 600; }
@@ -1634,6 +1638,21 @@
       .proje-listesi { max-height: 300px; padding: 0 14px 8px; overflow-y: auto; }
       .proje-listesi label { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--izgara); font-size: 14px; font-weight: 600; cursor: pointer; }
       .proje-listesi input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--buton); }
+      .liman-bolumu { margin-bottom: 20px; }
+      .liman-bolumu h2 { margin: 0 0 8px; }
+
+      /* Belge hazırlama */
+      .belge-olcumleri { max-height: none; padding-bottom: 0; }
+      .belge-olcumleri label { padding: 10px 0; }
+      .belge-olcumleri label:first-child { border-top: none; }
+      .belge-olcumleri span { display: block; }
+      .belge-olcumleri .soluk { margin-top: 2px; color: var(--gri); font-size: 12px; }
+      .belge-olcumleri .belgeli { margin-top: 2px; color: var(--basari-yazi); font-size: 12px; font-weight: 700; }
+      .belge-uyarilari { margin: 0 0 18px; padding: 12px 14px 12px 30px; border: 1px solid var(--bekle-cizgi); border-radius: 8px; background-color: var(--bekle-zemin); color: var(--bekle-yazi); font-size: 13px; font-weight: 600; line-height: 1.45; }
+      .belge-uyarilari li + li { margin-top: 6px; }
+      #belgeOnayIcerik .kart { margin-bottom: 18px; }
+      .hazir-karti a { text-align: center; text-decoration: none; }
+      .hazir-karti p { overflow-wrap: anywhere; }
 
       /* İşlem kayıtları */
       .islem-karti { margin-bottom: 10px; padding: 12px 14px; border: 1px solid var(--cerceve); border-left: 5px solid var(--baslik); border-radius: 10px; background-color: var(--yuzey); }
@@ -2357,7 +2376,7 @@
               <button id="sifreButonu" type="submit" class="ana-buton">Şifreyi Değiştir</button>
             </form>
 
-            <p class="surum">İSÇG Departmanı · Sürüm 20</p>
+            <p class="surum">İSÇG Departmanı · Sürüm 21</p>
           </div>
         </section>
 
@@ -2562,14 +2581,15 @@
                   <h3 class="gaz-alt-baslik">Gaz Değerleri</h3>
                   <div id="gazIzgarasi" class="gaz-izgara"></div>
 
-                  <!-- 7. gaz: yalnızca "Gaz Ekle"ye basılınca açılır; adı, birimi ve değeri elle yazılır -->
+                  <!-- Diğer gaz (NH₃, SO₂ ...): yalnızca "Gaz Ekle"ye basılınca açılır; adı, birimi ve değeri elle yazılır -->
                   <div id="yedinciGaz" class="yedinci-gaz" hidden>
                     <div class="yedinci-ust">
-                      <span class="gaz-ad">7. Gaz</span>
+                      <span class="gaz-ad">Diğer Gaz</span>
                       <button id="yedinciKaldir" type="button" class="kucuk-dugme sil">Kaldır</button>
                     </div>
                     <div class="yedinci-alanlar">
-                      <label>Gazın Adı<input id="yedinciAd" class="alan" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Örn. SO₂"></label>
+                      <label>Gazın Adı<input id="yedinciAd" class="alan" type="text" maxlength="20" list="gazOnerileri" autocomplete="off" autocapitalize="characters" placeholder="Örn. NH₃"></label>
+                      <datalist id="gazOnerileri"><option value="NH₃"></option><option value="SO₂"></option></datalist>
                       <label>Birimi<input id="yedinciBirim" class="alan" type="text" maxlength="15" autocomplete="off" placeholder="Örn. ppm"></label>
                       <label>Değer<input id="yedinciDeger" class="alan" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
                     </div>
@@ -2622,7 +2642,7 @@
             <div id="eklenenBolumu" class="gaz-bolum">
               <h2 class="gaz-bolum-baslik"><span class="kural-no">3</span><span id="eklenenBasligi">Bu Ölçümde Eklenenler</span></h2>
               <div id="eklenenAlanlar"></div>
-              <p class="ipucu">Raporda tanklar bu sırayla yazılır; sırayı ▲ ▼ ile değiştirebilirsiniz. Sadece Giriş, Soğuk ve Sıcak Çalışma ayrı belgelerdir, bir belgede en fazla 10 tank olur. Gönderene kadar her şeyi düzeltebilirsiniz; gönderdikten sonra ölçüm değiştirilemez.</p>
+              <p class="ipucu">Raporda tanklar bu sırayla yazılır; sırayı ▲ ▼ ile değiştirebilirsiniz. Bir belgeye en fazla 20 tank yazılır. Gönderene kadar her şeyi düzeltebilirsiniz; gönderdikten sonra ölçüm değiştirilemez.</p>
             </div>
 
             <!-- 4. Fotoğraflar: zorunlu değil, geminin o günkü klasörüne gider -->
@@ -2728,10 +2748,12 @@
 
           <div class="icerik">
             <button type="button" class="geri-link" data-geri="gaz">← Gaz Ölçüme Dön</button>
+            <button id="belgeHazirlaButonu" type="button" class="ana-buton">Belge Hazırla</button>
+            <p class="panel-aciklama">Gazdan Arındırma, Sıcak ve Soğuk Çalışma belgelerinin PDF çıktısı.</p>
             <button id="panelOlcumlerButonu" type="button" class="ana-buton">Ölçümleri Düzelt / Sil</button>
             <p class="panel-aciklama">Sahadan yanlış gönderilen ölçümü düzeltin ya da silin.</p>
             <button id="limanRaporuButonu" type="button" class="ana-buton">Liman Başkanlığı Sayıları</button>
-            <p class="panel-aciklama">Seçtiğiniz tarihler ve projeler için belge sayıları.</p>
+            <p class="panel-aciklama">Seçtiğiniz tarihler, uzman ve projeler için belge sayıları.</p>
             <button id="panelIslemlerButonu" type="button" class="ana-buton">İşlem Kayıtları</button>
             <p class="panel-aciklama">Panelde kim, ne zaman, neyi düzeltti ya da sildi.</p>
           </div>
@@ -2870,18 +2892,37 @@
                 <input id="limanBitis" class="alan" type="date" min="2000-01-01">
               </div>
             </div>
+            <div id="limanUzmanKutusu" class="gaz-soru" hidden>
+              <label class="gaz-alt-baslik" for="limanUzmani">Belgeyi İmzalayan Uzman</label>
+              <select id="limanUzmani" class="alan"></select>
+            </div>
             <details id="limanProjeler" class="proje-secimi">
               <summary>Projeler: <span id="limanProjeOzeti">Tümü</span></summary>
               <div id="limanProjeListesi" class="proje-listesi"></div>
             </details>
-            <div class="tablo-kutusu">
-              <table class="liman-tablosu">
-                <thead>
-                  <tr><th>Gemi / Proje</th><th>Gazdan Arındırma Belgesi</th><th>Sıcak Çalışma İzni</th><th>Soğuk Çalışma İzni</th></tr>
-                </thead>
-                <tbody id="limanTablosu"></tbody>
-                <tfoot id="limanToplami"></tfoot>
-              </table>
+            <div id="limanBelgeliler" class="liman-bolumu">
+              <h2 class="ara-baslik">Hazırlanan Belgeler</h2>
+              <div class="tablo-kutusu">
+                <table class="liman-tablosu">
+                  <thead>
+                    <tr><th>Gemi / Proje</th><th>Gazdan Arındırma Belgesi</th><th>Sıcak Çalışma İzni</th><th>Soğuk Çalışma İzni</th></tr>
+                  </thead>
+                  <tbody id="limanTablosu"></tbody>
+                  <tfoot id="limanToplami"></tfoot>
+                </table>
+              </div>
+            </div>
+            <div id="limanBelgesizler" class="liman-bolumu" hidden>
+              <h2 class="ara-baslik">Belgesi Uygulamadan Hazırlanmamış Ölçümler</h2>
+              <div class="tablo-kutusu">
+                <table class="liman-tablosu">
+                  <thead>
+                    <tr><th>Gemi / Proje</th><th>Gazdan Arındırma Belgesi</th><th>Sıcak Çalışma İzni</th><th>Soğuk Çalışma İzni</th></tr>
+                  </thead>
+                  <tbody id="limanBelgesizTablosu"></tbody>
+                  <tfoot id="limanBelgesizToplami"></tfoot>
+                </table>
+              </div>
             </div>
             <p id="limanOzeti" class="ipucu" role="status"></p>
             <p id="limanHatasi" class="hata form-hatasi" hidden></p>
@@ -2905,6 +2946,85 @@
               <button id="panelIslemTekrarButonu" type="button" class="ikinci-buton">Tekrar Dene</button>
             </div>
             <div id="panelIslemListesi"></div>
+          </div>
+        </section>
+
+        <!-- 27. EKRAN: BELGE HAZIRLA (gemi → ölçüm günü → o günün ölçümleri) -->
+        <section id="gazBelgeEkrani" hidden>
+          <div class="bant">
+            <div class="bant-ic">
+              <h1>Belge Hazırla</h1>
+              <p>Gemiyi, günü ve ölçümleri seçin.</p>
+            </div>
+          </div>
+
+          <div class="icerik">
+            <button type="button" class="geri-link" data-geri="gazYonetim">← Yönetim Paneline Dön</button>
+            <p id="belgeListeBilgisi" class="liste-bilgisi" role="status"></p>
+            <div id="belgeListeHatasi" class="hata liste-hatasi" hidden>
+              <span id="belgeListeHataYazisi"></span>
+              <button id="belgeListeTekrarButonu" type="button" class="ikinci-buton">Tekrar Dene</button>
+            </div>
+            <div id="belgeSecimi" hidden>
+              <div class="soru gaz-soru">
+                <label class="gaz-alt-baslik" for="belgeGemisi">Gemi / Proje</label>
+                <select id="belgeGemisi" class="alan"></select>
+              </div>
+              <div id="belgeGunKutusu" class="soru gaz-soru">
+                <label class="gaz-alt-baslik" for="belgeGunu">Ölçüm Günü</label>
+                <select id="belgeGunu" class="alan"></select>
+              </div>
+              <div id="belgeOlcumKutusu" class="soru gaz-soru" data-soru="belgeOlcumleri">
+                <h3 class="gaz-alt-baslik">Belgeye Yazılacak Ölçümler</h3>
+                <div class="proje-secimi"><div id="belgeOlcumleri" class="proje-listesi belge-olcumleri"></div></div>
+                <p class="alan-hatasi" hidden></p>
+              </div>
+              <button id="belgeDevamButonu" type="button" class="ana-buton">Devam</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 28. EKRAN: BELGE BİLGİLERİ (özet, imzalayacak uzman, ilk tankın saati → PDF) -->
+        <section id="gazBelgeOnayEkrani" hidden>
+          <div class="bant">
+            <div class="bant-ic">
+              <h1>Belge Bilgileri</h1>
+              <p id="belgeOnayAlt"></p>
+            </div>
+          </div>
+
+          <div class="icerik">
+            <button type="button" class="geri-link" data-geri="gazBelge">← Ölçüm Seçimine Dön</button>
+            <p id="belgeOnayBilgisi" class="liste-bilgisi" role="status" hidden></p>
+            <div id="belgeOnayHatasi" class="hata liste-hatasi" hidden>
+              <span id="belgeOnayHataYazisi"></span>
+              <button id="belgeOnayTekrarButonu" type="button" class="ikinci-buton">Tekrar Dene</button>
+            </div>
+            <div id="belgeOnayIcerik" class="panel-icerik" hidden>
+              <div class="kart"><dl id="belgeOzeti" class="bk-bilgiler"></dl></div>
+              <ul id="belgeUyarilari" class="belge-uyarilari" hidden></ul>
+              <div class="soru gaz-soru" data-soru="belgeUzmani">
+                <label class="gaz-alt-baslik" for="belgeUzmani">Belgeyi İmzalayacak Uzman</label>
+                <select id="belgeUzmani" class="alan"></select>
+                <p class="alan-hatasi" hidden></p>
+              </div>
+              <div class="soru gaz-soru" data-soru="belgeSaati">
+                <label class="gaz-alt-baslik" for="belgeSaati">İlk Tankın Saati</label>
+                <input id="belgeSaati" class="alan" type="time" step="60">
+                <p id="belgeSaatNotu" class="ipucu"></p>
+                <p class="alan-hatasi" hidden></p>
+              </div>
+              <button id="belgeYapButonu" type="button" class="ana-buton">Belgeyi Hazırla</button>
+              <p id="belgeYapHatasi" class="hata form-hatasi" role="alert" hidden></p>
+            </div>
+            <div id="belgeSonucu" class="hazir-karti" role="status" hidden>
+              <h3>Belge Hazır</h3>
+              <p id="belgeSonucYazisi"></p>
+              <p id="belgeHarfNotu" hidden></p>
+              <a id="belgeAcButonu" class="ana-buton" target="_blank">PDF'i Aç / Yazdır</a>
+              <a id="belgeIndirButonu" class="ikinci-buton">Bu Cihaza İndir</a>
+              <button type="button" class="ikinci-buton" data-geri="gazBelge">Başka Belge Hazırla</button>
+            </div>
           </div>
         </section>
 
@@ -3288,7 +3408,9 @@
         gazOlcum: "gazOlcumEkrani",
         gazDuzelt: "gazDuzeltEkrani",
         gazLiman: "gazLimanEkrani",
-        gazIslemler: "gazIslemlerEkrani"
+        gazIslemler: "gazIslemlerEkrani",
+        gazBelge: "gazBelgeEkrani",
+        gazBelgeOnay: "gazBelgeOnayEkrani"
       };
 
       // Şu an görünen ekranın adı ve geçmişteki basamağı (formdan çıkarken uyarı için)
@@ -3303,8 +3425,8 @@
         menu: 0, panel: 1, gozlem: 1, gaz: 1, ayarlar: 1, bekleyen: 1,
         form: 2, basari: 2, liste: 2, yonetim: 2, gozlemForm: 2, gozlemBasari: 2, gozlemListe: 2, kaydedildi: 2,
         gazForm: 2, gazBasari: 2, gazGuncel: 2, gazYonetim: 2,
-        yonetimListe: 3, gazGemi: 3, gazOlcumler: 3, gazLiman: 3, gazIslemler: 3,
-        gazOlcum: 4, gazDuzelt: 5
+        yonetimListe: 3, gazGemi: 3, gazOlcumler: 3, gazLiman: 3, gazIslemler: 3, gazBelge: 3,
+        gazOlcum: 4, gazBelgeOnay: 4, gazDuzelt: 5
       };
       const HER_YERDEN_ACILAN = ["ayarlar", "bekleyen"];
 
@@ -6341,14 +6463,14 @@
       // Gemi Excel dosyalarını sunucu her gönderimde ve her düzeltmede kendisi günceller.
       // =========================================================
 
-      // Ölçülen altı gaz ve hazır değerleri (Gazdan Arındırma Belgesi'nin arka yüzündeki sırayla)
+      // Her tankta ölçülen beş gaz ve hazır değerleri (Gazdan Arındırma Belgesi'nin arka yüzündeki sırayla).
+      // Başka gaz ölçülürse "Gaz Ekle" ile girilir; belgede "Diğer / Other Gas" sütununa yazılır.
       const GAZLAR = [
         { kod: "lel", ad: "LEL", birim: "%", hazir: 0 },
         { kod: "o2", ad: "O₂", birim: "% Vol", hazir: 20.9 },
         { kod: "co", ad: "CO", birim: "ppm", hazir: 0 },
         { kod: "h2s", ad: "H₂S", birim: "ppm", hazir: 0 },
-        { kod: "voc", ad: "VOC", birim: "ppm", hazir: 0 },
-        { kod: "nh3", ad: "NH₃", birim: "ppm", hazir: 0 }
+        { kod: "voc", ad: "VOC", birim: "ppm", hazir: 0 }
       ];
 
       // Belge türleri: her tür ayrı belgelere yazılır, bir belgede en fazla 10 kapalı alan olur
@@ -6357,7 +6479,7 @@
         { deger: "Soğuk", sinif: "soguk", ad: "Soğuk Çalışma" },
         { deger: "Sıcak", sinif: "sicak", ad: "Sıcak Çalışma" }
       ];
-      const BELGE_BASINA_ALAN = 10;
+      const BELGE_BASINA_ALAN = 20;
       const GEMILER_LOKASYONU = "Gemiler ve Projeler";
       const DIGER_LOKASYON = "Diğer Lokasyonlar";
 
@@ -6457,7 +6579,16 @@
       function gazTaslaginiOku() {
         try {
           const okunan = JSON.parse(localStorage.getItem(gazAnahtari(GAZ_TASLAK_ANAHTARI)) || "null");
-          if (okunan && Array.isArray(okunan.alanlar)) return Object.assign(bosGazTaslagi(), okunan);
+          if (okunan && Array.isArray(okunan.alanlar)) {
+            // Sürüm 20'den kalan taslak: ölçülmüş NH₃ "Diğer Gaz"a geçer (kendiliğinden yazılmış 0 ölçülmemiş sayılır)
+            okunan.alanlar.concat(okunan.kart || []).forEach(function (a) {
+              const nh3 = a.degerler ? gazSayisiOku(a.degerler.nh3) : NaN;
+              if (!(nh3 > 0) || a.yedinci) return;
+              a.yedinci = { ad: "NH₃", birim: "ppm", deger: nh3 };
+              delete a.degerler.nh3;
+            });
+            return Object.assign(bosGazTaslagi(), okunan);
+          }
         } catch (hata) { /* bozuksa boş başlanır */ }
         return bosGazTaslagi();
       }
@@ -6600,8 +6731,14 @@
         if (kapanan) parca.push(kapanan + " kapanan tank");
         return parca.join(", ");
       }
-      function belgeSayisi(alanlar) {
-        return BELGE_TURLERI.reduce((t, tur) => t + Math.ceil(alanlar.filter(a => a.tur === tur.deger).length / BELGE_BASINA_ALAN), 0);
+      // Bu tanklardan çıkacak belgeler: Gazdan Arındırma (Ek-1) bütün tankları, Sıcak (Ek-2) ve Soğuk (Ek-3) kendi tanklarını
+      // kapsar; bir belgeye en fazla 20 tank yazılır. "3 belge: 1 Gazdan Arındırma, 1 Sıcak Çalışma, 1 Soğuk Çalışma"
+      // Belge yalnızca gemiler için çıkar; Diğer Lokasyonlar'da boş döner.
+      function belgeOzeti(lokasyon, alanlar) {
+        if (lokasyon === DIGER_LOKASYON || !alanlar.length) return "";
+        const sayilar = [["", "Gazdan Arındırma"], ["Sıcak", "Sıcak Çalışma"], ["Soğuk", "Soğuk Çalışma"]]
+          .map(b => ({ ad: b[1], sayi: Math.ceil(alanlar.filter(a => !b[0] || a.tur === b[0]).length / BELGE_BASINA_ALAN) })).filter(b => b.sayi);
+        return sayilar.reduce((t, b) => t + b.sayi, 0) + " belge: " + sayilar.map(b => b.sayi + " " + b.ad).join(", ");
       }
 
       // ---------- Ekranlar açılırken ----------
@@ -6621,14 +6758,17 @@
         if (ad === "gazOlcum") panelOlcumunuAc();
         if (ad === "gazLiman") limanEkraniniAc();
         if (ad === "gazIslemler") panelIslemleriniYukle();
+        if (ad === "gazBelge") belgeListesiniYukle();
+        if (ad === "gazBelgeOnay") belgeBilgisiniYukle();
       }
 
       // Geçmişte ("geri" / "ileri" tuşu) varılan bir panel ekranı artık açılamıyorsa yerine açılacak ekran
-      const GAZ_PANEL_EKRANLARI = ["gazYonetim", "gazOlcumler", "gazOlcum", "gazDuzelt", "gazLiman", "gazIslemler"];
+      const GAZ_PANEL_EKRANLARI = ["gazYonetim", "gazOlcumler", "gazOlcum", "gazDuzelt", "gazLiman", "gazIslemler", "gazBelge", "gazBelgeOnay"];
       function gazEkraniYerine(ad) {
         if (GAZ_PANEL_EKRANLARI.indexOf(ad) < 0) return ad;
         if (!gazYonetebilir()) return "menu";
         if (ad === "gazDuzelt" || ad === "gazOlcum") return panelNo ? "gazOlcum" : "gazOlcumler"; // yarım kalan düzeltmeye dönülmez
+        if (ad === "gazBelgeOnay" && !belgeSecilen.nolar.length) return "gazBelge";
         return ad;
       }
 
@@ -6708,7 +6848,7 @@
           izgara.appendChild(kutu);
         });
 
-        // 7. gaz: "Gaz Ekle" ile açılır, "Kaldır" ile kapanır
+        // Diğer gaz: "Gaz Ekle" ile açılır, "Kaldır" ile kapanır
         document.getElementById("yedinciEkle").addEventListener("click", function () {
           yedinciGoster(true);
           gazKartiniSakla();
@@ -6781,13 +6921,13 @@
         document.querySelector('.gaz-kutu[data-gaz="' + kod + '"]').classList.toggle("degisti", deger !== gaz.hazir);
       }
 
-      // 7. gaz kutusunu açar/kapatır
+      // Diğer gaz kutusunu açar/kapatır
       function yedinciGoster(acik) {
         document.getElementById("yedinciGaz").hidden = !acik;
         document.getElementById("yedinciEkle").hidden = acik;
       }
 
-      // 7. gazı kutuya yazar (null: kapalı)
+      // Diğer gazı kutuya yazar (null: kapalı)
       function yedinciYaz(yedinci) {
         document.getElementById("yedinciAd").value = yedinci ? yedinci.ad || "" : "";
         document.getElementById("yedinciBirim").value = yedinci ? yedinci.birim || "" : "";
@@ -7254,8 +7394,8 @@
         },
         alanTuru: k => k.tur ? "" : "Belge türünü seçin.",
         gazDegerleri: k => !GAZLAR.every(g => !isNaN(gazSayisiOku(k.degerler[g.kod]))) ? "Gaz değerlerini sayı olarak yazın (örn. 0 ya da 20,9)."
-          : k.yedinci && !k.yedinci.ad.trim() ? "7. gazın adını yazın (örn. SO₂) ya da “Kaldır”a basın."
-          : k.yedinci && isNaN(gazSayisiOku(k.yedinci.deger)) ? "7. gazın değerini sayı olarak yazın." : "",
+          : k.yedinci && !k.yedinci.ad.trim() ? "Eklenen gazın adını yazın (örn. NH₃) ya da “Kaldır”a basın."
+          : k.yedinci && isNaN(gazSayisiOku(k.yedinci.deger)) ? "Eklenen gazın değerini sayı olarak yazın." : "",
         alanSaati: function (k) {
           if (!k.saat) return "Ölçüm saatini seçin.";
           const zaman = kartinZamani(k);
@@ -7478,7 +7618,8 @@
         if (!alanlar.length && !kapananlar.length) {
           kutu.appendChild(yaziKutusu("p", "bos-liste", "Henüz tank ölçülmedi."));
         }
-        if (alanlar.length) kutu.appendChild(yaziKutusu("p", "liste-bilgisi", belgeOzeti(alanlar)));
+        const belgeYazisi = belgeOzeti(gazTaslak.lokasyon, alanlar);
+        if (belgeYazisi) kutu.appendChild(yaziKutusu("p", "liste-bilgisi", belgeYazisi));
         alanlar.forEach(function (alan, i) {
           const yukari = dugmeYap("satir-dugme ok", "▲", () => tankiTasi(alan.kimlik, -1), alan.ad + " yukarı taşı");
           const asagi = dugmeYap("satir-dugme ok", "▼", () => tankiTasi(alan.kimlik, 1), alan.ad + " aşağı taşı");
@@ -7502,13 +7643,6 @@
         });
         document.getElementById("gazGonderButonu").textContent = alanlar.length || kapananlar.length
           ? "Gönder (" + alanlar.length + " ölçüm" + (kapananlar.length ? ", " + kapananlar.length + " kapanan" : "") + ")" : "Gönder";
-      }
-
-      // "3 belge: 1 Sadece Giriş, 2 Soğuk Çalışma"
-      function belgeOzeti(alanlar) {
-        const parca = BELGE_TURLERI.map(tur => ({ tur: tur, sayi: Math.ceil(alanlar.filter(a => a.tur === tur.deger).length / BELGE_BASINA_ALAN) }))
-          .filter(p => p.sayi).map(p => p.sayi + " " + p.tur.ad);
-        return belgeSayisi(alanlar) + " belge: " + parca.join(", ");
       }
 
       // Tankı listede bir yukarı ya da aşağı taşır; satır parmağın altında kalır, düğmeye art arda basılabilir
@@ -7810,7 +7944,8 @@
       function gazBasariGoster(no, gaz) {
         document.getElementById("gazBasariNo").textContent = no;
         const parca = [gaz.proje, gazTankOzeti(gaz)];
-        if (gaz.alanlar.length) parca.push(belgeSayisi(gaz.alanlar) + " belge");
+        const belgeYazisi = belgeOzeti(gaz.lokasyon, gaz.alanlar);
+        if (belgeYazisi) parca.push(belgeYazisi.split(":")[0]);
         if (gaz.dosyalar.length) parca.push(gaz.dosyalar.length + " fotoğraf");
         document.getElementById("gazBasariOzet").textContent = parca.join(" · ");
         ekranGoster("gazBasari");
@@ -8015,7 +8150,7 @@
           });
           kart.append(ust, degerler);
           if (alan.yedinci) {
-            kart.appendChild(yaziKutusu("p", "olcum-diger", "7. gaz: " + alan.yedinci.ad + " " + gazSayisiYaz(alan.yedinci.deger) + (alan.yedinci.birim ? " " + alan.yedinci.birim : "")));
+            kart.appendChild(yaziKutusu("p", "olcum-diger", "Diğer gaz: " + alan.yedinci.ad + " " + gazSayisiYaz(alan.yedinci.deger) + (alan.yedinci.birim ? " " + alan.yedinci.birim : "")));
           }
           const alt = document.createElement("div");
           alt.className = "olcum-karti-alt";
@@ -8067,6 +8202,7 @@
         document.getElementById("panelIslemListesi").innerHTML = "";
         panelMesgulYap("");
         limanSifirla();
+        belgeyiSifirla();
       }
 
       // Panel sorularının ortak yolu. Yerine yenisi sorulduysa, kişi değiştiyse ya da oturum bittiyse null verir.
@@ -8084,8 +8220,9 @@
       }
 
       // Kaydetme ve silme: sonuç gelene kadar ekran bekler. Rapor da güncellendiği için birkaç saniye sürebilir.
+      // belirsiz: bağlantı koptuğunda (işin yapılıp yapılmadığı bilinmezken) hatanın sonuna eklenen yazı
       const PANEL_BEKLEME_SN = 120;
-      async function panelIsiYap(yazi, veri) {
+      async function panelIsiYap(yazi, veri, belirsiz) {
         panelMesgulYap(yazi);
         let zamanlayici;
         const cevapsiz = new Promise(function (bitir) {
@@ -8095,13 +8232,13 @@
         clearTimeout(zamanlayici);
         panelMesgulYap("");
         // Bağlantı koptuysa işin yapılıp yapılmadığı bilinmez
-        if (cevap && (cevap.ag || cevap.gecici)) cevap.hata += " İşlem yine de yapılmış olabilir; ölçümü yeniden açıp kontrol edin.";
+        if (cevap && (cevap.ag || cevap.gecici)) cevap.hata += belirsiz || " İşlem yine de yapılmış olabilir; ölçümü yeniden açıp kontrol edin.";
         return cevap;
       }
 
       function panelMesgulYap(yazi) {
         panelMesgul = !!yazi;
-        ["gazDuzeltIcerik", "panelOlcumIcerik"].forEach(id => { document.getElementById(id).inert = panelMesgul; });
+        ["gazDuzeltIcerik", "panelOlcumIcerik", "belgeOnayIcerik"].forEach(id => { document.getElementById(id).inert = panelMesgul; });
         const kutu = document.getElementById("panelDurumu");
         kutu.textContent = yazi || "";
         kutu.hidden = !yazi;
@@ -8116,6 +8253,7 @@
         document.getElementById(ad + "HataYazisi").textContent = hata || "";
       }
 
+      document.getElementById("belgeHazirlaButonu").addEventListener("click", () => ekranaGit("gazBelge"));
       document.getElementById("panelOlcumlerButonu").addEventListener("click", () => ekranaGit("gazOlcumler"));
       document.getElementById("limanRaporuButonu").addEventListener("click", () => ekranaGit("gazLiman"));
       document.getElementById("panelIslemlerButonu").addEventListener("click", () => ekranaGit("gazIslemler"));
@@ -8467,13 +8605,17 @@
       }
 
       // ---------- Panel: Liman Başkanlığı sayıları (yalnızca ekranda) ----------
-      // Sunucudan gelir: { satirlar: [{ gemi, gab, sci, sgci }], projeler: [seçilebilecek bütün projeler] }
+      // Sunucudan gelir: { satirlar: [{ gemi, gab, sci, sgci }] (hazırlanan belgeler), belgesiz: [aynısı] (belgesi uygulamadan
+      // hazırlanmamış ölçümler), projeler: [seçilebilecek bütün projeler], uzmanlar: [seçilebilecek bütün uzmanlar] }
       let limanVerisi = null;
       let limanSecilenler = []; // seçilen projeler; boşsa hepsi
+      let limanUzmani = "";     // seçilen uzman; boşsa hepsi
 
       function limanSifirla() {
         limanVerisi = null;
         limanSecilenler = [];
+        limanUzmani = "";
+        limanUzmanlariniCiz([]);
         document.getElementById("limanBaslangic").value = "";
         document.getElementById("limanBitis").value = "";
         document.getElementById("limanProjeListesi").innerHTML = "";
@@ -8497,15 +8639,39 @@
         limanVerisi = null;
         limanCiz(hata, !hata);
         if (hata) return;
-        const cevap = await panelSor("liman", { islem: "gazLiman", baslangic: baslangic, bitis: bitis, projeler: [] });
+        const cevap = await panelSor("liman", { islem: "gazLiman", baslangic: baslangic, bitis: bitis, projeler: [], uzman: limanUzmani });
         if (!cevap) return;
         if (cevap.tamam) {
-          limanVerisi = { satirlar: cevap.satirlar || [], projeler: cevap.projeler || [] };
+          limanVerisi = { satirlar: cevap.satirlar || [], belgesiz: cevap.belgesiz || [], projeler: cevap.projeler || [], yirmi: cevap.yirmiBaslangici || "" };
           limanProjeleriniCiz();
+          limanUzmanlariniCiz(cevap.uzmanlar || []);
         }
         limanCiz(cevap.tamam ? "" : cevap.hata, false);
       }
       ["limanBaslangic", "limanBitis"].forEach(id => document.getElementById(id).addEventListener("change", limanYukle));
+      document.getElementById("limanUzmani").addEventListener("change", function () {
+        limanUzmani = this.value;
+        limanYukle();
+      });
+
+      // Seçim listesini doldurur: [[değer, yazı], ...]
+      function secimListesiniCiz(id, secenekler, secili) {
+        const secim = document.getElementById(id);
+        secim.innerHTML = "";
+        secenekler.forEach(function (s) {
+          const secenek = yaziKutusu("option", "", s[1]);
+          secenek.value = s[0];
+          secim.appendChild(secenek);
+        });
+        secim.value = secili;
+      }
+
+      // Uzman listesi: "Tümü" ya da bir uzman
+      function limanUzmanlariniCiz(uzmanlar) {
+        const adlar = limanUzmani && uzmanlar.length && uzmanlar.indexOf(limanUzmani) < 0 ? uzmanlar.concat(limanUzmani) : uzmanlar;
+        secimListesiniCiz("limanUzmani", [["", "Tümü"]].concat(adlar.map(ad => [ad, ad])), limanUzmani);
+        document.getElementById("limanUzmanKutusu").hidden = !adlar.length;
+      }
 
       // Proje listesi: "Tümü" ya da bir veya birkaç proje
       function limanProjeleriniCiz() {
@@ -8538,32 +8704,320 @@
           !limanSecilenler.length ? "Tümü" : limanSecilenler.length === 1 ? limanSecilenler[0] : limanSecilenler.length + " proje seçili";
       }
 
-      function limanCiz(hata, yukleniyor) {
-        const govde = document.getElementById("limanTablosu");
-        const alt = document.getElementById("limanToplami");
+      // Bir sayı tablosu: satırları ve altında toplamı (satirlar null ise boşalır)
+      function limanTablosunuYaz(govdeId, altId, satirlar) {
+        const govde = document.getElementById(govdeId);
+        const alt = document.getElementById(altId);
         govde.innerHTML = "";
         alt.innerHTML = "";
+        if (!satirlar) return;
         const satirEkle = function (kutu, hucreler) {
           const tr = document.createElement("tr");
           hucreler.forEach(h => tr.appendChild(yaziKutusu("td", "", String(h))));
           kutu.appendChild(tr);
         };
+        const toplam = alan => satirlar.reduce((t, s) => t + s[alan], 0);
+        satirlar.forEach(s => satirEkle(govde, [s.gemi, s.gab, s.sci, s.sgci]));
+        satirEkle(alt, ["Toplam " + satirlar.length + " gemi / proje", toplam("gab"), toplam("sci"), toplam("sgci")]);
+      }
+
+      function limanCiz(hata, yukleniyor) {
+        let belgeli = null, belgesiz = null;
         if (limanVerisi) {
-          // Seçilen projenin bu tarihlerde ölçümü yoksa sıfırla görünür
-          const satirlar = !limanSecilenler.length ? limanVerisi.satirlar
-            : limanVerisi.projeler.filter(ad => limanSecilenler.indexOf(ad) >= 0).map(ad =>
-                limanVerisi.satirlar.find(s => tankKodu(s.gemi) === tankKodu(ad)) || { gemi: ad, gab: 0, sci: 0, sgci: 0 });
-          const toplam = alan => satirlar.reduce((t, s) => t + s[alan], 0);
-          satirlar.forEach(s => satirEkle(govde, [s.gemi, s.gab, s.sci, s.sgci]));
-          satirEkle(alt, ["Toplam " + satirlar.length + " gemi / proje", toplam("gab"), toplam("sci"), toplam("sgci")]);
+          const secilen = s => !limanSecilenler.length || limanSecilenler.some(ad => tankKodu(ad) === tankKodu(s.gemi));
+          belgeli = limanVerisi.satirlar.filter(secilen);
+          belgesiz = limanVerisi.belgesiz.filter(secilen);
+          // Seçilen projenin bu tarihlerde hiç ölçümü yoksa sıfırla görünür
+          limanSecilenler.forEach(function (ad) {
+            if (!belgeli.concat(belgesiz).some(s => tankKodu(s.gemi) === tankKodu(ad))) belgeli.push({ gemi: ad, gab: 0, sci: 0, sgci: 0 });
+          });
         }
+        limanTablosunuYaz("limanTablosu", "limanToplami", belgeli);
+        limanTablosunuYaz("limanBelgesizTablosu", "limanBelgesizToplami", belgesiz);
+        const belgesizVar = !!belgesiz && belgesiz.length > 0;
+        document.getElementById("limanBelgesizler").hidden = !belgesizVar;
+        document.getElementById("limanBelgeliler").hidden = belgesizVar && !belgeli.length;
         const hataKutusu = document.getElementById("limanHatasi");
         hataKutusu.textContent = hata || "";
         hataKutusu.hidden = !hata;
         document.getElementById("limanOzeti").textContent = hata ? "" : yukleniyor ? "Yükleniyor…"
           : gunuYaz(document.getElementById("limanBaslangic").value) + " – " + gunuYaz(document.getElementById("limanBitis").value) +
-            " arası (iki gün de dahil). Gazdan Arındırma Belgesi = bütün belgeler; Sıcak / Soğuk Çalışma İzni = o türdeki belgeler. Diğer Lokasyonlar sayılmaz.";
+            " arası (iki gün de dahil). Hazırlanan belgeler: Gazdan Arındırma = Ek-1, Sıcak = Ek-2, Soğuk = Ek-3 sayısı; belge, imzalayan uzmana sayılır." +
+            (belgesizVar ? " Belgesi uygulamadan hazırlanmamış ölçümlerde 20 tank = 1 belge sayılır" +
+              (limanVerisi.yirmi > document.getElementById("limanBaslangic").value ? " (" + gunuYaz(limanVerisi.yirmi) + " tarihinden önce 10 tank = 1 belge)" : "") + "." : "") +
+            " Diğer Lokasyonlar sayılmaz.";
       }
+
+      // ---------- Panel: belge hazırlama ----------
+      // Gemi → gün → o günün ölçümleri → imzalayacak uzman ve ilk tankın saati → PDF. PDF bu cihazda hazırlanır (BelgePdf),
+      // Drive'a sunucu koyar ve "Gaz Belgeleri" sayfasına yazar; Liman sayıları oradan gelir.
+      let belgeListesi = null; // { gemiler: [{ ad, gunler: [{ gun, olcumler: [{ no, zaman, personel, tank, sicak, soguk, belge }] }] }] }
+      let belgeSecilen = { gemi: "", gun: "", nolar: [] };
+      let belgeBilgi = null;    // seçilen ölçümler: { gun, gemi, tanklar, cihazlar, uzmanlar, oncekiler }
+      let belgeSonDeneme = null; // aynı belge yeniden kaydedilirse aynı kimlik kullanılır: { imza, kimlik }
+      let belgeAdresi = "";     // hazır PDF'in bu sayfadaki adresi
+
+      function belgeyiSifirla() {
+        belgeListesi = null;
+        belgeSecilen = { gemi: "", gun: "", nolar: [] };
+        belgeBilgi = null;
+        belgeSonDeneme = null;
+        belgeSonucunuGizle();
+        belgeListesiniCiz("");
+        document.getElementById("belgeOzeti").innerHTML = "";
+      }
+
+      async function belgeListesiniYukle() {
+        soruHatasi("belgeOlcumleri", "");
+        belgeListesiniCiz(belgeListesi ? "" : "Yükleniyor…");
+        const cevap = await panelSor("belgeListe", { islem: "gazBelgeListe" });
+        if (!cevap) return;
+        if (cevap.tamam || cevap.yetkiYok) belgeListesi = cevap.tamam ? cevap : null;
+        belgeListesiniCiz(cevap.tamam && !cevap.gemiler.length ? "Listedeki gemilerin gönderilmiş ölçümü yok." : "", cevap.tamam ? "" : cevap.hata);
+      }
+
+      function belgeGemisi() { return belgeListesi ? belgeListesi.gemiler.find(g => g.ad === belgeSecilen.gemi) || null : null; }
+      function belgeGunu() {
+        const gemi = belgeGemisi();
+        return gemi ? gemi.gunler.find(g => g.gun === belgeSecilen.gun) || null : null;
+      }
+
+      // "3 Sıcak, 2 Soğuk, 13 Giriş" (olmayan tür yazılmaz)
+      function belgeTurleriYaz(sicak, soguk, toplam) {
+        return [[sicak, "Sıcak"], [soguk, "Soğuk"], [toplam - sicak - soguk, "Giriş"]].filter(t => t[0]).map(t => t.join(" ")).join(", ");
+      }
+
+      function belgeListesiniCiz(bilgi, hata) {
+        const gemiler = belgeListesi ? belgeListesi.gemiler : [];
+        const gemi = belgeGemisi();
+        if (!gemi) belgeSecilen.gemi = "";
+        // Gemi seçilince son ölçüm günü, günde tek ölçüm varsa o ölçüm hazır seçili gelir
+        if (gemi && !belgeGunu()) belgeSecilen.gun = gemi.gunler[0].gun;
+        const gun = belgeGunu();
+        belgeSecilen.nolar = !gun ? [] : gun.olcumler.length === 1 ? [gun.olcumler[0].no]
+          : gun.olcumler.map(o => o.no).filter(no => belgeSecilen.nolar.indexOf(no) >= 0);
+
+        panelBilgisiYaz("belgeListe", bilgi, hata || "");
+        document.getElementById("belgeSecimi").hidden = !gemiler.length;
+        secimListesiniCiz("belgeGemisi", [["", "Gemi / proje seçin"]].concat(gemiler.map(g => [g.ad, g.ad])), belgeSecilen.gemi);
+        secimListesiniCiz("belgeGunu", gemi ? gemi.gunler.map(g => [g.gun, gunuYaz(g.gun) + " · " + g.olcumler.length + " ölçüm"]) : [], belgeSecilen.gun);
+        ["belgeGunKutusu", "belgeOlcumKutusu", "belgeDevamButonu"].forEach(id => { document.getElementById(id).hidden = !gun; });
+        const kutu = document.getElementById("belgeOlcumleri");
+        kutu.innerHTML = "";
+        (gun ? gun.olcumler : []).forEach(function (o) {
+          const etiket = document.createElement("label");
+          const girdi = document.createElement("input");
+          girdi.type = "checkbox";
+          girdi.dataset.no = o.no;
+          girdi.checked = belgeSecilen.nolar.indexOf(o.no) >= 0;
+          girdi.addEventListener("change", function () {
+            belgeSecilen.nolar = gun.olcumler.map(x => x.no).filter(no => no === o.no ? girdi.checked : belgeSecilen.nolar.indexOf(no) >= 0);
+            soruHatasi("belgeOlcumleri", "");
+          });
+          const yazi = document.createElement("div");
+          yazi.append(yaziKutusu("span", "", o.no + " · " + saatYazisi(new Date(o.zaman))),
+                      yaziKutusu("span", "soluk", o.tank + " tank: " + belgeTurleriYaz(o.sicak, o.soguk, o.tank)),
+                      yaziKutusu("span", "soluk", "Ölçen: " + o.personel));
+          if (o.belge) yazi.appendChild(yaziKutusu("span", "belgeli", "✓ Belgesi hazırlandı · " + o.belge));
+          etiket.append(girdi, yazi);
+          kutu.appendChild(etiket);
+        });
+      }
+      document.getElementById("belgeListeTekrarButonu").addEventListener("click", belgeListesiniYukle);
+      document.getElementById("belgeGemisi").addEventListener("change", function () {
+        belgeSecilen = { gemi: this.value, gun: "", nolar: [] };
+        soruHatasi("belgeOlcumleri", "");
+        belgeListesiniCiz("");
+      });
+      document.getElementById("belgeGunu").addEventListener("change", function () {
+        belgeSecilen = { gemi: belgeSecilen.gemi, gun: this.value, nolar: [] };
+        soruHatasi("belgeOlcumleri", "");
+        belgeListesiniCiz("");
+      });
+      document.getElementById("belgeDevamButonu").addEventListener("click", function () {
+        soruHatasi("belgeOlcumleri", belgeSecilen.nolar.length ? "" : "En az bir ölçüm seçin.");
+        if (belgeSecilen.nolar.length) ekranaGit("gazBelgeOnay");
+      });
+
+      async function belgeBilgisiniYukle() {
+        belgeBilgi = null;
+        belgeSonucunuGizle();
+        document.getElementById("belgeOnayAlt").textContent = belgeSecilen.gemi + " · " + gunuYaz(belgeSecilen.gun);
+        document.getElementById("belgeOnayIcerik").hidden = true;
+        panelBilgisiYaz("belgeOnay", "Yükleniyor…", "");
+        BelgePdf.hazirla().catch(function () { /* belge hazırlanırken yeniden denenir */ });
+        const cevap = await panelSor("belgeBilgi", Object.assign({ islem: "gazBelgeBilgi" }, belgeSecilen));
+        if (!cevap) return;
+        panelBilgisiYaz("belgeOnay", "", cevap.tamam ? "" : cevap.hata);
+        if (!cevap.tamam) return;
+        belgeBilgi = cevap;
+        belgeBilgisiniCiz();
+      }
+      document.getElementById("belgeOnayTekrarButonu").addEventListener("click", belgeBilgisiniYukle);
+
+      // Belgeye yazılacak bilgiler. "Gaz Ekle" ile girilen gaz, "Diğer / Other Gas" sütununa adıyla yazılır.
+      function belgeVerisi(bilgi, uzman, saat) {
+        const saatler = belgeSaatleri(bilgi.gun, saat, bilgi.tanklar.length);
+        const sayi = deger => typeof deger === "number" ? gazSayisiYaz(deger) : "";
+        return {
+          gemi: bilgi.gemi,
+          cihazlar: bilgi.cihazlar.map(c => ({ marka: c.marka, seri: c.seri, kalibrasyon: c.kalibrasyon })),
+          uzman: uzman,
+          tanklar: bilgi.tanklar.map(function (t, i) {
+            const d = t.degerler, y = t.yedinci;
+            return {
+              ad: t.ad, tur: t.tur, gun: saatler[i].gun, saat: saatler[i].saat, bitisGunu: saatler[i].bitisGunu,
+              lel: sayi(d.lel), o2: sayi(d.o2), co: sayi(d.co), h2s: sayi(d.h2s), voc: sayi(d.voc),
+              diger: y ? { ad: y.ad, deger: typeof y.deger === "number" ? (sayi(y.deger) + " " + (y.birim || "")).trim() : "" } : null,
+              sinif: t.sinif, kategori: t.kategori, aciklama: t.aciklama
+            };
+          })
+        };
+      }
+
+      // Kişinin görmesi gereken durumlar; hiçbiri belgeyi engellemez
+      function belgeUyarilari(b) {
+        const uyarilar = [], adlar = liste => liste.map(t => t.ad).join(", ");
+        const tehlikeli = b.tanklar.filter(t => t.tur === "Sıcak" && ["1", "2"].indexOf(String(t.kategori)) >= 0);
+        if (tehlikeli.length) uyarilar.push("Sıcak çalışma seçilen " + adlar(tehlikeli) + " için kategori " +
+          Array.from(new Set(tehlikeli.map(t => t.kategori))).sort().join(" / ") + " girilmiş (sıcak işlem için emniyetsiz). Kontrol edin.");
+        const okunmayan = b.tanklar.filter(t => GAZLAR.some(g => typeof t.degerler[g.kod] !== "number") || (t.yedinci && typeof t.yedinci.deger !== "number"));
+        if (okunmayan.length) uyarilar.push(adlar(okunmayan) + " için bir gaz değeri okunamıyor; belgede boş kalır.");
+        const tekrar = Array.from(new Set(b.tanklar.filter((t, i) => b.tanklar.some((x, j) => j < i && tankKodu(x.ad) === tankKodu(t.ad))).map(t => t.ad)));
+        if (tekrar.length) uyarilar.push(tekrar.join(", ") + " seçtiğiniz ölçümlerin birden çoğunda var; belgeye her ölçümü ayrı satır yazılır.");
+        const bos = [["donatan", "Donatanı"], ["gros", "Gros Tonajı"], ["bayrak", "Bayrağı"], ["liman", "Bağlama Limanı"], ["imo", "IMO No"]].filter(a => !b.gemi[a[0]]).map(a => a[1]);
+        if (bos.length) uyarilar.push("E-Tablodaki “Gemi Bilgileri” sayfasında " + (b.gemi.kayitli ? "bu geminin " + bos.join(", ") + " bilgisi boş" : "bu gemi yok") + "; belgede boş kalır.");
+        const cihazsiz = b.cihazlar.filter(c => !c.kayitli).map(c => c.no);
+        if (cihazsiz.length) uyarilar.push(cihazsiz.join(", ") + " “Ölçüm Cihazları” sayfasında yok; cihaz bilgileri belgede boş kalır.");
+        b.oncekiler.forEach(function (o) {
+          uyarilar.push("Bu ölçümler için " + (o.zaman ? tarihYaz(o.zaman) + " tarihinde " : "") + o.uzman + " adına belge hazırlanmıştı. " +
+            (o.yenilenir ? "Yenisini hazırlarsanız sayılarda yalnızca yenisi geçerli olur." : "O belge başka ölçümleri de içeriyor; ikisi de sayılır."));
+        });
+        return uyarilar;
+      }
+
+      function belgeSayilariniYaz(sayi) {
+        return [[sayi.ek1, "Ek-1 Gazdan Arındırma"], [sayi.ek2, "Ek-2 Sıcak Çalışma"], [sayi.ek3, "Ek-3 Soğuk Çalışma"]]
+          .filter(s => s[0]).map(s => s[0] + " adet " + s[1]).join(", ");
+      }
+
+      async function belgeBilgisiniCiz() {
+        const b = belgeBilgi;
+        const adet = tur => b.tanklar.filter(t => t.tur === tur).length;
+        const ozet = document.getElementById("belgeOzeti");
+        ozet.innerHTML = "";
+        const cikacak = yaziKutusu("dd", "", "Hesaplanıyor…");
+        [["Ölçümler", belgeSecilen.nolar.join(", ")],
+         ["Tanklar", b.tanklar.length + " tank: " + belgeTurleriYaz(adet("Sıcak"), adet("Soğuk"), b.tanklar.length)],
+         ["Cihazlar", b.cihazlar.map(c => c.no).join(", ")]].forEach(function (s) {
+          if (s[1]) ozet.append(yaziKutusu("dt", "", s[0]), yaziKutusu("dd", "", s[1]));
+        });
+        ozet.append(yaziKutusu("dt", "", "Çıkacak"), cikacak);
+
+        const uyarilar = belgeUyarilari(b), kutu = document.getElementById("belgeUyarilari");
+        kutu.replaceChildren(...uyarilar.map(u => yaziKutusu("li", "", u)));
+        kutu.hidden = !uyarilar.length;
+
+        secimListesiniCiz("belgeUzmani", [["", b.uzmanlar.length ? "Uzman seçin" : "“Gaz Ölçüm Uzmanları” sayfası boş"]].concat(b.uzmanlar.map(u => [u.ad, u.ad])), "");
+        document.getElementById("belgeSaati").value = saatYazisi(new Date(b.tanklar[0].zaman)); // ilk tankın kayıtlı saati; değiştirilebilir
+        belgeSaatNotunuYaz();
+        soruHatasi("belgeUzmani", "");
+        soruHatasi("belgeSaati", "");
+        belgeHatasi("");
+        document.getElementById("belgeOnayIcerik").hidden = false;
+        try {
+          const sayi = await BelgePdf.say(belgeVerisi(b, { ad: "", sertifika: "" }, "08:00"));
+          cikacak.textContent = belgeSayilariniYaz(sayi);
+        } catch (hata) {
+          cikacak.textContent = "Belge hazırlanınca yazılacak";
+        }
+      }
+
+      // Kutunun altında: belgedeki son saat ve uygulamada kayıtlı gerçek ölçüm saatleri
+      function belgeSaatNotunuYaz() {
+        const saat = document.getElementById("belgeSaati").value, adet = belgeBilgi.tanklar.length;
+        const zamanlar = belgeBilgi.tanklar.map(t => t.zaman), son = saat ? belgeSaatleri(belgeBilgi.gun, saat, adet)[adet - 1] : null;
+        const ilkGercek = saatYazisi(new Date(Math.min(...zamanlar))), sonGercek = saatYazisi(new Date(Math.max(...zamanlar)));
+        document.getElementById("belgeSaatNotu").textContent =
+          (son && adet > 1 ? "Sonraki her tank " + BELGE_ARALIK_DK + " dakika sonra yazılır; son tank " + son.saat + (son.gun !== gunuYaz(belgeBilgi.gun) ? " (" + son.gun + ")" : "") + ". " : "") +
+          "Uygulamada kayıtlı ölçüm saatleri: " + (ilkGercek === sonGercek ? ilkGercek : ilkGercek + " – " + sonGercek) + ".";
+      }
+      ["input", "change"].forEach(olay => document.getElementById("belgeSaati").addEventListener(olay, function () {
+        if (!belgeBilgi) return;
+        belgeSaatNotunuYaz();
+        if (this.value) soruHatasi("belgeSaati", "");
+      }));
+      document.getElementById("belgeUzmani").addEventListener("change", () => soruHatasi("belgeUzmani", ""));
+
+      function belgeHatasi(mesaj) {
+        const kutu = document.getElementById("belgeYapHatasi");
+        kutu.textContent = mesaj;
+        kutu.hidden = !mesaj;
+      }
+
+      function belgeSonucunuGizle() {
+        document.getElementById("belgeSonucu").hidden = true;
+        ["belgeAcButonu", "belgeIndirButonu"].forEach(id => document.getElementById(id).removeAttribute("href"));
+        if (belgeAdresi) URL.revokeObjectURL(belgeAdresi);
+        belgeAdresi = "";
+      }
+
+      // Dosyanın baytları → base64 (büyük dosyada da yığın taşmasın diye parça parça)
+      function baytlariYaziyaCevir(bayt) {
+        let metin = "";
+        for (let i = 0; i < bayt.length; i += 32768) metin += String.fromCharCode.apply(null, bayt.subarray(i, i + 32768));
+        return btoa(metin);
+      }
+
+      document.getElementById("belgeYapButonu").addEventListener("click", async function () {
+        if (panelMesgul || !belgeBilgi) return;
+        const b = belgeBilgi, saat = document.getElementById("belgeSaati").value;
+        const uzman = b.uzmanlar.find(u => u.ad === document.getElementById("belgeUzmani").value);
+        soruHatasi("belgeUzmani", uzman ? "" : "Belgeyi imzalayacak uzmanı seçin.");
+        soruHatasi("belgeSaati", saat ? "" : "İlk tankın saatini girin.");
+        belgeHatasi("");
+        if (!uzman || !saat) {
+          document.querySelector('[data-soru="' + (uzman ? "belgeSaati" : "belgeUzmani") + '"]').scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        const belge = belgeVerisi(b, uzman, saat);
+        panelMesgulYap("Belge hazırlanıyor…");
+        let sonuc;
+        try {
+          sonuc = await BelgePdf.yap(belge, b.gemi.ad + " " + gunuYaz(b.gun) + " GAS FREE CERTIFICATE " + uzman.ad);
+        } catch (hata) {
+          console.warn(hata);
+          panelMesgulYap("");
+          belgeHatasi("Belge hazırlanamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.");
+          return;
+        }
+        // Aynı belge yeniden denenirse (cevap ulaşmadıysa) Drive'da ikinci kopya oluşmaz
+        const imza = JSON.stringify([belgeSecilen, belge]);
+        if (!belgeSonDeneme || belgeSonDeneme.imza !== imza) belgeSonDeneme = { imza: imza, kimlik: gonderimKimligiUret() };
+        const cevap = await panelIsiYap("Belge Drive'a kaydediliyor…", {
+          islem: "gazBelgeKaydet", gonderimKimligi: belgeSonDeneme.kimlik, gemi: belgeSecilen.gemi, gun: belgeSecilen.gun, nolar: belgeSecilen.nolar,
+          saat: saat, uzman: uzman.ad, sayi: sonuc.sayi, tank: b.tanklar.length, pdf: baytlariYaziyaCevir(sonuc.bayt)
+        }, " “Belgeyi Hazırla”ya yeniden basın; belge iki kez kaydedilmez.");
+        if (!cevap) return;
+        if (!cevap.tamam) {
+          belgeHatasi(cevap.hata);
+          return;
+        }
+        belgeSonDeneme = null;
+        belgeAdresi = URL.createObjectURL(new Blob([sonuc.bayt], { type: "application/pdf" }));
+        document.getElementById("belgeAcButonu").href = belgeAdresi;
+        const indir = document.getElementById("belgeIndirButonu");
+        indir.href = belgeAdresi;
+        indir.download = cevap.dosya;
+        document.getElementById("belgeSonucYazisi").replaceChildren(yaziKutusu("b", "", cevap.dosya), document.createElement("br"),
+          belgeSayilariniYaz(sonuc.sayi) + ". Drive'da: " + cevap.klasor);
+        const harfNotu = document.getElementById("belgeHarfNotu");
+        harfNotu.textContent = sonuc.eksikHarfler.length ? "Dikkat: şu işaretler belgede “?” olarak çıktı: " + sonuc.eksikHarfler.join(" ") : "";
+        harfNotu.hidden = !sonuc.eksikHarfler.length;
+        document.getElementById("belgeOnayIcerik").hidden = true;
+        document.getElementById("belgeSonucu").hidden = false;
+        window.scrollTo(0, 0);
+      });
 
       // ---------- Panel: işlem kayıtları ----------
       async function panelIslemleriniYukle() {
@@ -8608,7 +9062,954 @@
       document.getElementById("panelIslemTekrarButonu").addEventListener("click", panelIslemleriniYukle);
 
       // =========================================================
-      // 15. BAŞLAT
+      // 15. BELGE PDF'İ: Gazdan Arındırma Belgesi (Ek-1), Sıcak Çalışma (Ek-2), Soğuk Çalışma / Giriş (Ek-3)
+      // PDF bu cihazda hazırlanır. Belgelerin basılı yazıları yönetmelikteki formlardan aynen alınmıştır: DEĞİŞTİRMEYİN.
+      //   BelgePdf.hazirla()  : yazı tiplerini ve logoyu yükler (ilk seferde internet gerekir)
+      //   BelgePdf.say(belge) : kaç Ek-1, Ek-2 ve Ek-3 çıkacağını hesaplar → { ek1, ek2, ek3 }
+      //   BelgePdf.yap(belge) : PDF'i hazırlar → { bayt, sayi, eksikHarfler }
+      // belge: { gemi: { ad, donatan, gros, bayrak, liman, imo, aciklama }, cihazlar: [{ marka, seri, kalibrasyon }],
+      //          uzman: { ad, sertifika },
+      //          tanklar: [{ ad, tur, gun, saat, bitisGunu, lel, o2, co, h2s, voc, diger: { ad: "NH₃", deger: "2,5 ppm" } ya da null, sinif, kategori, aciklama }] }
+      // =========================================================
+      const BelgePdf = (function () {
+        const MM = 72 / 25.4;            // 1 mm kaç punto
+        const PT = 25.4 / 72;            // 1 punto kaç mm
+        const EN = 210, BOY = 297;       // A4
+        const SOL = 11, GENIS = 188;     // yan boşluk ve yazı alanının genişliği
+        const EK1_TANK = 20;             // bir Ek-1'de en fazla kaç tank
+        const LACIVERT = "#01426a", ACIK = "#abcae9", ZEMIN = "#eef4fa", KIRMIZI = "#ed1c24", YAZI = "#1b2229", GRI = "#46535f",
+              CIZGI = "#9db4c8", BEYAZ = "#ffffff", SERIT_E = "#dbe8f5", BASLIK_CIZGI = "#5d87a5", KOD_ZEMIN = "#0b5580";
+
+        // Montserrat'ın PDF'e gömülebilen dosyaları (Google Fonts)
+        const TIP_KOKU = "https://fonts.gstatic.com/s/montserrat/v31/";
+        const TIPLER = {
+          n: { dosya: "JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCtr6Ew-.ttf", ad: "Montserrat-Regular", kalin: 80 },
+          e: { dosya: "JTUFjIg1_i6t8kCHKm459Wx7xQYXK0vOoz6jq6R9aX8.ttf", ad: "Montserrat-Italic", kalin: 80, egik: true },
+          o: { dosya: "JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCtZ6Ew-.ttf", ad: "Montserrat-Medium", kalin: 95 },
+          y: { dosya: "JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCu170w-.ttf", ad: "Montserrat-SemiBold", kalin: 110 },
+          k: { dosya: "JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCuM70w-.ttf", ad: "Montserrat-Bold", kalin: 130 },
+          x: { dosya: "JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCvr70w-.ttf", ad: "Montserrat-ExtraBold", kalin: 150 }
+        };
+
+        // Yazı biçimleri: [tip, punto, renk, satır aralığı]
+        const STIL = {
+          ornek: ["k", 7.5, KIRMIZI], baslik: ["x", 15.5, LACIVERT, 1.15], baslikUzun: ["x", 12.5, LACIVERT, 1.15], baslikE: ["e", 10, GRI],
+          ek: ["k", 10, BEYAZ], dayanak: ["n", 6.7, GRI], dayanakE: ["e", 6.7, GRI], serit: ["k", 8.6, BEYAZ], seritE: ["e", 7.6, SERIT_E],
+          etiket: ["y", 7.7, LACIVERT], etiketE: ["e", 6.9, GRI], deger: ["k", 10.4, YAZI, 1.2], tarih: ["k", 12.5, YAZI, 1.2],
+          genel: ["k", 9.4, YAZI, 1.2], sec: ["k", 9.2, YAZI], secE: ["e", 7.4, GRI], evet: ["y", 8.6, YAZI], evetE: ["e", 7.4, GRI],
+          cihaz: ["k", 9, YAZI], unvan: ["o", 8, YAZI], sozN: ["n", 6.45, YAZI, 1.32], sozK: ["k", 6.45, YAZI, 1.32], sozE: ["e", 6.45, GRI, 1.32],
+          sozBas: ["k", 7.4, LACIVERT, 1.32], alt: ["y", 6.9, GRI],
+          giris: ["o", 8.4, YAZI], girisE: ["e", 7.4, GRI], mBas: ["y", 7.9, BEYAZ], mBasE: ["e", 7, SERIT_E], mNo: ["k", 9, LACIVERT], mah: ["y", 9, YAZI],
+          sNo: ["k", 9.6, LACIVERT], soru: ["y", 8.4, YAZI], soruE: ["e", 7.2, GRI], sart: ["o", 7.7, YAZI]
+        };
+
+        // ---------- Yazı tipi dosyası (TrueType) ----------
+
+        function tipiAc(tampon, bilgi) {
+          const v = new DataView(tampon), b = new Uint8Array(tampon), t = {};
+          for (let i = 0, adet = v.getUint16(4); i < adet; i++) {
+            const y = 12 + 16 * i;
+            t[String.fromCharCode(b[y], b[y + 1], b[y + 2], b[y + 3])] = { yer: v.getUint32(y + 8), boy: v.getUint32(y + 12) };
+          }
+          const birim = v.getUint16(t.head.yer + 18), uzunLoca = v.getInt16(t.head.yer + 50) === 1;
+          const enAdedi = v.getUint16(t.hhea.yer + 34);
+          const glifYeri = g => uzunLoca ? v.getUint32(t.loca.yer + 4 * g) : 2 * v.getUint16(t.loca.yer + 2 * g);
+          // Harften glife: Unicode tablosu (biçim 4)
+          let harita = 0;
+          for (let i = 0, adet = v.getUint16(t.cmap.yer + 2); i < adet; i++) {
+            const y = t.cmap.yer + 4 + 8 * i, alt = t.cmap.yer + v.getUint32(y + 4);
+            if (v.getUint16(alt) === 4 && (v.getUint16(y) === 3 || v.getUint16(y) === 0)) harita = alt;
+          }
+          if (!harita) throw new Error("Yazı tipi okunamadı.");
+          const parca = v.getUint16(harita + 6) / 2;
+          const glifler = {};
+          const glif = function (kod) {
+            if (glifler[kod] !== undefined) return glifler[kod];
+            let g = 0;
+            for (let i = 0; i < parca && kod <= 0xffff; i++) {
+              if (kod > v.getUint16(harita + 14 + 2 * i)) continue;
+              const ilk = v.getUint16(harita + 16 + 2 * parca + 2 * i);
+              if (kod < ilk) break;
+              const fark = v.getUint16(harita + 16 + 4 * parca + 2 * i), yerY = harita + 16 + 6 * parca + 2 * i, kayma = v.getUint16(yerY);
+              g = kayma ? v.getUint16(yerY + kayma + 2 * (kod - ilk)) : kod;
+              if (g || !kayma) g = (g + fark) & 0xffff;
+              break;
+            }
+            return (glifler[kod] = g);
+          };
+          const en = g => v.getUint16(t.hmtx.yer + 4 * Math.min(g, enAdedi - 1)) / birim;
+          return { bilgi: bilgi, v: v, b: b, t: t, birim: birim, enAdedi: enAdedi, glifYeri: glifYeri, glif: glif, en: en, aralar: {}, aile: "" };
+        }
+
+        // İki harfin arası (kerning): tarayıcının aynı yazı tipiyle ölçtüğü genişlikten bulunur (em'in binde biri)
+        let olcu = null;
+        function harfArasi(tip, a, b) {
+          if (a === " " || b === " " || a === "f") return 0;
+          const cift = a + b;
+          if (tip.aralar[cift] === undefined) {
+            if (!olcu) olcu = document.createElement("canvas").getContext("2d");
+            const yazi = "1000px " + tip.aile;
+            if (olcu.font !== yazi) olcu.font = yazi;
+            const fark = Math.round(olcu.measureText(cift).width - olcu.measureText(a).width - olcu.measureText(b).width);
+            tip.aralar[cift] = Math.abs(fark) < 200 ? fark : 0;
+          }
+          return tip.aralar[cift];
+        }
+
+        // Yalnızca kullanılan harfleri taşıyan küçük yazı tipi dosyası (PDF'e gömülür)
+        function kucukTip(tip, eskiler) {
+          const yeniNo = new Map(eskiler.map((g, i) => [g, i]));
+          const parcalar = [], yerler = [0];
+          let toplam = 0;
+          for (let i = 0; i < eskiler.length; i++) { // birleşik harflerin parçaları (ğ = g + işaret) sona eklenir
+            const bas = tip.glifYeri(eskiler[i]), son = tip.glifYeri(eskiler[i] + 1);
+            const glif = tip.b.slice(tip.t.glyf.yer + bas, tip.t.glyf.yer + son);
+            if (glif.length && (glif[0] & 0x80)) {
+              const g = new DataView(glif.buffer);
+              let y = 10, bayrak;
+              do {
+                bayrak = g.getUint16(y);
+                const eski = g.getUint16(y + 2);
+                if (!yeniNo.has(eski)) { yeniNo.set(eski, eskiler.length); eskiler.push(eski); }
+                g.setUint16(y + 2, yeniNo.get(eski));
+                y += 4 + (bayrak & 1 ? 4 : 2) + (bayrak & 8 ? 2 : bayrak & 0x40 ? 4 : bayrak & 0x80 ? 8 : 0);
+              } while (bayrak & 0x20);
+            }
+            const dolgulu = new Uint8Array((glif.length + 3) & ~3);
+            dolgulu.set(glif);
+            parcalar.push(dolgulu);
+            toplam += dolgulu.length;
+            yerler.push(toplam);
+          }
+          const adet = eskiler.length;
+          const glyf = new Uint8Array(toplam), loca = new DataView(new ArrayBuffer(4 * (adet + 1))), hmtx = new DataView(new ArrayBuffer(4 * adet));
+          parcalar.forEach((p, i) => glyf.set(p, yerler[i]));
+          yerler.forEach((y, i) => loca.setUint32(4 * i, y));
+          eskiler.forEach(function (g, i) {
+            const h = tip.t.hmtx.yer;
+            hmtx.setUint16(4 * i, tip.v.getUint16(h + 4 * Math.min(g, tip.enAdedi - 1)));
+            hmtx.setInt16(4 * i + 2, tip.v.getInt16(g < tip.enAdedi ? h + 4 * g + 2 : h + 4 * tip.enAdedi + 2 * (g - tip.enAdedi)));
+          });
+          const al = ad => tip.t[ad] ? tip.b.slice(tip.t[ad].yer, tip.t[ad].yer + tip.t[ad].boy) : null;
+          const head = al("head"), hhea = al("hhea"), maxp = al("maxp");
+          new DataView(head.buffer).setUint32(8, 0);
+          new DataView(head.buffer).setInt16(50, 1);
+          new DataView(hhea.buffer).setUint16(34, adet);
+          new DataView(maxp.buffer).setUint16(4, adet);
+          const tablolar = { "cvt ": al("cvt "), fpgm: al("fpgm"), glyf: glyf, head: head, hhea: hhea, hmtx: new Uint8Array(hmtx.buffer),
+                             loca: new Uint8Array(loca.buffer), maxp: maxp, prep: al("prep") };
+          const adlar = Object.keys(tablolar).filter(ad => tablolar[ad]).sort();
+          let boy = 12 + 16 * adlar.length;
+          adlar.forEach(function (ad) { boy += (tablolar[ad].length + 3) & ~3; });
+          const cikti = new Uint8Array(boy), c = new DataView(cikti.buffer);
+          const us = Math.floor(Math.log2(adlar.length));
+          c.setUint32(0, 0x00010000);
+          c.setUint16(4, adlar.length);
+          c.setUint16(6, 16 << us);
+          c.setUint16(8, us);
+          c.setUint16(10, 16 * adlar.length - (16 << us));
+          let yer = 12 + 16 * adlar.length;
+          const topla = function (bas, uzun) {
+            let t = 0;
+            for (let y = bas; y < bas + ((uzun + 3) & ~3); y += 4) t = (t + c.getUint32(y)) >>> 0;
+            return t;
+          };
+          let headYeri = 0;
+          adlar.forEach(function (ad, i) {
+            const k = 12 + 16 * i, icerik = tablolar[ad];
+            cikti.set(icerik, yer);
+            for (let h = 0; h < 4; h++) cikti[k + h] = ad.charCodeAt(h);
+            c.setUint32(k + 4, topla(yer, icerik.length));
+            c.setUint32(k + 8, yer);
+            c.setUint32(k + 12, icerik.length);
+            if (ad === "head") headYeri = yer;
+            yer += (icerik.length + 3) & ~3;
+          });
+          c.setUint32(headYeri + 8, (0xb1b0afba - topla(0, boy)) >>> 0);
+          return cikti;
+        }
+
+        // ---------- Yazı tipleri ve logo ----------
+
+        let hazir = null;
+        function hazirla() {
+          if (!hazir) {
+            const tipler = Object.keys(TIPLER).map(async function (k) {
+              const yanit = await fetch(TIP_KOKU + TIPLER[k].dosya);
+              if (!yanit.ok) throw new Error("Yazı tipi alınamadı.");
+              const tampon = await yanit.arrayBuffer();
+              const tip = tipiAc(tampon, TIPLER[k]);
+              tip.aile = "Belge" + k;
+              const yuz = new FontFace(tip.aile, tampon.slice(0));
+              await yuz.load();
+              document.fonts.add(yuz);
+              return [k, tip];
+            });
+            const sure = new Promise((tamam, olmadi) => setTimeout(() => olmadi(new Error("Yazı tipleri zamanında inmedi.")), 45000));
+            hazir = Promise.race([Promise.all([Promise.all(tipler), logoyuAl()]), sure]).then(function (gelen) {
+              const h = { tipler: {}, logo: gelen[1] };
+              gelen[0].forEach(function (t) { h.tipler[t[0]] = t[1]; });
+              return h;
+            }).catch(function (hata) {
+              hazir = null; // sonra yeniden denenebilsin
+              throw hata;
+            });
+          }
+          return hazir;
+        }
+
+        // Logo beyaz zemine çizilip JPEG olarak alınır
+        function logoyuAl() {
+          return new Promise(function (tamam, olmadi) {
+            const resim = new Image();
+            resim.onerror = () => olmadi(new Error("Logo alınamadı."));
+            resim.onload = function () {
+              try {
+                const tuval = document.createElement("canvas");
+                tuval.width = resim.naturalWidth;
+                tuval.height = resim.naturalHeight;
+                const c = tuval.getContext("2d");
+                c.fillStyle = BEYAZ;
+                c.fillRect(0, 0, tuval.width, tuval.height);
+                c.drawImage(resim, 0, 0);
+                const metin = atob(tuval.toDataURL("image/jpeg", 0.95).split(",")[1]);
+                tamam({ en: tuval.width, boy: tuval.height, bayt: Uint8Array.from(metin, h => h.charCodeAt(0)) });
+              } catch (hata) { olmadi(hata); }
+            };
+            resim.src = document.querySelector("img.logo-acik").src;
+          });
+        }
+
+        // ---------- Sayfaya çizen kalem (ölçüler mm, sol üst köşeden) ----------
+
+        function kalemYap(h) {
+          const sayfalar = [];
+          const kullanilan = {}; // tip → { eskiler: [glif], harfler: [harf] }
+          const eksikHarfler = [];
+          let ic = null;
+          const s = sayi => String(Math.round(sayi * 1000) / 1000);
+          const X = mm => s(mm * MM), Y = mm => s((BOY - mm) * MM);
+          const renk = r => [1, 3, 5].map(i => s(parseInt(r.slice(i, i + 2), 16) / 255)).join(" ");
+          // Harfin PDF'teki numarası; yazı tipinde olmayan harf "?" yazılır ve listeye alınır
+          const numara = function (k, harf) {
+            const l = kullanilan[k] || (kullanilan[k] = { eskiler: [0], harfler: [""], no: {} });
+            if (l.no[harf] === undefined) {
+              let g = h.tipler[k].glif(harf.codePointAt(0));
+              if (!g) {
+                if (eksikHarfler.indexOf(harf) < 0) eksikHarfler.push(harf);
+                g = h.tipler[k].glif(63);
+              }
+              l.no[harf] = l.eskiler.length;
+              l.eskiler.push(g);
+              l.harfler.push(harf);
+            }
+            return l.no[harf].toString(16).padStart(4, "0");
+          };
+          return {
+            sayfalar: sayfalar, kullanilan: kullanilan, eksikHarfler: eksikHarfler,
+            sayfa: function () { ic = []; sayfalar.push(ic); },
+            dolgu: function (x, y, g, b, r) { ic.push(renk(r) + " rg " + X(x) + " " + Y(y + b) + " " + s(g * MM) + " " + s(b * MM) + " re f"); },
+            cerceve: function (x, y, g, b, r, kalin) { ic.push(renk(r) + " RG " + s(kalin * MM) + " w " + X(x) + " " + Y(y + b) + " " + s(g * MM) + " " + s(b * MM) + " re S"); },
+            yol: function (noktalar, r, kalin) { // kalınlık verilirse çizgi, verilmezse içi dolu şekil
+              const p = noktalar.map((n, i) => X(n[0]) + " " + Y(n[1]) + (i ? " l" : " m")).join(" ");
+              ic.push(kalin ? renk(r) + " RG " + s(kalin * MM) + " w " + p + " S" : renk(r) + " rg " + p + " h f");
+            },
+            logo: function (x, y, g, b) { ic.push("q " + s(g * MM) + " 0 0 " + s(b * MM) + " " + X(x) + " " + Y(y + b) + " cm /Logo Do Q"); },
+            yazi: function (x, taban, k, punto, r, metin) {
+              const harfler = Array.from(metin);
+              let dizi = "<";
+              harfler.forEach(function (harf, i) {
+                dizi += numara(k, harf);
+                const ara = i + 1 < harfler.length ? harfArasi(h.tipler[k], harf, harfler[i + 1]) : 0;
+                if (ara) dizi += "> " + (-ara) + " <";
+              });
+              ic.push("BT /" + k + " " + s(punto) + " Tf " + renk(r) + " rg " + X(x) + " " + Y(taban) + " Td [" + dizi + ">] TJ ET");
+            },
+            en: function (k, punto, metin) { // yazının genişliği (mm)
+              const tip = h.tipler[k], harfler = Array.from(metin);
+              let toplam = 0;
+              harfler.forEach(function (harf, i) {
+                toplam += tip.en(tip.glif(harf.codePointAt(0)) || tip.glif(63));
+                if (i + 1 < harfler.length) toplam += harfArasi(tip, harf, harfler[i + 1]) / 1000;
+              });
+              return toplam * punto * PT;
+            }
+          };
+        }
+
+        // ---------- Dizgi: yazılar satırlara, satırlar tablolara dizilir ----------
+        // "Öğe": genişliği alıp { boy, ciz(x, y) } veren işlev. olcek: sığdırmak için yazı ve boşlukların oranı.
+
+        function dizgiYap(kalem) {
+          let olcek = 1;
+          const mm = olcu => olcu * olcek;
+
+          // Yazı parçaları: ["stil", "metin"] ya da ["stil", "metin", "alt"] (alta inen küçük rakam); "\n" yeni satır.
+          // Satır boşluklardan bölünür; satıra sığmayan tek kelime, varsa - / _ . , işaretinden, yoksa harften bölünür.
+          function satirlaraBol(parcalar, genislik) {
+            const satirlar = [];
+            let satir = [], en = 0, kelime = [], kelimeEni = 0;
+            const parcaYap = function (stil, metin, alt) {
+              const punto = stil[1] * olcek * (alt ? 0.7 : 1);
+              return { stil: stil, metin: metin, alt: alt, punto: punto, en: kalem.en(stil[0], punto, metin) };
+            };
+            const satiriBitir = function () {
+              while (satir.length && satir[satir.length - 1].metin === " ") en -= satir.pop().en;
+              satirlar.push({ parcalar: satir, en: en });
+              satir = [];
+              en = 0;
+            };
+            const kelimeyiYerlestir = function () {
+              if (!kelime.length) return;
+              if (en + kelimeEni > genislik + 0.01 && satir.length) satiriBitir();
+              if (kelimeEni > genislik + 0.01) { // tek başına da sığmıyor
+                kelime.forEach(function (p) {
+                  let kalan = Array.from(p.metin);
+                  while (kalan.length) {
+                    let n = 0, uzunluk = 0;
+                    while (n < kalan.length) {
+                      const e = kalem.en(p.stil[0], p.punto, kalan.slice(0, n + 1).join(""));
+                      if (en + e > genislik + 0.01) break;
+                      uzunluk = e;
+                      n++;
+                    }
+                    if (n < kalan.length) {
+                      if (!n && satir.length) { satiriBitir(); continue; }
+                      n = Math.max(1, n);
+                      for (let i = n; i > n / 2; i--) if (/[-\/_.,]/.test(kalan[i - 1])) { n = i; break; }
+                      uzunluk = kalem.en(p.stil[0], p.punto, kalan.slice(0, n).join(""));
+                    }
+                    satir.push(Object.assign({}, p, { metin: kalan.slice(0, n).join(""), en: uzunluk }));
+                    en += uzunluk;
+                    kalan = kalan.slice(n);
+                    if (kalan.length) satiriBitir();
+                  }
+                });
+              } else {
+                satir = satir.concat(kelime);
+                en += kelimeEni;
+              }
+              kelime = [];
+              kelimeEni = 0;
+            };
+            parcalar.forEach(function (p) {
+              if (p === "\n") { kelimeyiYerlestir(); satiriBitir(); return; }
+              const stil = STIL[p[0]] || p[0];
+              String(p[1]).replace(/\s+/g, " ").split(/( |\u200b)/).forEach(function (metin) {
+                if (!metin) return;
+                if (metin === " " || metin === "\u200b") {
+                  kelimeyiYerlestir();
+                  if (metin === " " && satir.length) { const b = parcaYap(stil, " "); satir.push(b); en += b.en; }
+                  return;
+                }
+                const k = parcaYap(stil, metin, p[2] === "alt");
+                kelime.push(k);
+                kelimeEni += k.en;
+              });
+            });
+            kelimeyiYerlestir();
+            satiriBitir();
+            return satirlar;
+          }
+
+          // Yazı öğesi. ayar: { hiza: "sol" | "orta" | "sag", ust: üst boşluk, enAz: en az yükseklik }
+          function yazi(parcalar, ayar) {
+            const a = ayar || {};
+            return function (genislik) {
+              const ilk = parcalar.find(p => p !== "\n");
+              const satirlar = satirlaraBol(parcalar, genislik).map(function (satir) {
+                let ust = 0, alt = 0;
+                (satir.parcalar.length ? satir.parcalar : [{ stil: STIL[ilk[0]] || ilk[0], punto: (STIL[ilk[0]] || ilk[0])[1] * olcek }]).forEach(function (p) {
+                  if (p.alt) return;
+                  const boy = p.punto * PT, aralik = p.stil[3] || 1.28;
+                  ust = Math.max(ust, boy * (aralik / 2 + 0.3585));  // satırın üstünden taban çizgisine
+                  alt = Math.max(alt, boy * (aralik / 2 - 0.3585));
+                });
+                return Object.assign(satir, { ust: ust, boy: ust + alt });
+              });
+              const ustBosluk = mm(a.ust || 0);
+              const yaziBoyu = satirlar.reduce((t, s) => t + s.boy, 0);
+              return {
+                boy: ustBosluk + Math.max(yaziBoyu, mm(a.enAz || 0)),
+                ciz: function (x, y) {
+                  y += ustBosluk;
+                  satirlar.forEach(function (satir) {
+                    let sx = x + (a.hiza === "orta" ? (genislik - satir.en) / 2 : a.hiza === "sag" ? genislik - satir.en : 0);
+                    // Yan yana, aynı biçimdeki parçalar tek yazı olarak çizilir
+                    let i = 0;
+                    while (i < satir.parcalar.length) {
+                      const p = satir.parcalar[i];
+                      let metin = p.metin, en = p.en, j = i + 1;
+                      while (j < satir.parcalar.length && satir.parcalar[j].stil === p.stil && !satir.parcalar[j].alt && !p.alt) {
+                        metin += satir.parcalar[j].metin;
+                        en += satir.parcalar[j].en;
+                        j++;
+                      }
+                      if (metin.trim()) kalem.yazi(sx, y + satir.ust + (p.alt ? p.punto / 0.7 * 0.2 * PT : 0), p.stil[0], p.punto, p.stil[2], metin.replace(/ $/, ""));
+                      sx += en;
+                      i = j;
+                    }
+                    y += satir.boy;
+                  });
+                }
+              };
+            };
+          }
+
+          // Onay kutusu
+          function kutuCiz(x, y, dolu) {
+            const k = mm(4.6), c = mm(0.4), i = (k - 2 * c) / 20;
+            kalem.dolgu(x, y, k, k, BEYAZ);
+            kalem.cerceve(x + c / 2, y + c / 2, k - c, k - c, LACIVERT, c);
+            if (dolu) kalem.yol([[3.5, 10.5], [8.1, 15.3], [17, 3.6]].map(n => [x + c + n[0] * i, y + c + n[1] * i]), LACIVERT, 3.4 * i);
+          }
+
+          // Ek-1'deki "☐ Evet Yes   ☐ Hayır No"
+          function evetHayir(evet, hayir) {
+            return function () {
+              const boy = mm(1.4) + mm(4.6);
+              return {
+                boy: boy,
+                ciz: function (x, y) {
+                  y += mm(1.4);
+                  [["Evet ", "Yes", evet], ["Hayır ", "No", hayir]].forEach(function (s) {
+                    kutuCiz(x, y, s[2]);
+                    const m = yazi([["evet", s[0]], ["evetE", s[1]]])(60), en = kalem.en("y", STIL.evet[1] * olcek, s[0]) + kalem.en("e", STIL.evetE[1] * olcek, s[1]);
+                    m.ciz(x + mm(4.6 + 1.8), y + (mm(4.6) - m.boy) / 2);
+                    x += mm(4.6 + 1.8) + en + mm(7);
+                  });
+                }
+              };
+            };
+          }
+
+          // Ek-2 ve Ek-3'teki ortalı "Evet Yes ☐"
+          function soruKutusu(tr, en, dolu) {
+            return function (genislik) {
+              const m = yazi([["soru", tr + " "], ["soruE", en]])(60);
+              const yaziEni = kalem.en("y", STIL.soru[1] * olcek, tr + " ") + kalem.en("e", STIL.soruE[1] * olcek, en);
+              return {
+                boy: mm(4.6),
+                ciz: function (x, y) {
+                  x += (genislik - yaziEni - mm(2.4 + 4.6)) / 2;
+                  m.ciz(x, y + (mm(4.6) - m.boy) / 2);
+                  kutuCiz(x + yaziEni + mm(2.4), y, dolu);
+                }
+              };
+            };
+          }
+
+          // Tablo. sutunlar: genişlikler (mm); satirlar: [{ enAz, hucreler: [hucre] }]
+          // hucre: { ic: [öğe], s: kaç sütun, r: kaç satır, dolgu: [üst, sağ, alt, sol], zemin, ust: true (içerik üstte), cizgi: kenar rengi }
+          // ayar: { dis: dış çizginin rengi, kalin: dış çizginin kalınlığı, dolgu: hücrelerin boşluğu }
+          function tablo(sutunlar, satirlar, ayar) {
+            const a = Object.assign({ dis: LACIVERT, kalin: 0.35, dolgu: [1, 1.6, 1, 1.6] }, ayar);
+            const dolu = [], hucreler = [];
+            satirlar.forEach(function (satir, si) {
+              let su = 0;
+              satir.hucreler.forEach(function (h) {
+                while (dolu[si] && dolu[si][su]) su++;
+                const s = h.s || 1, r = h.r || 1, d = (h.dolgu || a.dolgu).map(mm);
+                for (let i = 0; i < r; i++) for (let j = 0; j < s; j++) (dolu[si + i] || (dolu[si + i] = []))[su + j] = true;
+                const g = sutunlar.slice(su, su + s).reduce((t, x) => t + x, 0);
+                const ic = (h.ic || []).map(oge => oge(g - d[1] - d[3]));
+                hucreler.push({ h: h, si: si, su: su, s: s, r: r, g: g, d: d, ic: ic, icBoy: ic.reduce((t, o) => t + o.boy, 0) });
+                su += s;
+              });
+            });
+            const boylar = satirlar.map(s => s.enAz || 0);
+            const topla = (bas, adet) => boylar.slice(bas, bas + adet).reduce((t, x) => t + x, 0);
+            hucreler.filter(h => h.r === 1).forEach(function (h) { boylar[h.si] = Math.max(boylar[h.si], h.icBoy + h.d[0] + h.d[2]); });
+            hucreler.filter(h => h.r > 1).forEach(function (h) {
+              const eksik = h.icBoy + h.d[0] + h.d[2] - topla(h.si, h.r);
+              if (eksik > 0) for (let i = 0; i < h.r; i++) boylar[h.si + i] += eksik / h.r;
+            });
+            return {
+              boylar: boylar,
+              boy: () => topla(0, boylar.length),
+              ciz: function (x, y) {
+                const genislik = sutunlar.reduce((t, g) => t + g, 0), toplam = topla(0, boylar.length);
+                hucreler.forEach(function (h) {
+                  h.x = x + sutunlar.slice(0, h.su).reduce((t, g) => t + g, 0);
+                  h.y = y + topla(0, h.si);
+                  h.b = topla(h.si, h.r);
+                  if (h.h.zemin) kalem.dolgu(h.x, h.y, h.g, h.b, h.h.zemin);
+                });
+                hucreler.forEach(function (h) { // çizgiler zeminlerin üstünde kalsın
+                  const r = h.h.cizgi || CIZGI;
+                  if (h.su + h.s < sutunlar.length) kalem.yol([[h.x + h.g, h.y], [h.x + h.g, h.y + h.b]], r, 0.2);
+                  if (h.si + h.r < boylar.length) kalem.yol([[h.x, h.y + h.b], [h.x + h.g, h.y + h.b]], r, 0.2);
+                });
+                kalem.cerceve(x + a.kalin / 2, y + a.kalin / 2, genislik - a.kalin, toplam - a.kalin, a.dis, a.kalin);
+                hucreler.forEach(function (h) {
+                  let iy = h.y + (h.h.ust ? h.d[0] : h.d[0] + (h.b - h.d[0] - h.d[2] - h.icBoy) / 2);
+                  h.ic.forEach(function (oge) { oge.ciz(h.x + h.d[3], iy); iy += oge.boy; });
+                });
+              }
+            };
+          }
+
+          // Lacivert başlık şeridi (tablonun üstüne yapışık)
+          function serit(tr, en) {
+            const m = yazi([["serit", tr], ["seritE", en]])(GENIS - 2 * mm(2.4));
+            return { boy: () => m.boy + 2 * mm(1.1), ciz: function (x, y) { kalem.dolgu(x, y, GENIS, m.boy + 2 * mm(1.1), LACIVERT); m.ciz(x + mm(2.4), y + mm(1.1)); } };
+          }
+
+          function paragraf(parcalar) {
+            const m = yazi(parcalar)(GENIS);
+            return { boy: () => m.boy, ciz: m.ciz };
+          }
+
+          return {
+            mm: mm, yazi: yazi, tablo: tablo, serit: serit, paragraf: paragraf, evetHayir: evetHayir, soruKutusu: soruKutusu, kutuCiz: kutuCiz,
+            olcekle: function (o) { olcek = o; }
+          };
+        }
+
+        // ---------- Belgelerin ortak parçaları ----------
+
+        const ALT_CIZGI = BOY - 12.6;         // sayfanın altındaki bilgi satırının çizgisi
+        const SON = ALT_CIZGI - 2.4;          // içeriğin inebileceği en alt nokta
+        const IMZA_EN_AZ = 25, IMZA_EN_COK = 42;
+
+        // PDF'teki bütün sayfalar buradan çizilir. cizimsiz: yalnızca kaç belge çıkacağı hesaplanır.
+        function belgeleriDiz(h, belge) {
+          const kalem = kalemYap(h), d = dizgiYap(kalem);
+          const gemi = belge.gemi, tanklar = belge.tanklar;
+          const hiza = { hiza: "orta" };
+
+          function sayfaAc() {
+            kalem.sayfa();
+            if (belge.ustYazi) d.yazi([["ornek", belge.ustYazi]], hiza)(EN).ciz(0, 3); // yalnızca örnek çıktılarda
+          }
+          // Sağ üstteki lacivert etiket (sayfanın kenarına kadar uzanır)
+          function ekEtiketi(yaziMetni, ortaY) {
+            const g = 9 + kalem.en("k", STIL.ek[1], yaziMetni) + SOL, m = d.yazi([["ek", yaziMetni]])(100), b = m.boy + 5.2, x = EN - g, y = ortaY - b / 2;
+            kalem.yol([[x + 5, y], [EN, y], [EN, y + b], [x, y + b]], LACIVERT);
+            m.ciz(x + 9, y + 2.6);
+            return g;
+          }
+          // Logo, belgenin adı ve etiketi; altındaki ilk boş y'yi verir
+          function baslik(tr, en, ek) {
+            const logoEn = 15 * h.logo.en / h.logo.boy, orta = 9 + 7.5;
+            kalem.logo(SOL, 9, logoEn, 15);
+            const etiketEni = ekEtiketi(ek, orta), x = SOL + logoEn + 7;
+            const m = d.yazi([[tr.length > 34 ? "baslikUzun" : "baslik", tr], "\n", ["baslikE", en]])(EN - etiketEni - 7 - x);
+            m.ciz(x, orta - m.boy / 2);
+            return 9 + 15 + 3;
+          }
+          function altBilgi(ek, i, n, gun) {
+            kalem.dolgu(SOL, ALT_CIZGI, GENIS, 0.3, ACIK);
+            d.yazi([["alt", gemi.ad + " · " + gun]])(GENIS).ciz(SOL, ALT_CIZGI + 1.5);
+            d.yazi([["alt", ek + " · " + i + " / " + n]], { hiza: "sag" })(GENIS).ciz(SOL, ALT_CIZGI + 1.5);
+          }
+          const etiket = (tr, en, alta) => d.yazi(alta ? [["etiket", tr], "\n", ["etiketE", en]] : [["etiket", tr], ["etiketE", en]]);
+          const deger = (metin, stil, ust) => d.yazi([[stil || "deger", metin || ""]], { ust: ust === undefined ? 0.5 : ust, enAz: 4.4 });
+
+          function imzaKutusu(boy) {
+            const t = d.tablo([52, 40, GENIS - 92], [{ enAz: boy, hucreler: [
+              { ust: true, ic: [etiket("Gaz ölçüm uzmanı", "Gas-Free Expert", true), deger(belge.uzman.ad, "deger", 1.6), d.yazi([["unvan", "Gas Free Expert"]])] },
+              { ust: true, ic: [etiket("Sertifika Numarası", "Certificate Number", true), deger(belge.uzman.sertifika, "deger", 1.6)] },
+              { ust: true, ic: [etiket("İmza", "Signature", true)] }
+            ] }], { dolgu: [1.6, 2.4, 1.6, 2.4] });
+            return t;
+          }
+
+          // Bloklar alt alta, imza kutusu kalan yere (25–42 mm). altBlok: sayfanın en altına yaslanan blok (Ek-1'in açıklamaları).
+          // Sığmıyorsa yazılar azar azar küçülür. bloklar(): ölçek değiştikçe yeniden kurulur → [{ boy(), ciz(x, y), sonra }]
+          function yukseklik(ustY, bloklar, altBlok) {
+            return bloklar.reduce((t, b) => t + b.boy() + b.sonra, ustY) + (altBlok ? altBlok.boy() + 3 + 2.4 : 0);
+          }
+          function sigdirVeCiz(ustY, bloklariYap, altBloguYap, enKucuk) {
+            let bloklar, altBlok;
+            for (let o = 1; ; o -= 0.02) {
+              d.olcekle(o);
+              bloklar = bloklariYap();
+              altBlok = altBloguYap ? altBloguYap() : null;
+              if (yukseklik(ustY, bloklar, altBlok) + IMZA_EN_AZ <= SON || o <= enKucuk) break;
+            }
+            let y = ustY;
+            bloklar.forEach(function (b) { b.ciz(SOL, y); y += b.boy() + b.sonra; });
+            const kalan = SON - yukseklik(ustY, bloklar, altBlok);
+            imzaKutusu(Math.max(IMZA_EN_AZ, Math.min(IMZA_EN_COK, kalan))).ciz(SOL, y);
+            if (altBlok) altBlok.ciz(SOL, SON - altBlok.boy());
+            d.olcekle(1);
+          }
+          const blok = (t, sonra) => Object.assign(t, { sonra: d.mm(sonra) });
+
+          // ---------- Ek-1, ön yüz ----------
+
+          const SOZLUK = [
+            [[["sozBas", "*EMNİYET KATEGORİLERİ : (Safety Categories)"]],
+             [["sozK", "1-PERSONEL İÇİN EMNİYETSİZ, SICAK İŞLEM İÇİN EMNİYETSİZ"], ["sozN", "/"], ["sozE", "Unsafe For Person, Unsafe For Hot Work."]],
+             [["sozK", "2-KORUYUCU TEÇHİZATI OLMAYAN PERSONEL İÇİN EMNİYETSİZ, SICAK İŞLEM İÇİN EMNİYETSİZ/ "], ["sozE", "Unsafe For Person Wıthout Protectıve Equıpment, Unsafe For Hot Work."]],
+             [["sozK", "3-İÇERİDEKİ PERSONEL İÇİN EMNİYETSİZ, DIŞARDAN SICAK İŞLEM İÇİN EMNİYETLİ/"], ["sozE", "Unsafe For Entrance Of Person, Safe For Hot Work From Outsıde."]],
+             [["sozK", "4-BASTIRMA VEYA ÖRTME YÖNTEMİ İLE EMNİYET ALTINA ALINMIŞ, DIŞARIDAN SICAK İŞLEM İÇİN EMNİYETLİ-PERSONEL İÇİN EMNİYETSİZ/"], ["sozE", "Unsafe For Person, Safe For Hot Work From Outsıde."]],
+             [["sozK", "5-PERSONEL İÇİN EMNİYETLİ, SICAK İŞLEM İÇİN EMNİYETLİ"], ["sozN", "/"], ["sozE", "Safe For Person, Safe For Hot Work."]]],
+            [[["sozBas", "**KAPALI BÖLME SINIFLARI: (Enclosure Space Categories)"]],
+             [["sozK", "I. SINIF KAPALI BÖLMELER"], ["sozN", ": İnsan yaşamına ve sağlığına acil tehlike oluşturan atmosfer şartlarının mevcut olduğu veya olabileceği yerlerdir."], ["sozE", "/Fist Category Enclosed Compartments: The compartments in which hazardous air conditions that cause medical emergency situation may or do occur."]],
+             [["sozK", "II. SINIF KAPALI BÖLMELER"], ["sozN", ": İnsan sağlığına acil tehlike teşkil etmeyen, ancak tehlikeli hale gelmesi beklenen atmosfer şartlarına ve ortamına haiz bölmelerdir./"], ["sozE", "Second Category Enclosed Compartments: The compartments in which air conditions do not cause medical emergency situation but it is expected to be hazardous."]],
+             [["sozK", "III. SINIF KAPALI BÖLMELER: "], ["sozN", "İnsan sağlığına acil tehlike oluşturmayacak oranda tehlikeli olan veya tehlikeli olması muhtemel ortam ve şartlara sahip yerlerdir./"], ["sozE", "Third Category Enclosed Compartments: The compartments in which air conditions are hazardous or possible to be hazardous to some degree that do not cause medical emergency situation."]],
+             [["sozK", "IV. SINIF KAPALI BÖLMELER: "], ["sozN", "Yukarıdaki bentlerde açıklananlardan daha az potansiyel tehlike oluşturan ve % 20 - 21 oranında oksijen konsantrasyonu içeren mahallerdir./"], ["sozE", "Fourth Category Enclosed Compartments: The compartments that have 20-21% concentration of oxygen and potential risks lower than the abovementioned categories."]]]
+          ];
+          function sozluk() {
+            const g = (GENIS - 6) / 2, sutunlar = SOZLUK.map(liste => liste.map(p => d.yazi(p)(g)));
+            const boyu = liste => liste.reduce((t, m, i) => t + m.boy + (i ? 0.75 : 2), 0) - 0.75;
+            return {
+              boy: () => Math.max.apply(null, sutunlar.map(boyu)),
+              ciz: function (x, y) {
+                sutunlar.forEach(function (liste, s) {
+                  let sy = y;
+                  const sx = x + s * (g + 6);
+                  liste.forEach(function (m, i) {
+                    m.ciz(sx, sy);
+                    sy += m.boy + (i ? 0.75 : 2);
+                    if (!i) kalem.dolgu(sx, sy - 1.4, g, 0.3, LACIVERT);
+                  });
+                });
+              }
+            };
+          }
+
+          function ek1On(liste, i, n) {
+            sayfaAc();
+            const ilk = liste[0], var_ = tur => liste.some(t => t.tur === tur);
+            const cihazlar = belge.cihazlar.length ? belge.cihazlar : [{}];
+            let y = baslik("Gazdan Arındırma Belgesi", "Gas-Free Certificate", "Ek-1");
+            sigdirVeCiz(y, function () {
+              const izgara = { dolgu: [1.4, 2.4, 1.5, 2.4] };
+              const alan = (tr, en, v) => ({ ust: true, ic: [etiket(tr, en), deger(v)] });
+              const birim = GENIS / 3.5;
+              const secim = (tr, en, dolu) => ({
+                zemin: dolu ? ZEMIN : "", dolgu: [2, 2.4, 2, 2.4],
+                ic: [g => { const m = d.yazi([["sec", tr], "\n", ["secE", en]])(g - d.mm(6.6)); return { boy: m.boy, ciz: function (x, yy) { m.ciz(x, yy); d.kutuCiz(x + g - d.mm(4.6), yy + (m.boy - d.mm(4.6)) / 2, dolu); } }; }]
+              });
+              const g4 = GENIS / 4.15;
+              const cihazSatiri = (tr, en, alan_) => ({ hucreler: [{ ic: [etiket(tr, en, true)] }].concat(cihazlar.map(c => ({ ic: [d.yazi([["cihaz", c[alan_] || ""]], hiza)] }))) });
+              const tarihSaat = (gun, saat) => g => { const m = deger(gun, "tarih")(g), s = deger(saat, "tarih")(g), en = kalem.en("k", STIL.tarih[1] * d.mm(1), gun); return { boy: m.boy, ciz: function (x, yy) { m.ciz(x, yy); s.ciz(x + en + d.mm(7), yy); } }; };
+              return [
+                blok(d.paragraf([["dayanak", "Bu belge Gemi ve Su Araçlarının Gazdan Arındırma Yönetmeliği gereğince düzenlenmiştir. "], ["dayanakE", "This certificate is issued under provisions of the “Regulations For The Gas-freeing of Ships and Water Crafts."]]), 2.6),
+                blok(d.serit("Gemi / Su Aracı İle İlgili Genel Bilgiler / ", "Information About the Ship/Water Craft:"), 0),
+                blok(d.tablo([1.25 * birim, 1.25 * birim, birim], [
+                  { hucreler: [alan("Adı/", "Name", gemi.ad), alan("Donatanı / ", "Owner", gemi.donatan), alan("Gros Tonajı / ", "Gross Tonnage", gemi.gros)] },
+                  { hucreler: [alan("Bayrağı / ", "Flag", gemi.bayrak), alan("Bağlama Limanı / ", "Port of Register", gemi.liman), alan("IMO NO", "", gemi.imo)] }
+                ], izgara), 2.4),
+                blok(d.tablo([1.15 * g4, g4, g4, g4], [{ hucreler: [
+                  { dolgu: [2, 2.4, 2, 2.4], ic: [etiket("Gazdan Arındırma Belgesinin Ne Tip Bir İşlem İçin İstendiği:", "This Certificate Issued For:", true)] },
+                  secim("Giriş Müsaadesi / ", "Entry Permit", true), secim("Soğuk İşlem / ", "Cold Work", var_("Soğuk")), secim("Sıcak İşlem / ", "Hot Work", var_("Sıcak"))
+                ] }]), 2.4),
+                blok(d.tablo([GENIS / 2, GENIS / 2], [{ hucreler: [
+                  { ust: true, ic: [etiket("İlk Ölçüm Tarih ve Saati", "First Measurement Date And Time", true), tarihSaat(ilk.gun, ilk.saat)] },
+                  { ust: true, zemin: ZEMIN, ic: [etiket("Ölçümün Geçerlilik Tarih ve Saati", "Validity Date and Time of Measurement", true), tarihSaat(ilk.bitisGunu, ilk.saat)] }
+                ] }], izgara), 2.4),
+                blok(d.tablo([60, GENIS - 60], [{ hucreler: [
+                  { ust: true, ic: [etiket("Tesise Girmeye Uygundur", "Eligible To Enter A Facility", true), d.evetHayir(true, false)] },
+                  { ust: true, ic: [etiket("GENEL AÇIKLAMALAR, ÖZEL DURUMLAR, UYARILAR", "General İnstructions / Exceptions / Warnings", true), deger(gemi.aciklama, "genel", 1.6)] }
+                ] }], izgara), 2.4),
+                blok(d.tablo([GENIS * 1.4 / 2.4, GENIS / 2.4], [{ hucreler: [
+                  { ust: true, ic: [etiket("Sürekli ve Periyodik Ölçüme Gerek Var mı?", "Do You Need Continuous And Periodical Measurement", true), d.evetHayir(false, false)] },
+                  { ust: true, ic: [etiket("Ölçüm Periyodu", "Period of Meusurement", true), deger("24 SAAT", "deger", 1.4)] }
+                ] }], izgara), 2.4),
+                blok(d.tablo([62].concat(cihazlar.map(() => (GENIS - 62) / cihazlar.length)), [
+                  cihazSatiri("Ölçüm Aletinin Markası", "Brand of Measuring Set", "marka"),
+                  cihazSatiri("Ölçüm Aletinin Seri Numarası", "Serial Number of Measuring Set", "seri"),
+                  cihazSatiri("Ölçüm Aletinin Son Kalibrasyon Tarihi", "Last Calibration Date of Measuring Set", "kalibrasyon")
+                ]), 2.4)
+              ];
+            }, sozluk, 0.7);
+            altBilgi("Ek-1", i, n, ilk.gun);
+          }
+
+          // ---------- Ek-1, arka yüz: tankların ölçüm değerleri ----------
+          // Uzun isim ve açıklamalar sığsın diye: 1) yazılar biraz küçülür, isim ve açıklama sütunları genişler (t: 0 → 1),
+          // 2) boş satırlar kalkar, 3) sığmayan tanklar sonraki Ek-1'e geçer. Hiçbir yazı kesilmez.
+
+          const ARKA_UST = 11 + 9.72 + 3;
+          const SATIR_EN_COK = 10.7, SATIR_EN_AZ = 4.6;
+
+          function arkaTablosu(t, liste, bosSatir) {
+            const ara = (a, b) => a + (b - a) * t;
+            const gaz = ara(11.5, 9.1);
+            const sutunlar = [ara(8, 7), 0, ara(13.5, 12), gaz, gaz, gaz, gaz, gaz, ara(14.5, 12.4), ara(18, 16), ara(18, 16), ara(26, 34)];
+            sutunlar[1] = GENIS - sutunlar.reduce((a, b) => a + b, 0);
+            const bas = ["y", ara(7.6, 7), BEYAZ], basE = ["e", ara(6.5, 6.1), SERIT_E], kucuk = ["y", ara(7.3, 6.6), BEYAZ], kod = ["y", ara(6.6, 6.1), BEYAZ];
+            const no = ["k", ara(8.6, 7.8), LACIVERT], mahal = ["k", ara(9.6, 8), YAZI, ara(1.28, 1.16)], uzunMahal = ["k", ara(9.6, 7), YAZI, ara(1.28, 1.16)];
+            const guclu = ["k", ara(9.6, 7.8), YAZI], sayi = ["o", ara(9, 7.8), YAZI], not = ["o", ara(7.4, 6.3), YAZI, ara(1.28, 1.16)];
+            const gazAdi = ["o", ara(7, 6.1), YAZI, ara(1.24, 1.14)], gazDeger = ["k", ara(7.6, 6.5), YAZI, ara(1.24, 1.14)]; // "Diğer" sütunu: adı, altında değeri
+            const th = (parcalar, ek) => Object.assign({ ic: [d.yazi(parcalar, hiza)], zemin: LACIVERT, cizgi: BASLIK_CIZGI, dolgu: [1.1, 0.8, 1.1, 0.8] }, ek);
+            const satirlar = [
+              { hucreler: [
+                th([[bas, "Ölçüm Yapılan ve Gazdan Arındırma Belgesinin Geçerli Olduğu Kapalı/Tehlikeli Mahaller"], "\n", [basE, "Gas Measured And Certified Enclosed / Dangerous Spaces"]], { s: 2, r: 3 }),
+                th([[bas, "Patlayıcı, Parlayıcı, Boğucu veya Zehirleyici Gazlar"], "\n", [basE, "Explosive, Flammable, or Toxic Gases"]], { s: 7 }),
+                th([[kucuk, "**Kapalı Bölme Sınıfı"], "\n", [basE, "Enclosure Space Category"]], { r: 2 }),
+                th([[kucuk, "*Emniyet Kategorisi"], "\n", [basE, "Safety Category"]], { r: 2 }),
+                th([[kucuk, "Mahallere İlişkin Özel Açıklamalar"], "\n", [basE, "Particular Instructions regarding the Spaces"]], { r: 3 })
+              ] },
+              { hucreler: [th([[bas, "ÖLÇÜM SONUÇLARI "], [basE, "MEASUREMENT RESULTS"]], { s: 7 })] },
+              { hucreler: [th([[kucuk, "Tarih/\u200bSaat"]]), th([[kucuk, "% LEL"]]), th([[kucuk, "O"], [kucuk, "2", "alt"], [kucuk, " % Vol"]]), th([[kucuk, "CO ppm"]]),
+                th([[kucuk, "H"], [kucuk, "2", "alt"], [kucuk, "S ppm"]]), th([[kucuk, "VOC ppm"]]), th([[kucuk, "Diğer"], "\n", [basE, "Other Gas"]]),
+                th([[kod, "I-II-III-IV"]], { zemin: KOD_ZEMIN }), th([[kod, "1-2-3-4-5"]], { zemin: KOD_ZEMIN })] }
+            ];
+            const dolgu = [0.5, 0.8, 0.5, 0.8];
+            const td = (stil, metin, ek) => Object.assign({ dolgu: dolgu, ic: metin === "" ? [] : [d.yazi([[stil, metin]], hiza)] }, ek);
+            for (let i = 0; i < liste.length + bosSatir; i++) {
+              const x = liste[i], zemin = i % 2 ? { zemin: ZEMIN } : {};
+              satirlar.push({ enAz: SATIR_EN_AZ, hucreler: [td(no, String(i + 1), zemin)].concat(x ? [
+                { zemin: zemin.zemin, dolgu: [0.5, 1, 0.5, 1.6], ic: [d.yazi([[x.ad.length > 40 ? uzunMahal : mahal, x.ad]])] },
+                td(guclu, x.saat, zemin), td(sayi, x.lel, zemin), td(sayi, x.o2, zemin), td(sayi, x.co, zemin), td(sayi, x.h2s, zemin), td(sayi, x.voc, zemin),
+                { zemin: zemin.zemin, dolgu: [0.5, 0.4, 0.5, 0.4], ic: x.diger ? [d.yazi([[gazAdi, x.diger.ad]].concat(x.diger.deger ? ["\n", [gazDeger, x.diger.deger]] : []), hiza)] : [] },
+                td(guclu, x.sinif, zemin), td(guclu, x.kategori, zemin),
+                { zemin: zemin.zemin, dolgu: [0.5, 1, 0.5, 1.2], ic: x.aciklama ? [d.yazi([[not, x.aciklama]])] : [] }
+              ] : Array.from({ length: 11 }, () => td(sayi, "", zemin))) });
+            }
+            return d.tablo(sutunlar, satirlar);
+          }
+
+          // Tankları Ek-1'lere böler: { t, sayfalar: [[tank]] }
+          function ek1Bol() {
+            const yer = SON - ARKA_UST, tamSayfa = Math.ceil(tanklar.length / EK1_TANK);
+            for (let t = 0; ; t += 0.25) {
+              const boylar = arkaTablosu(t, tanklar, 0).boylar, ustBoy = boylar[0] + boylar[1] + boylar[2];
+              const sayfalar = [];
+              let satir = [], dolu = 0;
+              tanklar.forEach(function (tank, i) {
+                const boy = boylar[i + 3];
+                if (satir.length === EK1_TANK || (satir.length && ustBoy + dolu + boy > yer)) { sayfalar.push(satir); satir = []; dolu = 0; }
+                satir.push(tank);
+                dolu += boy;
+              });
+              sayfalar.push(satir);
+              const bosluk = ustBoy + dolu + (EK1_TANK - satir.length) * 6; // son sayfanın boş satırları da rahat sığsın
+              if (t >= 1 || (sayfalar.length === tamSayfa && bosluk <= yer)) return { t: t, sayfalar: sayfalar };
+            }
+          }
+
+          function ek1Arka(plan, i) {
+            const liste = plan.sayfalar[i], n = plan.sayfalar.length, son = i === n - 1;
+            sayfaAc();
+            ekEtiketi("Ek-1 Belge Arka Yüzü", 11 + 4.86);
+            const ad = d.yazi([["baslikUzun", gemi.ad]])(110);
+            ad.ciz(SOL, 11 + 4.86 - ad.boy / 2);
+            const yer = SON - ARKA_UST;
+            let bos = son ? EK1_TANK - liste.length : 0, t = arkaTablosu(plan.t, liste, bos);
+            while (bos && t.boy() > yer) t = arkaTablosu(plan.t, liste, --bos);
+            // Satırlar eşit ve rahat dursun: kalan yer, kısa satırlara dağıtılır
+            const satirlar = t.boylar.slice(3), ustBoy = t.boy() - satirlar.reduce((a, b) => a + b, 0);
+            let boy = SATIR_EN_COK;
+            while (boy > SATIR_EN_AZ && ustBoy + satirlar.reduce((a, b) => a + Math.max(b, boy), 0) > yer) boy -= 0.05;
+            satirlar.forEach(function (b, s) { t.boylar[s + 3] = Math.max(b, boy); });
+            t.ciz(SOL, ARKA_UST);
+            altBilgi("Ek-1", i + 1, n, liste[0].gun);
+          }
+
+          // ---------- Ek-2 ve Ek-3 ----------
+
+          const soru = (tr, en) => ({ ic: [d.yazi([["soru", tr], "\n", ["soruE", en]])] });
+          const secenekler = (evet, hayir) => [{ ic: [d.soruKutusu("Evet", "Yes", evet)] }, { ic: [d.soruKutusu("Hayır", "No", hayir)] }];
+          const soruNo = (no, r) => ({ r: r, ic: [d.yazi([["sNo", String(no)]], hiza)] });
+          const SORU_SUTUNLARI = [11, GENIS - 87, 38, 38], SORU_AYARI = { dolgu: [1.35, 2, 1.35, 2] };
+
+          function mahalTablosu(liste, satirSayisi) {
+            const th = (parcalar, s) => ({ s: s, zemin: LACIVERT, cizgi: BASLIK_CIZGI, ic: [d.yazi(parcalar, hiza)] });
+            const enAz = satirSayisi > 10 ? SATIR_EN_AZ : 5.9, dolgu = satirSayisi > 10 ? [0.2, 1.6, 0.2, 1.6] : [0.6, 1.6, 0.6, 1.6];
+            const satirlar = [{ hucreler: [th([["mBas", "Sıra No"]]), th([["mBas", "Mahallin Adı "], ["mBasE", "(Name of Space)"]]), th([["mBas", "Mahallin Yeri "], ["mBasE", "(Location of Space)"]]),
+              th([["mBas", "Ölçüm Tarihi ve Saati "], "\n", ["mBasE", "Measurement Date And Time"]], 2)] }];
+            for (let i = 0; i < satirSayisi; i++) {
+              const x = liste[i], zemin = i % 2 ? ZEMIN : "";
+              const td = (stil, metin, s) => ({ s: s, zemin: zemin, dolgu: dolgu, ic: metin ? [d.yazi([[stil, metin]], hiza)] : [] });
+              satirlar.push({ enAz: enAz, hucreler: [td("mNo", String(i + 1)), td("mah", x ? x.ad : "", 2), td("mah", x ? x.gun : ""), td("mah", x ? x.saat : "")] });
+            }
+            return d.tablo([14, GENIS - 112, 48, 28, 22], satirlar);
+          }
+
+          function ek2Bloklari(liste, satirSayisi) {
+            const kontrol = [["Çalışma mahalleri gaz ölçüm cihazı ile kontrol edildi mi?", "Do work spaces be controlled with gas measuring set"],
+              ["İçerisine girilebilir kapalı veya tehlikeli mahaller sıcak işlem için temizlendi mi?", "Do enclosed and dangerous spaces, given permission to enter, be cleaned for hot work"],
+              ["İçerisine girilemeyen kapalı veya tehlikeli mahallerde sıcak çalışma yapılacak ise gerekli ölçüm ve temizlik yapıldı mı?", "Do enclosed and dangerous spaces, not allowed to enter, be cleaned and measured for hot work"],
+              ["Boru devreleri körlendi mi?", "Do pipe lines be blanked"],
+              ["Sıcak çalışma yapılacak alanda yeterli derecede yangın söndürücü var mı?", "Is there enough fire extinguisher in hot work space"]];
+            return [
+              blok(d.paragraf([["giris", "İlgili kapalı veya tehlikeli mahallerde yapılacak olan sıcak çalışmalara aşağıda yer alan koşullar ve bilgiler dahilinde müsaade verilebilir."], "\n", ["girisE", "Hot works can be permitted in the enclosed and dangerous spaces in accordance with below conditions and informations"]]), 2.6),
+              blok(d.serit("Sıcak Çalışmanın Yeri ", "(Hot work location):"), 0),
+              blok(mahalTablosu(liste, satirSayisi), 2.6),
+              blok(d.tablo(SORU_SUTUNLARI, [{ hucreler: [Object.assign(soru("Sıcak Çalışmayı Yapacak Personele Bilgi Verildi mi?", "Do the workers keep informed for hot work"), { s: 2 })].concat(secenekler(false, false)) }], SORU_AYARI), 2.6),
+              blok(d.serit("Görevli Tarafından Yapılan Kontrol ve Değerlendirmeler: ", "Controls and assesments carried out by the person in charge"), 0),
+              blok(d.tablo(SORU_SUTUNLARI, kontrol.map((k, i) => ({ hucreler: [soruNo(i + 1), soru(k[0], k[1])].concat(secenekler(i === 0, false)) })).concat([{ hucreler: [
+                soruNo(6), soru("Özel şartlar veya önlemler", "Special conditions and precautions"),
+                { s: 2, ic: [d.yazi([["sart", "Tanklarda havalandırma olmalıdır.Sıcak çalışma uygunluk belgesinde adı yer almayan bitişik (komşu) mahallerin yüzeylerinde ve bu yüzeylerin 500 mm yakınında sıcak çalışma yapılmamalı (Hot work should not be done on the surface of adjacent(neighbor) spaces that are not named in the hot work conformity certificate and within 500 mm of these surfaces)"]])] }
+              ] }]), SORU_AYARI), 2.4)
+            ];
+          }
+
+          function ek3Bloklari(liste, satirSayisi) {
+            const bosSatir = () => ({ enAz: d.mm(5.4), hucreler: [{ dolgu: [0, 0, 0, 0] }, { dolgu: [0, 0, 0, 0] }] });
+            const baslikHucresi = (tr, en) => ({ ic: [d.yazi([["soru", tr], "\n", ["soruE", en]], hiza)] });
+            return [
+              blok(d.paragraf([["giris", "İlgili kapalı veya tehlikeli mahallerde yapılacak olan soğuk çalışmalara / bu mahallere emniyetli girişe aşağıda yer alan koşullar ve bilgiler dâhilinde müsaade verilebilir."], "\n", ["girisE", "Cold works / safe entry permit can be permitted in the enclosed and dangerous spaces in accordance with below conditions and informations."]]), 2.6),
+              blok(d.serit("Soğuk Çalışma / Emniyetli Giriş Mahalli Bilgileri: ", "Informations About Cold Work / Entry Permit Spaces"), 0),
+              blok(mahalTablosu(liste, satirSayisi), 2.6),
+              blok(d.tablo(SORU_SUTUNLARI, [{ hucreler: [Object.assign(soru("Soğuk çalışmayı yapacak personele bilgi verildi mi?", "Do the workers keep informed for cold work"), { s: 2 })].concat(secenekler(true, false)) }], SORU_AYARI), 2.6),
+              blok(d.serit("Görevli Tarafından Yapılan Kontrol ve Değerlendirmeler: ", "Controls and assesments carried out by the person in charge"), 0),
+              blok(d.tablo(SORU_SUTUNLARI, [
+                { hucreler: [soruNo(1, 5), Object.assign(soru("Tehlikeli veya kapalı mahallerin aşağıdaki gibi hazırlandığı kontrol edilecektir.", "Enclosed and dangerous spaces must be controlled in accordance with the below conditions"), { s: 3 })] },
+                { hucreler: [soru("Yıkanmış mı?", "Washed")].concat(secenekler(false, false)) },
+                { hucreler: [soru("Süpürülmüş mü?", "Swept")].concat(secenekler(false, false)) },
+                { hucreler: [soru("Dreyn edilmiş mi?", "Drained")].concat(secenekler(false, false)) },
+                { hucreler: [soru("Diğer hususlar", "Other issues"), { s: 2 }] },
+                { hucreler: [soruNo(2), soru("Müsaade edilen mahallerdeki valfler kapatıldı mı?", "Are the valves in the permitted spaces closed?")].concat(secenekler(false, false)) },
+                { hucreler: [soruNo(3, 5), Object.assign(soru("Tehlikeli veya kapalı mahallerin kullanımında içerdiği maddeler", "Substances contained in enclosed or dangerous spaces"), { r: 5 }), baslikHucresi("Yerin Adı", "Name Of The Space"), baslikHucresi("İçerdiği Madde", "Contents")] },
+                bosSatir(), bosSatir(), bosSatir(), bosSatir(),
+                { hucreler: [soruNo(4), soru("Özel şartlar veya önlemler", "Special conditions and precautions"), { s: 2, ic: [d.yazi([["sart", "Tanklarda havalandırma olmalıdır.Ayrıca yakıt ve boyalı tanklarda ex-proof fan olmalıdır.(Ventilation must be continiously.Additionally, fuel and painted tanks must have ex-proof fans.)"]])] }] }
+              ], SORU_AYARI), 2.4)
+            ];
+          }
+
+          const EKLER = {
+            "Ek-2": { tr: "Sıcak Çalışmaya Uygunluk Belgesi", en: "Certificate of Conformity for Hot Work", tur: "Sıcak", bloklar: ek2Bloklari },
+            "Ek-3": { tr: "Soğuk Çalışma veya Emniyetli Giriş İçin Uygunluk Belgesi", en: "Certificate of Conformity for Cold Work / Entry Permit", tur: "Soğuk", bloklar: ek3Bloklari }
+          };
+          const EK_UST = 27, EK_EN_KUCUK = 0.78;
+
+          // Bir türün tanklarını belgelere böler: 10 tanka kadar geniş satırlar, 20'ye kadar sık satırlar; sığmayan sonraki belgeye geçer
+          function ekBol(ek) {
+            const kalan = tanklar.filter(t => t.tur === EKLER[ek].tur), sayfalar = [];
+            const sigar = function (liste, satirSayisi) {
+              d.olcekle(EK_EN_KUCUK);
+              const boy = yukseklik(EK_UST, EKLER[ek].bloklar(liste, satirSayisi), null);
+              d.olcekle(1);
+              return boy + IMZA_EN_AZ <= SON;
+            };
+            while (kalan.length) {
+              let n = Math.min(EK1_TANK, kalan.length);
+              const dolgun = n <= 10 ? 10 : EK1_TANK;
+              while (n > 1 && !sigar(kalan.slice(0, n), n)) n--;
+              const liste = kalan.splice(0, n);
+              let satir = kalan.length ? n : Math.max(n, dolgun);
+              while (satir > n && !sigar(liste, satir)) satir--;
+              sayfalar.push({ liste: liste, satir: satir });
+            }
+            return sayfalar;
+          }
+
+          function ekCiz(ek, sayfalar) {
+            sayfalar.forEach(function (s, i) {
+              sayfaAc();
+              const y = baslik(EKLER[ek].tr, EKLER[ek].en, ek);
+              sigdirVeCiz(y, () => EKLER[ek].bloklar(s.liste, s.satir), null, EK_EN_KUCUK);
+              altBilgi(ek, i + 1, sayfalar.length, s.liste[0].gun);
+            });
+          }
+
+          const plan = { ek1: ek1Bol(), ek2: ekBol("Ek-2"), ek3: ekBol("Ek-3") };
+          return {
+            sayi: { ek1: plan.ek1.sayfalar.length, ek2: plan.ek2.length, ek3: plan.ek3.length },
+            ciz: function () {
+              plan.ek1.sayfalar.forEach(function (liste, i) {
+                ek1On(liste, i + 1, plan.ek1.sayfalar.length);
+                ek1Arka(plan.ek1, i);
+              });
+              ekCiz("Ek-2", plan.ek2);
+              ekCiz("Ek-3", plan.ek3);
+              return kalem;
+            }
+          };
+        }
+
+        // ---------- PDF dosyası ----------
+
+        // Akışı küçültür (tarayıcı yapamıyorsa olduğu gibi bırakır)
+        async function kucult(bayt) {
+          if (typeof CompressionStream !== "function") return null;
+          const akis = new Blob([bayt]).stream().pipeThrough(new CompressionStream("deflate"));
+          return new Uint8Array(await new Response(akis).arrayBuffer());
+        }
+
+        async function pdfYaz(h, kalem, baslik) {
+          const parcalar = [], yerler = [];
+          let boy = 0;
+          const baytlar = metin => Uint8Array.from(metin, x => x.charCodeAt(0) & 0xff);
+          const ekle = function (icerik) {
+            const b = typeof icerik === "string" ? baytlar(icerik) : icerik;
+            parcalar.push(b);
+            boy += b.length;
+          };
+          const nesne = function (no, icerik) { yerler[no] = boy; ekle(no + " 0 obj\n" + icerik + "\nendobj\n"); };
+          const akis = async function (no, sozluk, bayt, sikistirma) {
+            const kucuk = sikistirma === false ? null : await kucult(bayt);
+            yerler[no] = boy;
+            ekle(no + " 0 obj\n<< " + sozluk + (kucuk ? " /Filter /FlateDecode" : "") + " /Length " + (kucuk || bayt).length + " >>\nstream\n");
+            ekle(kucuk || bayt);
+            ekle("\nendstream\nendobj\n");
+          };
+          const utf16 = metin => "<FEFF" + Array.from({ length: metin.length }, (_, i) => metin.charCodeAt(i).toString(16).padStart(4, "0")).join("") + ">";
+
+          const tipler = Object.keys(kalem.kullanilan);
+          const TIP_ILK = 5, SAYFA_ILK = TIP_ILK + 5 * tipler.length; // her tip 5, her sayfa 2 nesne
+          const simdi = new Date(), iki = n => String(n).padStart(2, "0");
+          ekle("%PDF-1.5\n%\u00e2\u00e3\u00cf\u00d3\n");
+          nesne(1, "<< /Type /Catalog /Pages 2 0 R /Lang (tr-TR) /ViewerPreferences << /DisplayDocTitle true /PrintScaling /None >> >>");
+          nesne(2, "<< /Type /Pages /Count " + kalem.sayfalar.length + " /Kids [" + kalem.sayfalar.map((_, i) => (SAYFA_ILK + 2 * i) + " 0 R").join(" ") + "] >>");
+          nesne(3, "<< /Title " + utf16(baslik) + " /Producer " + utf16("İSÇG Bildirim") + " /CreationDate (D:" + simdi.getFullYear() + iki(simdi.getMonth() + 1) + iki(simdi.getDate()) +
+            iki(simdi.getHours()) + iki(simdi.getMinutes()) + iki(simdi.getSeconds()) + ") >>");
+          await akis(4, "/Type /XObject /Subtype /Image /Width " + h.logo.en + " /Height " + h.logo.boy + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode", h.logo.bayt, false);
+          for (let i = 0; i < tipler.length; i++) {
+            const no = TIP_ILK + 5 * i, tip = h.tipler[tipler[i]], l = kalem.kullanilan[tipler[i]], adet = l.eskiler.length;
+            const binlik = x => Math.round(x * 1000 / tip.birim), head = tip.t.head.yer;
+            const ad = "ISCG" + String.fromCharCode(65 + i) + "A+" + tip.bilgi.ad;
+            const enler = l.eskiler.map(g => Math.round(tip.en(g) * 1000)); // kucukTip listeye parça ekler: önce alınır
+            const dosya = kucukTip(tip, l.eskiler);
+            nesne(no, "<< /Type /Font /Subtype /Type0 /BaseFont /" + ad + " /Encoding /Identity-H /DescendantFonts [" + (no + 1) + " 0 R] /ToUnicode " + (no + 4) + " 0 R >>");
+            nesne(no + 1, "<< /Type /Font /Subtype /CIDFontType2 /BaseFont /" + ad + " /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor " + (no + 2) +
+              " 0 R /CIDToGIDMap /Identity /DW 600 /W [0 [" + enler.join(" ") + "]] >>");
+            nesne(no + 2, "<< /Type /FontDescriptor /FontName /" + ad + " /Flags " + (tip.bilgi.egik ? 100 : 36) + " /FontBBox [" + [36, 38, 40, 42].map(k => binlik(tip.v.getInt16(head + k))).join(" ") +
+              "] /ItalicAngle " + (tip.bilgi.egik ? -12 : 0) + " /Ascent 968 /Descent -251 /CapHeight 700 /StemV " + tip.bilgi.kalin + " /FontFile2 " + (no + 3) + " 0 R >>");
+            await akis(no + 3, "/Length1 " + dosya.length, dosya);
+            let harita = "/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n";
+            for (let b = 1; b < adet; b += 100) {
+              const bolum = l.harfler.slice(b, Math.min(adet, b + 100));
+              harita += bolum.length + " beginbfchar\n" + bolum.map((harf, j) => "<" + (b + j).toString(16).padStart(4, "0") + "> <" +
+                Array.from({ length: harf.length }, (_, q) => harf.charCodeAt(q).toString(16).padStart(4, "0")).join("") + ">").join("\n") + "\nendbfchar\n";
+            }
+            await akis(no + 4, "", baytlar(harita + "endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend"));
+          }
+          const kaynaklar = "<< /Font << " + tipler.map((k, i) => "/" + k + " " + (TIP_ILK + 5 * i) + " 0 R").join(" ") + " >> /XObject << /Logo 4 0 R >> >>";
+          for (let i = 0; i < kalem.sayfalar.length; i++) {
+            nesne(SAYFA_ILK + 2 * i, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + (EN * MM).toFixed(2) + " " + (BOY * MM).toFixed(2) + "] /Resources " + kaynaklar + " /Contents " + (SAYFA_ILK + 2 * i + 1) + " 0 R >>");
+            await akis(SAYFA_ILK + 2 * i + 1, "", baytlar(kalem.sayfalar[i].join("\n")));
+          }
+          const adet = SAYFA_ILK + 2 * kalem.sayfalar.length, tabloYeri = boy;
+          ekle("xref\n0 " + adet + "\n0000000000 65535 f \n" + Array.from({ length: adet - 1 }, (_, i) => String(yerler[i + 1]).padStart(10, "0") + " 00000 n \n").join(""));
+          ekle("trailer\n<< /Size " + adet + " /Root 1 0 R /Info 3 0 R >>\nstartxref\n" + tabloYeri + "\n%%EOF\n");
+          const cikti = new Uint8Array(boy);
+          let yer = 0;
+          parcalar.forEach(function (p) { cikti.set(p, yer); yer += p.length; });
+          return cikti;
+        }
+
+        return {
+          hazirla: hazirla,
+          say: async belge => belgeleriDiz(await hazirla(), belge).sayi,
+          yap: async function (belge, baslik) {
+            const h = await hazirla(), dizilen = belgeleriDiz(h, belge), kalem = dizilen.ciz();
+            return { bayt: await pdfYaz(h, kalem, baslik || belge.gemi.ad), sayi: dizilen.sayi, eksikHarfler: kalem.eksikHarfler, sayfa: kalem.sayfalar.length };
+          }
+        };
+      })();
+
+      // Belgedeki saatler: ilk tank uzmanın girdiği saatte, sonraki her tank öncekinden 2 dakika sonra. Gece yarısını geçen
+      // tankın günü ertesi gündür. bitisGunu: belgenin geçerliliğinin bittiği gün (24 saat sonrası).
+      const BELGE_ARALIK_DK = 2;
+      function belgeSaatleri(gun, saat, adet) { // gun: "2026-12-21", saat: "11:30"
+        const g = gun.split("-").map(Number), s = saat.split(":").map(Number), iki = n => String(n).padStart(2, "0");
+        const gunYazisi = t => iki(t.getUTCDate()) + "." + iki(t.getUTCMonth() + 1) + "." + t.getUTCFullYear();
+        return Array.from({ length: adet }, function (_, i) {
+          const zaman = Date.UTC(g[0], g[1] - 1, g[2], s[0], s[1] + BELGE_ARALIK_DK * i), t = new Date(zaman);
+          return { gun: gunYazisi(t), saat: iki(t.getUTCHours()) + ":" + iki(t.getUTCMinutes()), bitisGunu: gunYazisi(new Date(zaman + 24 * 60 * 60 * 1000)) };
+        });
+      }
+
+      // =========================================================
+      // 16. BAŞLAT
       // =========================================================
 
       // Sayfa açılınca: bu cihazda daha önce giriş yapıldıysa şifre sormadan ana menüyü aç.
